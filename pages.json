@@ -1,16 +1,21 @@
 {
   "": {
-    "title": "우도 시그니처 | 우도여행·코코나라·달콤아재",
-    "description": "우도 여행을 한곳에서 편하게. 코코나라 전기차·스쿠터 예약, 달콤아재 우도땅콩 아이스크림, 우도 여행 지도·코스·배시간을 안내합니다.",
+    "title": "우도 시그니처 | 우도 여행 코스·배시간·전기차와 스쿠터 예약",
+    "description": "제주도 우도 가볼 만한 곳을 시간에 맞춰 골라보세요. 성산항에서 하우목동항까지 배시간, 코코나라 전기차·스쿠터 예약, 하고수동 달콤아재를 한곳에 담았습니다.",
     "label": "홈",
-    "file": "home.html"
+    "file": "home.html",
+    "updatedAt": "2026-12-19",
+    "image": "udo-scenery.webp",
+    "alt": "초록 능선이 바다로 이어지는 우도 전경"
   },
   "about/": {
-    "title": "우도 시그니처 소개 | 코코나라·달콤아재와 우도 로컬 브랜드",
-    "description": "우도 시그니처는 우도의 개성을 담은 로컬 브랜드와 여행 정보를 소개합니다. 코코나라, 달콤아재, 준비 중인 우도씨앗·우도 키에키를 만나보세요.",
+    "title": "우도 시그니처의 로컬 브랜드 | 코코나라·달콤아재",
+    "description": "하우목동항에서 만나는 코코나라, 하고수동의 달콤아재. 우도 시그니처가 소개하는 매장의 위치와 연락처, 예약 고객 혜택과 안내 기준을 정리했습니다.",
     "label": "브랜드 이야기",
     "file": "about.html",
-    "updatedAt": "2026-09-23"
+    "updatedAt": "2026-12-19",
+    "image": "hagosudong.webp",
+    "alt": "우도의 하고수동해변과 해안선"
   },
   "privacy/": {
     "title": "개인정보 안내 | 우도 시그니처",
@@ -35,13 +40,13 @@
   "udo-course/": {
     "title": "안내 페이지의 새 주소입니다 · udo-course/",
     "description": "브랜드별로 안내 페이지가 이동했습니다. 새 주소에서 계속 확인해 주세요.",
-    "redirect": "https://udo.udosignature.com/",
+    "redirect": "https://udo.udosignature.com/course/",
     "noindex": true
   },
   "udo-ferry/": {
     "title": "안내 페이지의 새 주소입니다 · udo-ferry/",
     "description": "브랜드별로 안내 페이지가 이동했습니다. 새 주소에서 계속 확인해 주세요.",
-    "redirect": "https://udo.udosignature.com/ferry/",
+    "redirect": "https://ferry.udosignature.com/",
     "noindex": true
   },
   "udo-electric-car/": {
@@ -73,5 +78,41 @@
     "description": "브랜드별로 안내 페이지가 이동했습니다. 새 주소에서 계속 확인해 주세요.",
     "redirect": "https://guide.udosignature.com/",
     "noindex": true
+  },
+  "timetable/": {
+    "title": "우도 배시간표 새 주소 | 우도 시그니처",
+    "description": "우도 배시간표 페이지로 이동합니다.",
+    "noindex": true,
+    "redirect": "https://ferry.udosignature.com/timetable/"
+  },
+  "seongsan-port/": {
+    "title": "성산항 안내 새 주소 | 우도 시그니처",
+    "description": "성산항 안내 페이지로 이동합니다.",
+    "noindex": true,
+    "redirect": "https://ferry.udosignature.com/seongsan-port/"
+  },
+  "jongdal-port/": {
+    "title": "종달항 안내 새 주소 | 우도 시그니처",
+    "description": "종달항 안내 페이지로 이동합니다.",
+    "noindex": true,
+    "redirect": "https://ferry.udosignature.com/jongdal-port/"
+  },
+  "fares/": {
+    "title": "우도 배 요금 새 주소 | 우도 시그니처",
+    "description": "우도 배 요금 페이지로 이동합니다.",
+    "noindex": true,
+    "redirect": "https://ferry.udosignature.com/fares/"
+  },
+  "vehicle/": {
+    "title": "차량 선적 새 주소 | 우도 시그니처",
+    "description": "차량 선적 페이지로 이동합니다.",
+    "noindex": true,
+    "redirect": "https://ferry.udosignature.com/vehicle/"
+  },
+  "weather/": {
+    "title": "우도 결항 안내 새 주소 | 우도 시그니처",
+    "description": "우도 결항 안내 페이지로 이동합니다.",
+    "noindex": true,
+    "redirect": "https://ferry.udosignature.com/weather/"
   }
 }

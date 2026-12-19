@@ -1,0 +1,79 @@
+{
+  "name": "우도 시그니처",
+  "url": "https://udosignature.com/",
+  "language": "ko",
+  "updated": "2026-12-19",
+  "routes": [
+    {
+      "key": "east",
+      "title": "하고수동에서 느긋하게",
+      "choice": "두세 시간",
+      "time": "약 2~3시간",
+      "caption": "하고수동해수욕장",
+      "photo": "hagosudong.webp",
+      "alt": "얕은 옥빛 바다와 굽은 백사장이 만나는 하고수동해수욕장",
+      "stops": [
+        "하우목동항 코코나라",
+        "하고수동해수욕장",
+        "달콤아재",
+        "코코나라 반납"
+      ],
+      "description": "해변 한 곳을 천천히 걷고 싶은 날에 추천해요. 하고수동에 차를 세우고 모래사장을 따라 걸으세요. 길 건너 달콤아재에서 우도땅콩 아이스크림도 맛볼 수 있어요."
+    },
+    {
+      "key": "biyang",
+      "title": "비양도까지 걸어보는 반나절",
+      "choice": "반나절",
+      "time": "약 4시간",
+      "caption": "우도와 비양도를 잇는 길",
+      "photo": "biyang-shore.webp",
+      "alt": "바다 사이의 길로 우도와 이어진 비양도 항공 풍경",
+      "stops": [
+        "하우목동항 코코나라",
+        "하고수동과 달콤아재",
+        "비양도 입구",
+        "검멀레해변",
+        "코코나라 반납"
+      ],
+      "description": "하고수동에서 잠시 쉬고 비양도 입구로 가세요. 차를 세우고 양쪽에 바다가 보이는 길을 걸어보세요. 반납까지 시간이 넉넉하면 검멀레의 검은 모래도 보고 오세요."
+    },
+    {
+      "key": "coast",
+      "title": "서빈백사까지 해안길 한 바퀴",
+      "choice": "하루 여유",
+      "time": "약 5~6시간",
+      "caption": "서빈백사 해안선",
+      "photo": "seobin-shore.webp",
+      "alt": "서빈백사의 밝은 해변과 우도 서쪽 해안도로",
+      "stops": [
+        "하우목동항 코코나라",
+        "하고수동과 달콤아재",
+        "비양도 입구",
+        "검멀레해변",
+        "천진항",
+        "서빈백사",
+        "코코나라 반납"
+      ],
+      "description": "동쪽 하고수동에서 출발해 검멀레와 천진항을 지나 서쪽으로 돌아오는 코스예요. 검멀레의 검은 모래와 서빈백사의 하얀 해변을 한날에 만날 수 있어요. 식사와 주차 시간까지 넉넉히 잡아 주세요."
+    }
+  ],
+  "timing": "차량 이용 시간별 예시입니다. 승선 대기와 대여 절차는 별도입니다. 마지막 배 1시간 전까지 매장에 반납하고 당일 항구와 매장 안내를 확인하세요.",
+  "ferry": "https://ferry.udosignature.com/",
+  "locations": [
+    {
+      "name": "코코나라",
+      "url": "https://coconara.udosignature.com/",
+      "address": "제주시 우도면 우목길 105",
+      "phone": "0507-1373-2359",
+      "port": "하우목동항",
+      "vehicleBooking": "https://smartstore.naver.com/udorent/products/5482331427?nt_source=udosignature&nt_medium=website&nt_detail=guide"
+    },
+    {
+      "name": "달콤아재",
+      "url": "https://dalkom-aje.udosignature.com/",
+      "address": "제주시 우도면 우도해안길 810",
+      "phone": "0507-1322-3829"
+    }
+  ],
+  "map": "https://udo.udosignature.com/#map"
+}
