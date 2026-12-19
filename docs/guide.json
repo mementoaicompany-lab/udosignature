@@ -64,6 +64,7 @@
       "name": "코코나라",
       "url": "https://coconara.udosignature.com/",
       "address": "제주시 우도면 우목길 105",
+      "postalCode": "63365",
       "phone": "0507-1373-2359",
       "port": "하우목동항",
       "vehicleBooking": "https://smartstore.naver.com/udorent/products/5482331427?nt_source=udosignature&nt_medium=website&nt_detail=guide"
@@ -72,6 +73,7 @@
       "name": "달콤아재",
       "url": "https://dalkom-aje.udosignature.com/",
       "address": "제주시 우도면 우도해안길 810",
+      "postalCode": "63365",
       "phone": "0507-1322-3829"
     }
   ],

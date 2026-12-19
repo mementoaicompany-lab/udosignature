@@ -65,6 +65,9 @@ def render(route,page):
     webpage={'@type':'WebPage','@id':canonical+'#webpage','name':page['title'],'description':page['description'],'url':canonical,
              'inLanguage':'ko-KR','isPartOf':{'@id':website['@id']},'publisher':{'@id':org['@id']},'dateModified':date,
              'primaryImageOfPage':{'@type':'ImageObject','url':photo,'width':w,'height':h,'caption':alt},'about':{'@id':org['@id']}}
+    if not route:
+        webpage['about']=[{'@type':'Place','name':'우도','containedInPlace':{'@type':'Place','name':'제주특별자치도'}},
+                          {'@id':BASE+'#brand'}]
     if main: webpage['mainEntity']={'@id':main}
     if route and not page.get('noindex'):
         entities.append({'@type':'BreadcrumbList','@id':canonical+'#navigation','itemListElement':[

@@ -13,15 +13,23 @@ def public_data(c,p,editorial):
         'routes':json.loads(src.with_name('routes.json').read_text()),
         'timing':'차량 이용 시간별 예시입니다. 승선 대기와 대여 절차는 별도입니다. 마지막 배 1시간 전까지 매장에 반납하고 당일 항구와 매장 안내를 확인하세요.',
         'ferry':c['ferryUrl'],'locations':[
-        {'name':'코코나라','url':'https://coconara.udosignature.com/','address':'제주시 우도면 우목길 105','phone':'0507-1373-2359','port':'하우목동항',
+        {'name':'코코나라','url':'https://coconara.udosignature.com/','address':'제주시 우도면 우목길 105','postalCode':'63365','phone':'0507-1373-2359','port':'하우목동항',
          'vehicleBooking':product_link(c['bookingUrl'],c['bookingSource'],'guide')},
-        {'name':'달콤아재','url':'https://dalkom-aje.udosignature.com/','address':'제주시 우도면 우도해안길 810','phone':'0507-1322-3829'}],
+        {'name':'달콤아재','url':'https://dalkom-aje.udosignature.com/','address':'제주시 우도면 우도해안길 810','postalCode':'63365','phone':'0507-1322-3829'}],
         'map':'https://udo.udosignature.com/#map'}
 
 def graph_entities(route,c,p,public):
     base=c['baseUrl']
-    org={'@type':'Organization','@id':base+'#organization','name':c['name'],'alternateName':c['alternateName'],'url':base,
-         'logo':base+'assets/signature-logo.png','description':'우도의 해안 여행과 코코나라, 달콤아재 등 지역 브랜드를 소개합니다.'}
+    # The travel brand is Udo Signature. Coconara publishes the guide.
+    operator=next(loc for loc in public['locations'] if loc['name']=='코코나라')
+    site=operator['url']
+    org={'@type':'Organization','@id':site+'#organization','name':operator['name'],'url':site,
+         'telephone':operator['phone'],'image':site+'assets/store.webp','logo':site+'assets/coconara-symbol.svg',
+         'address':{'@type':'PostalAddress','streetAddress':'우도면 우목길 105','addressLocality':'제주시',
+                    'addressRegion':'제주특별자치도','addressCountry':'KR','postalCode':operator['postalCode']},
+         'brand':{'@type':'Brand','@id':base+'#brand','name':c['name'],'alternateName':c['alternateName'],
+                  'url':base,'logo':base+'assets/signature-logo.png',
+                  'description':'우도의 해안 여행과 코코나라, 달콤아재 등 지역 브랜드를 소개합니다.'}}
     if route: return org,[],org['@id']
     trips=[]
     for index,item in enumerate(public['routes'],1):
