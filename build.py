@@ -31,6 +31,7 @@ if D.exists():
     shutil.rmtree(D)
 D.mkdir()
 shutil.copytree(ROOT/'assets',D/'assets')
+shutil.copyfile(ROOT/'favicon.ico',D/'favicon.ico')
 def asset(name):
     path=ROOT/'assets'/name
     return '/assets/'+name+'?v='+hashlib.sha256(path.read_bytes()).hexdigest()[:12]
