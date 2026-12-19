@@ -43,10 +43,11 @@ def prepare(source,route,public,picture):
         stops=''.join('<li>'+escape(stop)+'</li>' for stop in v['stops'])
         panels+=f'''<article class="journey" id="{key}" data-journey="{key}">
         <figure>{picture(v["photo"],v["alt"])}<figcaption>{v["caption"]}</figcaption></figure>
-        <div class="schedule"><div id="{key}-outline"><h3>{v["title"]}</h3><p class="trip-time">{v["time"]}</p>
+        <div class="schedule"><div><h3>{v["title"]}</h3><p class="trip-time">{v["time"]}</p>
         <ol>{stops}</ol><p>{v["description"]}</p><p class="advice">마지막 배 1시간 전까지 코코나라에 반납해 주세요.</p></div>
-        <div class="actions"><button class="copy link" type="button" data-copy="{key}-outline" data-success="일정이 복사됐어요." aria-describedby="{key}-done" hidden>일정 복사</button>
-        <a href="https://udo.udosignature.com/#map">관광 지도</a>{{{{BOOK:차량 예약|trip-{key}}}}}<span role="status" id="{key}-done"></span></div></div></article>'''
+        <div class="actions"><button class="copy link" type="button" aria-describedby="{key}-done" aria-controls="{key}-manual" hidden>일정 복사</button>
+        <a href="https://udo.udosignature.com/#map">관광 지도</a>{{{{BOOK:차량 예약|trip-{key}}}}}<span role="status" id="{key}-done"></span></div>
+        <textarea id="{key}-manual" rows="6" readonly hidden aria-label="{v['choice']} 코스와 공유 링크" aria-describedby="{key}-done"></textarea></div></article>'''
     source=source.replace('{{CONTROLS}}',controls).replace('{{JOURNEYS}}',panels)
     source+='<script type="application/json" id="trip-data">'+json.dumps(public,ensure_ascii=False).replace('<','\\u003c')+'</script>'
     return source,['home-motion.css'],['day.js','home-motion.js']

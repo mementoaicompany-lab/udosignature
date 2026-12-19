@@ -1,22 +1,6 @@
 // Small enhancements shared by the island sites. No network requests or persistence.
 (() => {
   'use strict';
-  document.querySelectorAll('[data-copy]').forEach(button => {
-    const target = document.getElementById(button.dataset.copy);
-    const status = document.getElementById(button.getAttribute('aria-describedby'));
-    if (!target || !status || !navigator.clipboard?.writeText) return;
-    button.hidden = false;
-    button.addEventListener('click', async () => {
-      const route = target.closest('[data-journey]');
-      const text = target.innerText.trim() + (route ? '\nhttps://udosignature.com/#'+route.id : '');
-      try {
-        await navigator.clipboard.writeText(text);
-        status.textContent = button.dataset.success || '복사했어요.';
-      } catch {
-        status.textContent = '내용을 길게 눌러 직접 복사해 주세요.';
-      }
-    });
-  });
   // Register only where the browser exposes WebMCP. A restored page keeps its registry.
   const registry = document.modelContext || navigator.modelContext;
   const life = new AbortController();

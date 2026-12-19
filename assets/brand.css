@@ -140,7 +140,8 @@ header{background:white}
 .choices button:hover{color:var(--accent)}
 .choices [aria-pressed=true]{border-color:var(--accent);color:var(--accent)}
 .journey,.departure,.shop,.soon,.chapter,.footer-grid{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);align-items:center;gap:clamp(36px,5vw,76px)}
-.journey{animation:shift .4s ease-out}
+.journey{animation:shift .4s ease-out;scroll-margin-block-start:98px}
+.schedule textarea{display:block;width:100%;min-width:0;resize:vertical;padding:12px 14px;margin-top:12px;border:1px solid var(--muted);border-radius:6px;background:#fff;color:var(--ink);font:500 16px/1.5 IslandText,sans-serif;scroll-margin-bottom:100px}
 @keyframes shift{from{transform:translateY(6px);opacity:.8}}
 .journey+.journey{margin-top:40px}
 .journey[hidden]+.journey{margin-top:0}
@@ -222,7 +223,8 @@ address{font-style:normal;margin:8px 0}
  .choices{width:100%}
  .choices button{flex:1;font-size:16px;padding-inline:4px}
  .journey,.shop,.shop.sweet,.soon,.departure,.chapter,.operating article,.footer-grid{grid-template-columns:minmax(0,1fr);gap:24px}
- .journey figure{min-height:0;aspect-ratio:1.4}
+ .journey{scroll-margin-block-start:80px}
+ .journey figure{min-height:0;aspect-ratio:1.55}
  .schedule ol{margin:14px 0;font-size:16px}
  .trip-time,.district{font-size:15px}
  .departure h2{font-size:29px}

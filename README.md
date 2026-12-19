@@ -1,5 +1,6 @@
 # 우도 시그니처 — udosignature
 
+세 코스는 `/#east`, `/#biyang`, `/#coast`로 바로 열립니다. 일정을 복사하면 경유지와 소요 시간, 반납 안내, 배시간과 선택한 코스의 주소가 들어갑니다. 자동 복사가 차단되면 같은 내용을 선택할 수 있는 입력란을 보여줍니다. 공유할 때는 캠페인 파라미터를 따로 붙이지 않습니다.
 공개 주소: https://udosignature.com/
 저장소: https://github.com/mementoaicompany-lab/udosignature
 배포: GitHub Pages, main 브랜치 /docs 폴더. docs/CNAME은 이 브랜드 도메인만 가리킵니다.
