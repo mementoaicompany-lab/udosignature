@@ -72,7 +72,7 @@ def prepare(source,route,public,picture):
     controls=panels=''
     for i,v in enumerate(public['routes']):
         key=v['key']
-        controls+=f'<button type="button" data-plan="{key}" aria-controls="{key}" aria-pressed="{str(i==0).lower()}">{v["choice"]}</button>'
+        controls+=f'<button type="button" data-plan="{key}" aria-controls="{key}" aria-pressed="{str(i==0).lower()}" aria-label="{escape(v["tab"])} 코스, {v["time"]}">{escape(v["tab"])}</button>'
         stops=''.join('<li>'+escape(stop)+'</li>' for stop in v['stops'])
         panels+=f'''<article class="journey" id="{key}" data-journey="{key}">
         <figure>{picture(v["photo"],v["alt"])}<figcaption>[[icon:map-pin]] {v["caption"]}</figcaption></figure>

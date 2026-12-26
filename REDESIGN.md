@@ -1,4 +1,14 @@
-# 2026-09-23 redesign
+# 우도 시그니처, 2026년 12월 26일
+
+첫 화면에서는 시간을 고르고 여행 코스 영역에서는 장소로 전환합니다. `routes.json` 한 곳에서 장소 이름과 소요 시간, 코스 설명을 관리합니다. `/places/`의 사진과 지도는 `places.json`과 `src/map-story.html`을 사용합니다. 검색 구조화 데이터와 공유 문구는 동일한 자료에서 생성합니다.
+
+무음으로 편집한 우도 영상과 정지 사진은 이 사이트에서 직접 제공합니다. 별도 파도 소리는 여행자가 켰을 때만 재생합니다. 전체 출처, 이용 조건과 편집 사항은 첫 화면과 여행지 안내 하단에 적었습니다. 동작 줄이기 설정 및 저속 연결을 고려하며 동영상이 없어도 시간 선택과 예약은 가능합니다.
+
+`python3 build.py`, `python3 scripts/check.py`, `node scripts/check-motion.cjs`, `node scripts/check-visitors.cjs`로 점검합니다. 이전 변경 내역과 당시 사용했던 방식은 아래에 보존했습니다.
+
+## 이전 기록
+
+### 2026-09-23 redesign
 Reference layouts were reviewed visually; implementation uses Udo brand content and independent code.
 Preserves existing SEO routes, canonical origin, Naver verification and static HTML.
 Reduced-motion support, keyboard access and progressive enhancement are included.

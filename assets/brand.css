@@ -127,6 +127,8 @@ footer .visitor-count .visitor-today{color:var(--ink)}
 .choices button[aria-pressed=true],.place-nav a:hover{background:var(--ink);color:white;border-color:var(--ink)}
 .choices button:hover:not([aria-pressed=true]){background:#eff5ea}
 .choices{scroll-margin-top:4rem}
+.place-nav a{display:inline-flex;gap:7px;align-items:center}
+.place-nav a:last-child{color:var(--ink);background:#e9f4f1;border-color:#e9f4f1}
 .section-head{display:flex;align-items:end;justify-content:space-between;gap:20px 32px;flex-wrap:wrap;margin-bottom:32px}
 .section-head p{margin-top:10px;color:var(--quiet)}
 .itineraries,.departure,.local-life,.questions,.chapter,.operating,.sights{padding-block:clamp(56px,6vw,94px)}

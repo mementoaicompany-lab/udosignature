@@ -37,7 +37,7 @@
       jump(link.hash.slice(1));
     });
   }
-  // Keep the duration controls above the photo when a hidden itinerary is targeted.
+  // Keep the route controls above the photo when a hidden itinerary is targeted.
   window.addEventListener('hashchange', () => {
     const route = fromLink();
     if (!route) return;
