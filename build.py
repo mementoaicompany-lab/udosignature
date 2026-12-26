@@ -33,6 +33,12 @@ if D.exists():
 D.mkdir()
 shutil.copytree(ROOT/'assets',D/'assets')
 shutil.copyfile(ROOT/'favicon.ico',D/'favicon.ico')
+def inline_ui(*names):
+    # Only local UI sources. No page data or strings supplied by visitors.
+    source='\n'.join((ROOT/'assets'/name).read_text() for name in names)
+    assert '</script' not in source.lower()
+    return '<script data-ui="'+' '.join(names)+'">\n'+source+'\n</script>'
+
 def asset(name):
     path=ROOT/'assets'/name
     return '/assets/'+name+'?v='+hashlib.sha256(path.read_bytes()).hexdigest()[:12]
@@ -107,7 +113,17 @@ def render(route,page):
     content=re.sub('<img\\b[^>]*>',dimensions,content)
     content=symbols(content)
     css=''.join(f'<link rel="stylesheet" href="{asset(s)}">' for s in ['visitor-count.css','brand.css',*styles])
-    defer=''.join(f'<script src="{asset(s)}" defer></script>' for s in ['visitor-count.js','brand.js','navigation.js','island.js','reveal.js',*scripts])
+    # Activate the navigation and first selector when their HTML is parsed,
+    # before the browser paints the expanded, script-free fallback.
+    content=content.replace('</header>','</header>'+inline_ui('navigation.js'),1)
+    late=['visitor-count.js','brand.js','reveal.js']
+    if 'day.js' in scripts:
+        assert content.count('<!-- SELECTOR -->')==1
+        content=content.replace('<!-- SELECTOR -->',inline_ui('island.js','day.js'))
+        scripts.remove('day.js')
+    else:
+        late.append('island.js')
+    defer=''.join(f'<script src="{asset(s)}" defer></script>' for s in [*late,*scripts])
     robots='noindex,nofollow' if C['private'] else 'noindex,follow' if page.get('noindex') else 'index,follow,max-image-preview:large'
     assert '{{' not in content,route
     return f"""<!doctype html>

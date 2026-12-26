@@ -81,6 +81,7 @@ def prepare(source,route,public,picture):
         <div class="actions"><button class="copy link" type="button" aria-describedby="{key}-done" aria-controls="{key}-manual" hidden>[[icon:copy]] 일정 복사</button>
         <a href="https://udo.udosignature.com/#map">[[icon:map]] 관광 지도</a>{{{{BOOK:차량 예약|trip-{key}}}}}<span role="status" id="{key}-done"></span></div>
         <textarea id="{key}-manual" rows="6" readonly hidden aria-label="{v['choice']} 코스와 공유 링크" aria-describedby="{key}-done"></textarea></div></article>'''
-    source=source.replace('{{CONTROLS}}',controls).replace('{{JOURNEYS}}',panels)
-    source+='<script type="application/json" id="trip-data">'+json.dumps(public,ensure_ascii=False).replace('<','\\u003c')+'</script>'
+    source=source.replace('{{CONTROLS}}',controls)
+    data='<script type="application/json" id="trip-data">'+json.dumps(public,ensure_ascii=False).replace('<','\\u003c')+'</script>'
+    source=source.replace('{{JOURNEYS}}',panels).replace('{{TRIP_DATA}}',data)
     return source,['home-motion.css'],['day.js','home-motion.js']

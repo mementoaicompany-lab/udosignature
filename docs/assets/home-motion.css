@@ -60,3 +60,10 @@
  .time-links .lucide{display:none}
  .film-caption h1{font-size:10.6vw}
 }
+/* When navigation is expanded by default, place it above the photograph. */
+@media screen and (max-width:940px) {
+  [data-route=""] .mast:not(.is-open):has(.menu-toggle[hidden]){position:relative;background:var(--ink);color:white}
+  [data-route=""] .mast:has(.menu-toggle[hidden]) .mast-bar{padding-top:10px}
+  [data-route=""] .mast:has(.menu-toggle[hidden]) nav a{border-color:#ffffff42}
+  [data-route=""] .mast:has(.menu-toggle[hidden]) + main .signature-film{padding-top:0;min-height:clamp(390px,57svh,620px)}
+}
