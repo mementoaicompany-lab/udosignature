@@ -98,5 +98,13 @@
   "udo-scenery-880.webp": [
     880,
     495
+  ],
+  "udo-wide.webp": [
+    1280,
+    720
+  ],
+  "udo-tall.webp": [
+    536,
+    720
   ]
 }

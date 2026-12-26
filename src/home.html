@@ -1,60 +1,70 @@
-<section class="signature-film" data-signature-film aria-label="우도 해안 풍경">
-  <picture class="cinema-poster"><source media="(max-width: 760px)" srcset="/assets/udo-scenery-880.webp">{{IMG:udo-scenery.webp|우도의 푸른 능선 아래 절벽과 바다가 이어지는 풍경|eager}}</picture>
-  <div class="cinema-film" aria-hidden="true"><div id="signature-film-player"></div></div>
+<section class="signature-film" data-signature-film aria-labelledby="island-title">
+  <picture class="cinema-poster">
+    <source media="(max-width: 700px)" srcset="/assets/udo-tall.webp">
+    {{IMG:udo-wide.webp|하얀 해변을 따라 짙푸른 바다가 펼쳐지는 우도 해안|eager}}
+  </picture>
+  <video aria-hidden="true" tabindex="-1" muted playsinline loop preload="none" data-wide="/assets/udo-wide.mp4" data-tall="/assets/udo-tall.mp4" disablepictureinpicture></video>
   <div class="wrap film-caption">
-    <h1>우도에서의 하루,<br>어디부터 가볼까요?</h1>
-    <div class="actions"><a href="#day" class="action">머무는 시간으로 코스 고르기 <svg class="ui-icon" aria-hidden="true" focusable="false" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v17 M4 12l8 8 8-8"/></svg></a></div>
+    <p class="feature-line"><svg viewBox="0 0 56 32" width="50" height="30" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="2.6" aria-hidden="true"><path d="M5 23h46M12 29h32M16 23a12 12 0 0 1 24 0M28 6V2M15 11l-3-3m29 3 3-3M9 18l-5-1m43 1 5-1"/></svg> Jeju, Udo Island</p>
+    <h1 id="island-title"><span>우도<svg viewBox="0 0 196 20" aria-hidden="true" preserveAspectRatio="none"><path d="M4 15Q66 -2 191 7Q118 4 34 16" stroke="currentColor" stroke-linecap="round" fill="none" stroke-width="4" pathLength="1"/></svg></span>에서의 하루</h1>
+    <p>섬에서 보낼 시간을 골라보세요. 알맞은 코스를 추천해 드려요.</p>
+    <nav class="time-links" aria-label="시간별 우도 당일치기 코스">
+      <a href="#east">2~3시간 [[icon:arrow-down]]</a>
+      <a href="#biyang">4시간 [[icon:arrow-down]]</a>
+      <a href="#coast">5~6시간 [[icon:arrow-down]]</a>
+    </nav>
   </div>
-  <div class="film-tools"><button type="button" data-film-toggle aria-pressed="false" hidden>영상 재생</button><a href="https://www.youtube.com/watch?v=tGDVOPpq6bg" target="_blank" rel="noopener noreferrer">영상 전체 보기</a></div>
+  <div class="wrap film-base">
+    <a href="/places/">[[icon:map-pin]] 우도 가볼 만한 곳 [[icon:arrow-up-right]]</a>
+    <div class="film-tools">
+      <button type="button" data-waves-toggle aria-label="파도 소리" aria-pressed="false" hidden>[[icon:volume-x]][[icon:volume-2]] <span>파도 소리</span></button>
+      <button type="button" data-film-toggle aria-label="풍경 영상 재생" aria-pressed="false" hidden>[[icon:play]][[icon:pause]]</button>
+    </div>
+  </div>
   <span data-film-status class="film-status" role="status"></span>
 </section>
-<nav class="wrap crossings" aria-label="여행 준비">
-  <a href="{{FERRY}}"><span>우도 배시간표</span><b>성산항 · 종달항</b></a>
-  <a href="https://coconara.udosignature.com/"><span>코코나라 차량 대여</span><b>인원별 예상 요금</b></a>
-  <a href="https://dalkom-aje.udosignature.com/menu/"><span>달콤아재 메뉴</span><b>종이 쿠폰 20% 할인</b></a>
-</nav>
-<section class="wrap itineraries" id="day">
-  <div class="section-head"><div><h2>우도에서 보낼 시간</h2><p>배를 기다리고 차를 빌리는 시간을 빼고 골라보세요.</p></div>
-    <div role="group" class="choices" aria-label="코스에 쓸 시간" hidden>{{CONTROLS}}</div></div>
-  <div class="journeys" aria-live="polite">{{JOURNEYS}}</div>
-  <p class="fine route-note">하우목동항에서 차를 빌리는 경우의 예시예요. 당일 기상과 도로 상황, 매장에서 안내한 주행 범위에 맞춰 조정해 주세요.</p>
-</section>
-<section class="map-band"><div class="wrap departure">
-  <div><h2>표를 끊기 전에<br>도착항부터 살펴보세요.</h2>
-    <p>성산항에서 우도로 가는 배는 하우목동항이나 천진항에 닿아요. 코코나라에서 차를 빌리신다면 승선할 때 <b>하우목동항행</b>인지 확인해 주세요.</p>
-    <p>바다를 건너는 시간은 약 10~15분이에요. 종달항은 돌아오는 배 시간이 달라요. <a href="https://ferry.udosignature.com/timetable/">월별 시간표</a>와 당일 운항 안내를 함께 봐 주세요.</p>
-    <div class="actions"><a class="action" href="{{FERRY}}">배시간과 요금 계산</a><a href="https://udo.udosignature.com/#map">우도 관광 지도</a></div>
+<section class="wrap itineraries" id="day" tabindex="-1">
+  <div class="section-head">
+    <div><h2>우도 당일치기 코스</h2><p>하우목동항에서 출발해 다시 돌아오는 일정이에요.</p></div>
+    <div role="group" class="choices" aria-label="코스에 쓸 시간" hidden>{{CONTROLS}}</div>
   </div>
-  <figure>{{map-story}}<figcaption>위치 참고용 그림 지도 · © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap 기여자</a></figcaption></figure>
+  <div class="journeys" aria-live="polite">{{JOURNEYS}}</div>
+  <p class="fine route-note">배를 기다리고 차를 빌리는 시간은 따로 남겨 주세요. 날씨와 도로 상황에 따라 매장에서 안내하는 운행 범위가 달라질 수 있어요.</p>
+</section>
+<section class="map-band" id="crossing"><div class="wrap departure">
+  <div><h2>어느 항구에서 <br>내려야 할까요?</h2>
+    <p>성산항에서 우도로 가는 배는 하우목동항이나 천진항에 닿아요. 코코나라에서 차를 빌리신다면 <b>하우목동항행</b>을 타세요.</p>
+    <p>우도까지 배로 약 10~15분 걸려요. 종달항을 이용할 때는 돌아오는 항구와 마지막 배 시각을 같이 확인해 주세요.</p>
+    <div class="actions"><a class="action" href="{{FERRY}}">[[icon:ship]] 배시간과 요금</a><a href="https://udo.udosignature.com/#map">[[icon:map]] 관광 지도</a></div>
+  </div>
+  <figure data-reveal>{{map-story}}<figcaption>위치 참고용 그림 지도 · © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap 기여자</a></figcaption></figure>
 </div></section>
 <section id="brands" class="wrap local-life">
-  <div class="section-head"><div><h2>해안길에서 만나는 가게</h2></div>
-  <button type="button" class="motion-control" data-scenes-toggle aria-pressed="false" hidden>움직임 멈추기</button></div>
-  <article class="shop">
-    <div class="brand-scene ride" data-motion-scene>
-      <img src="/assets/couple-coast-1280.webp" srcset="/assets/couple-coast-640.webp 640w, /assets/couple-coast-1280.webp 1280w" sizes="(max-width:760px) 92vw, 570px" width="1280" height="853" loading="lazy" alt="두 사람이 우도 해안에서 코코 스쿠터를 각자 타는 일러스트">
-      <i aria-hidden="true"></i><i aria-hidden="true"></i>
-    </div>
-    <div><h3>코코나라</h3><p class="district">하우목동항 · 우목길 105</p>
-      <p>각자 달리고 싶으면 1인승 전기스쿠터 코코, 둘이 함께라면 앞뒤로 앉는 파미나 나란히 앉는 오픈카를 골라보세요.</p>
-      <p>항구에서 걸어서 약 1분이에요. 운전자는 만 21~64세로 2종 보통 이상 면허가 필요해요. 예약 전 차종별 제한과 동승자 조건도 확인해 주세요.</p>
-      <div class="actions">{{BOOK:네이버에서 차량 예약|rental}}<a href="https://coconara.udosignature.com/">가격과 이용 조건</a></div>
-    </div>
-  </article>
-  <article class="shop sweet">
-    <div class="brand-scene dessert" data-motion-scene>{{IMG:hagosudong-ice.webp|달콤아재의 한라봉과 우도땅콩 아이스크림 두 컵}}<span aria-hidden="true">20%<small>종이 쿠폰</small></span></div>
-    <div><h3>달콤아재</h3><p class="district">하고수동해수욕장 · 우도해안길 810</p>
+  <div class="section-head"><h2>해안길에서 만나는 가게</h2></div>
+  <div class="shop-pair">
+    <article class="shop">
+      <a class="brand-scene ride" href="https://coconara.udosignature.com/" data-reveal="photo">
+        <img src="/assets/couple-coast-1280.webp" srcset="/assets/couple-coast-640.webp 640w, /assets/couple-coast-1280.webp 1280w" sizes="(max-width:760px) 92vw, 570px" width="1280" height="853" loading="lazy" alt="코코나라 전기스쿠터를 한 대씩 타고 달리는 두 여행자 일러스트">
+      </a>
+      <p class="district">[[icon:map-pin]] 하우목동항에서 도보 1분 · 우목길 105</p>
+      <h3>코코나라</h3>
+      <p>혼자 타는 코코 스쿠터, 앞뒤로 앉는 파미, 나란히 앉는 오픈카. 함께 여행할 인원과 운전할 분에 맞춰 골라보세요.</p>
+      <p>운전자는 만 21~64세로 2종 보통 이상 면허가 필요해요. 예약 전 차종별 제한과 동승자 조건도 확인해 주세요.</p>
+      <div class="actions">{{BOOK:네이버 차량 예약|rental}}<a href="https://coconara.udosignature.com/">가격과 이용 조건</a></div>
+    </article>
+    <article class="shop sweet">
+      <a class="brand-scene dessert" href="https://dalkom-aje.udosignature.com/" data-reveal="photo">{{IMG:hagosudong-ice.webp|달콤아재의 한라봉과 우도땅콩 아이스크림 두 컵}}</a>
+      <p class="district">[[icon:map-pin]] 하고수동해수욕장 앞 · 우도해안길 810</p>
+      <h3>달콤아재</h3>
       <p>우도에서 키운 땅콩은 직접 볶고, 한라봉은 즙을 짜서 아이스크림으로 만들어요. 두 가지 모두 한 컵에 6,500원이에요.</p>
-      <p>코코나라에서 차를 받을 때 종이 쿠폰도 챙기세요. 달콤아재에서 주문 전에 내면 일행과 함께 전 품목 20% 할인을 받을 수 있어요.</p>
-      <div class="actions"><a class="action" href="https://dalkom-aje.udosignature.com/">달콤아재 메뉴와 위치</a><a href="https://coconara.udosignature.com/partners/">제휴 혜택</a></div>
-    </div>
-  </article>
-  <div class="soon">
-    <a href="https://udopeanut.udosignature.com/"><h3>우도씨앗 <span>오픈 준비 중</span></h3></a>
-    <a href="https://udocafe.udosignature.com/"><h3>우도 키에키 <span>오픈 준비 중</span></h3></a>
+      <p>코코나라에서 받은 종이 쿠폰을 주문 전에 내면 일행까지 20% 할인돼요. 아이스크림 한 컵은 5,200원입니다.</p>
+      <div class="actions"><a class="action" href="https://dalkom-aje.udosignature.com/">달콤아재 메뉴와 위치 [[icon:arrow-up-right]]</a><a href="https://coconara.udosignature.com/partners/">제휴 혜택</a></div>
+    </article>
   </div>
+  <div class="soon"><span>오픈 준비 중</span><a href="https://udopeanut.udosignature.com/">우도씨앗</a><a href="https://udocafe.udosignature.com/">우도 키에키</a></div>
 </section>
-<details class="wrap sources"><summary>여행 정보와 사진 출처</summary>
-  <p><a href="https://www.youtube.com/watch?v=tGDVOPpq6bg">광샤필름 · 제주도 우도 드론영상</a>을 YouTube로 재생합니다. 배편은 <a href="https://www.visitjeju.net/kr/detail/view?contentsid=CONT_000000000500477">제주관광공사 우도 안내</a>, 매장 정보는 코코나라와 달콤아재의 공개 안내를 참고했어요.</p>
-  <p>우도 전경은 제주영상문화산업진흥원(2023)의 <a href="https://commons.wikimedia.org/wiki/File:Udo,_Jeju_Province,_South_Korea_11.jpg">Udo, Jeju Province, South Korea 11</a>입니다. 코스 사진은 제주콘텐츠진흥원(2023)의 우도 여름 드론영상 <a href="https://www.kogl.or.kr/recommend/recommendDivView.do?division=video&amp;recommendIdx=61461">19</a>, <a href="https://www.kogl.or.kr/recommend/recommendDivView.do?division=video&amp;recommendIdx=61460">18</a>, <a href="https://www.kogl.or.kr/recommend/recommendDivView.do?division=video&amp;recommendIdx=61474">32</a>에서 각각 한 장면을 사용했습니다. 모두 <a href="https://www.kogl.or.kr/info/licenseType1.do">공공누리 제1유형</a>으로 화면에 맞춰 자르고 웹용으로 변환했습니다. 일러스트는 실제 상품과 다를 수 있어요.</p>
+<details class="wrap sources"><summary>여행 정보와 영상 출처</summary>
+  <p>첫 화면은 제주콘텐츠진흥원(2023)의 <a href="https://www.kogl.or.kr/recommend/recommendDivView.do?division=video&amp;recommendIdx=61463">우도(여름 드론영상) 21</a>을 발췌해 무음으로 재편집했습니다. 선택해서 들을 수 있는 파도 소리는 <a href="https://freesound.org/people/rizzin/sounds/401326/">rizzin · Beach ambience, early morning</a>의 일부를 연결하고 음량을 조절했습니다. <a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a></p>
+  <p>코스 사진은 제주콘텐츠진흥원(2023)의 우도 여름 드론영상 <a href="https://www.kogl.or.kr/recommend/recommendDivView.do?division=video&amp;recommendIdx=61461">19</a>, <a href="https://www.kogl.or.kr/recommend/recommendDivView.do?division=video&amp;recommendIdx=61460">18</a>, <a href="https://www.kogl.or.kr/recommend/recommendDivView.do?division=video&amp;recommendIdx=61474">32</a>의 한 장면입니다. 영상과 사진은 모두 <a href="https://www.kogl.or.kr/info/licenseType1.do">공공누리 제1유형</a>이며 화면에 맞춰 자르고 웹용으로 변환했습니다. 차량 일러스트는 실제 상품과 다를 수 있어요.</p>
+  <p>배편은 <a href="https://www.visitjeju.net/kr/detail/view?contentsid=CONT_000000000500477">제주관광공사 우도 안내</a>, 매장 정보는 코코나라와 달콤아재의 공개 안내를 참고했어요. <a href="https://www.youtube.com/watch?v=tGDVOPpq6bg" target="_blank" rel="noopener noreferrer">광샤필름의 제주도 우도 드론영상 보기</a></p>
 </details>

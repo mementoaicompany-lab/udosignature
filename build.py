@@ -9,6 +9,7 @@ from urllib.parse import urlparse
 from channel import product_link
 from editorial import prepare, graph_entities, public_data, nav_items, logo
 from visitor_widget import widget
+from symbols import symbols
 
 ROOT=Path(__file__).resolve().parent
 def load(name):
@@ -42,8 +43,11 @@ def picture(name,alt,eager=False):
 def reserve(route,label,placement):
     source=C['bookingSource']
     href=product_link(C['bookingUrl'],source,(route.strip('/') or 'home')+'.'+placement)
+    text=e(label)
+    if placement=='header' and label=='네이버 차량 예약':
+        text='네이버 <span class="word-vehicle">차량 </span>예약'
     return (f'<a class="action reserve" data-placement="{e(placement)}" href="{e(href)}" target="_blank" rel="noopener noreferrer">'
-            f'{e(label)}<svg class="ui-icon" aria-hidden="true" focusable="false" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19 19 5 M6 5h13v13"/></svg></a>')
+            f'<span>{text}</span><svg class="ui-icon" aria-hidden="true" focusable="false" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19 19 5 M6 5h13v13"/></svg></a>')
 def render(route,page):
     title,desc=map(e,(page['title'],page['description']))
     if page.get('redirect'):
@@ -100,8 +104,9 @@ def render(route,page):
         iw,ih=IMAGES[name]
         return m[0].rstrip('/>')+f' width="{iw}" height="{ih}">'
     content=re.sub('<img\\b[^>]*>',dimensions,content)
+    content=symbols(content)
     css=''.join(f'<link rel="stylesheet" href="{asset(s)}">' for s in ['visitor-count.css','brand.css',*styles])
-    defer=''.join(f'<script src="{asset(s)}" defer></script>' for s in ['visitor-count.js','brand.js','island.js',*scripts])
+    defer=''.join(f'<script src="{asset(s)}" defer></script>' for s in ['visitor-count.js','brand.js','navigation.js','island.js','reveal.js',*scripts])
     robots='noindex,nofollow' if C['private'] else 'noindex,follow' if page.get('noindex') else 'index,follow,max-image-preview:large'
     assert '{{' not in content,route
     return f"""<!doctype html>

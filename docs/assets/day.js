@@ -17,17 +17,31 @@
       panel.querySelector('[role="status"]').textContent = '';
       panel.querySelector('textarea').hidden = true;
     });
+    if (updateLink) window.islandReveal?.(document.getElementById(key));
     if (updateLink) history.replaceState(history.state, '', '#' + key);
     return route;
   }
   controls.hidden = false;
   select((fromLink() || routes[0]).key);
+  const jump = key => {
+    select(key);
+    document.getElementById('day').focus({preventScroll:true});
+    controls.scrollIntoView({block:'start'});
+    window.islandReveal?.(document.getElementById(key));
+  };
+  for (const link of document.querySelectorAll('.time-links a')) {
+    link.addEventListener('click', e => {
+      if (e.defaultPrevented || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+      e.preventDefault();
+      if (location.hash !== link.hash) history.pushState(null,'',link.hash);
+      jump(link.hash.slice(1));
+    });
+  }
   // Keep the duration controls above the photo when a hidden itinerary is targeted.
   window.addEventListener('hashchange', () => {
     const route = fromLink();
     if (!route) return;
-    select(route.key);
-    controls.scrollIntoView({block:'start'});
+    jump(route.key);
   });
   buttons.forEach(b => b.addEventListener('click', () => select(b.dataset.plan, true)));
 

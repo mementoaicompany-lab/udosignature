@@ -1,0 +1,50 @@
+[
+  {
+    "slug": "hagosudong",
+    "name": "하고수동해수욕장",
+    "theme": "바닷가 카페와 모래사장",
+    "description": "우도 동쪽, 모래사장 한가운데로 바위가 길게 뻗어 있어요. 신발에 모래를 털고 길을 건너면 땅콩 아이스크림을 파는 달콤아재입니다.",
+    "tip": "머무는 시간이 짧다면 해변 산책과 간식을 한 번에 즐기기 좋은 곳이에요.",
+    "photo": "hagosudong.webp",
+    "alt": "우도 동쪽 바위 해안과 하고수동 백사장",
+    "source": "https://www.visitjeju.net/kr/detail/view?contentsid=CONT_000000000500673",
+    "route": "east",
+    "credit": "61461"
+  },
+  {
+    "slug": "biyangdo",
+    "name": "우도 비양도",
+    "theme": "바다 사이로 걷는 길",
+    "description": "하고수동에서 동쪽으로 가면 작은 섬 비양도가 보여요. 우도와 비양도 사이에는 걸어서 건널 수 있는 약 150m 길이의 길이 놓여 있어요.",
+    "tip": "지도에서 제주 서쪽의 비양도와 헷갈리기 쉬워요. 우도면에 있는 비양도 입구를 찾으세요.",
+    "photo": "biyang-shore.webp",
+    "alt": "양쪽 바다 사이 길로 이어진 우도와 비양도",
+    "source": "https://www.visitjeju.net/kr/detail/view?contentscd=c1&contentsid=CNTS_000000000019191",
+    "route": "biyang",
+    "credit": "61460"
+  },
+  {
+    "slug": "geommeolle",
+    "name": "검멀레해변과 우도봉",
+    "theme": "검은 모래와 절벽",
+    "description": "우도봉 아래에는 검은 모래로 이름난 검멀레해변이 있어요. 바다에서 솟은 절벽과 그 위에 이어진 초록 능선을 한눈에 담을 수 있어요.",
+    "tip": "반나절 코스에서는 전망을 즐기고, 우도봉까지 걸어 올라갈 계획이라면 다른 정차지를 하나 줄여보세요.",
+    "photo": "udo-scenery-880.webp",
+    "alt": "바닷가의 가파른 절벽과 우도봉을 따라 이어지는 초록 능선",
+    "source": "https://www.visitjeju.net/kr/detail/view?contentsid=CONT_000000000500477",
+    "route": "biyang",
+    "credit": "11"
+  },
+  {
+    "slug": "seobin",
+    "name": "서빈백사",
+    "theme": "우도 서쪽의 하얀 해변",
+    "description": "서빈백사는 산호해변이라는 이름으로도 알려져 있어요. 해변을 하얗게 덮은 건 홍조류가 자라면서 둥글게 굳어진 홍조단괴예요.",
+    "tip": "하우목동항으로 돌아가기 전 들러 보세요. 검멀레에서 봤던 검은 모래와 색이 얼마나 다른지 비교해 보셔도 좋아요.",
+    "photo": "seobin-shore.webp",
+    "alt": "해안도로와 맑은 바닷물 사이로 이어지는 서빈백사",
+    "source": "https://visitjeju.net/kr/detail/view?contentsid=CNTS_300000000014472",
+    "route": "coast",
+    "credit": "61474"
+  }
+]

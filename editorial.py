@@ -4,12 +4,13 @@ from html import escape
 import json
 from channel import product_link
 
-nav_items=[('/#day','여행 코스'),('/#brands','로컬 브랜드'),('https://ferry.udosignature.com/','배시간'),('/about/','소개')]
-logo='<img src="/assets/signature-logo.png" width="328" height="196" alt="우도 시그니처">'
+nav_items=[('/#day','여행 코스'),('/places/','가볼 만한 곳'),('https://ferry.udosignature.com/','배시간'),('/#brands','코코나라 · 달콤아재')]
+logo='<svg viewBox="0 0 54 49" fill="none" stroke="currentColor" stroke-linecap="round" aria-hidden="true" width="50" height="45"><path d="M4 20C8 48 41 50 48 20M43 15q4 6 9 5" stroke-width="4"/><path d="M16 8l-1 5m18-8-1 5" stroke-width="6"/></svg><span>우도 시그니처</span>'
 src=Path(__file__).parent/'src'
 
 def public_data(c,p,editorial):
     return {'name':c['name'],'url':c['baseUrl'],'language':'ko','updated':c['designUpdatedAt'],
+        'places':json.loads(src.with_name('places.json').read_text()),
         'routes':json.loads(src.with_name('routes.json').read_text()),
         'timing':'차량 이용 시간별 예시입니다. 승선 대기와 대여 절차는 별도입니다. 마지막 배 1시간 전까지 매장에 반납하고 당일 항구와 매장 안내를 확인하세요.',
         'ferry':c['ferryUrl'],'locations':[
@@ -30,6 +31,16 @@ def graph_entities(route,c,p,public):
          'brand':{'@type':'Brand','@id':base+'#brand','name':c['name'],'alternateName':c['alternateName'],
                   'url':base,'logo':base+'assets/signature-logo.png',
                   'description':'우도의 해안 여행과 코코나라, 달콤아재 등 지역 브랜드를 소개합니다.'}}
+    if route=='places/':
+        url=base+route
+        listing={'@type':'ItemList','@id':url+'#sights','name':'우도 가볼 만한 곳','itemListElement':[]}
+        for index,sight in enumerate(public['places'],1):
+            anchor=url+'#'+sight['slug']
+            item={'@type':'TouristAttraction','@id':anchor,'url':anchor,'name':sight['name'],
+                  'description':sight['description'],'image':base+'assets/'+sight['photo'],
+                  'containedInPlace':{'@type':'Place','name':'제주특별자치도 제주시 우도면'}}
+            listing['itemListElement'].append({'@type':'ListItem','position':index,'item':item})
+        return org,[listing],listing['@id']
     if route: return org,[],org['@id']
     trips=[]
     for index,item in enumerate(public['routes'],1):
@@ -42,6 +53,20 @@ def graph_entities(route,c,p,public):
     return org,[entity],entity['@id']
 
 def prepare(source,route,public,picture):
+    if route=='places/':
+        source=source.replace('{{map-story}}',(src/'map-story.html').read_text())
+        links=sections=''
+        for place in public['places']:
+            key=place['slug']
+            route=next(v for v in public['routes'] if v['key']==place['route'])
+            links+=f'<a href="#{key}">{place["name"]}</a>'
+            sections+=f'''<article id="{key}" class="sight">
+              <figure data-reveal="photo">{picture(place['photo'],place['alt'],key=='hagosudong')}</figure>
+              <div><p class="district">{place['theme']}</p><h2>{place['name']}</h2>
+              <p>{place['description']}</p><p>{place['tip']}</p>
+              <div class="actions"><a class="action" href="/#{place['route']}">{route['choice']} 코스</a><a href="{escape(place['source'])}">비짓제주 안내 [[icon:arrow-up-right]]</a></div></div>
+            </article>'''
+        return source.replace('{{PLACE_LINKS}}',links).replace('{{PLACE_SECTIONS}}',sections),[],[]
     if route: return source,[],[]
     source=source.replace('{{map-story}}',(src/'map-story.html').read_text())
     controls=panels=''
@@ -50,11 +75,11 @@ def prepare(source,route,public,picture):
         controls+=f'<button type="button" data-plan="{key}" aria-controls="{key}" aria-pressed="{str(i==0).lower()}">{v["choice"]}</button>'
         stops=''.join('<li>'+escape(stop)+'</li>' for stop in v['stops'])
         panels+=f'''<article class="journey" id="{key}" data-journey="{key}">
-        <figure>{picture(v["photo"],v["alt"])}<figcaption>{v["caption"]}</figcaption></figure>
-        <div class="schedule"><div><h3>{v["title"]}</h3><p class="trip-time">{v["time"]}</p>
+        <figure>{picture(v["photo"],v["alt"])}<figcaption>[[icon:map-pin]] {v["caption"]}</figcaption></figure>
+        <div class="schedule"><div><p class="trip-time">[[icon:clock-3]] {v["time"]}</p><h3>{v["title"]}</h3>
         <ol>{stops}</ol><p>{v["description"]}</p><p class="advice">마지막 배 1시간 전까지 코코나라에 반납해 주세요.</p></div>
-        <div class="actions"><button class="copy link" type="button" aria-describedby="{key}-done" aria-controls="{key}-manual" hidden>일정 복사</button>
-        <a href="https://udo.udosignature.com/#map">관광 지도</a>{{{{BOOK:차량 예약|trip-{key}}}}}<span role="status" id="{key}-done"></span></div>
+        <div class="actions"><button class="copy link" type="button" aria-describedby="{key}-done" aria-controls="{key}-manual" hidden>[[icon:copy]] 일정 복사</button>
+        <a href="https://udo.udosignature.com/#map">[[icon:map]] 관광 지도</a>{{{{BOOK:차량 예약|trip-{key}}}}}<span role="status" id="{key}-done"></span></div>
         <textarea id="{key}-manual" rows="6" readonly hidden aria-label="{v['choice']} 코스와 공유 링크" aria-describedby="{key}-done"></textarea></div></article>'''
     source=source.replace('{{CONTROLS}}',controls).replace('{{JOURNEYS}}',panels)
     source+='<script type="application/json" id="trip-data">'+json.dumps(public,ensure_ascii=False).replace('<','\\u003c')+'</script>'
