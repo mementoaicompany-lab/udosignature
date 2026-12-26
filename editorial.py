@@ -15,7 +15,7 @@ def public_data(c,p,editorial):
         'timing':'차량 이용 시간별 예시입니다. 승선 대기와 대여 절차는 별도입니다. 마지막 배 1시간 전까지 매장에 반납하고 당일 항구와 매장 안내를 확인하세요.',
         'ferry':c['ferryUrl'],'locations':[
         {'name':'코코나라','url':'https://coconara.udosignature.com/','address':'제주시 우도면 우목길 105','postalCode':'63365','phone':'0507-1373-2359','port':'하우목동항',
-         'vehicleBooking':product_link(c['bookingUrl'],c['bookingSource'],'guide')},
+         'bookingNote':'네이버에서 하우목동항행 배 탑승시각을 먼저 입력한 뒤 이용일과 차종, 대수를 선택하세요. 배표는 별도입니다.', 'vehicleBooking':product_link(c['bookingUrl'],c['bookingSource'],'guide')},
         {'name':'달콤아재','url':'https://dalkom-aje.udosignature.com/','address':'제주시 우도면 우도해안길 810','postalCode':'63365','phone':'0507-1322-3829'}],
         'map':'https://udo.udosignature.com/#map'}
 
