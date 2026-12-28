@@ -1,3 +1,21 @@
+// All shop categories are anchors. Home only clears the fragment.
+window.addEventListener('click', event => {
+  if (event.defaultPrevented || event.button !== 0 || event.ctrlKey || event.metaKey ||
+      event.shiftKey || event.altKey || location.pathname !== '/') return;
+  const link = event.target.closest?.('a[href]');
+  if (!link || (link.target && link.target !== '_self') || link.hasAttribute('download')) return;
+  const url = new URL(link.href,location.href);
+  if (url.origin !== location.origin || url.pathname !== '/' || url.hash || url.search) return;
+  event.preventDefault();
+  const oldURL = location.href;
+  if (url.href !== oldURL) {
+    history.pushState(null,'',url);
+    window.dispatchEvent(new HashChangeEvent('hashchange',{oldURL,newURL:url.href}));
+  }
+  window.scrollTo({top:0,behavior:'instant'});
+  document.querySelector('main')?.focus({preventScroll:true});
+});
+
 /* The photographs are real links and a native scroll strip until enhancement. */
 (() => {
   const gallery = document.querySelector('.stop-gallery');
