@@ -63,9 +63,16 @@ for f in (D/'assets').glob('*.js'):
  if f.name=='partner.js':
   check(f.read_text().count('.setItem(')==1 and 'window.localStorage.setItem(key, JSON.stringify(cart))' in f.read_text()
         and "const key = 'udo.' + shelf.dataset.shop + '.cart.preview.v1';" in f.read_text(),'Store-specific cart only')
+ music=f.read_text()
+ if f.name=='island-family.js':
+  for choice in ("window.localStorage.setItem('udo:music:v1', enabled ? 'on' : 'off')",
+                 "window.sessionStorage.setItem('udo:music-position:v1', String(audio.currentTime))"):
+   check(music.count(choice)==1,'Only the music switch and tab playback time may persist')
+   music=music.replace(choice,'')
+  check(not re.search(r'fetch\s*\(|XMLHttpRequest|sendBeacon|WebSocket|\.setItem\s*\(', music), 'Unexpected music storage or network write')
  for token in ['firebase.initializeApp','firebase.database','firebase.auth','.setItem(','method:\'POST\'','method:\'PUT\'','method:\'PATCH\'','method:\'DELETE\'']:
   if token=='.setItem(' and f.name in ('tour.js','partner.js'):continue
-  check(token not in f.read_text(),'Unapproved writes in '+f.name)
+  check(token not in music,'Unapproved writes in '+f.name)
 if (R/'assets/ferry.js').exists():check("method:'GET'" in (R/'assets/ferry.js').read_text(),'Ferry must remain read-only')
 report=dict(site=C.get('project'),pages=len(files),indexed=len(sm),localReferences=refs,publicBytes=sum(f.stat().st_size for f in D.rglob('*') if f.is_file()),errors=errors)
 import runpy,subprocess

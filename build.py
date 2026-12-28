@@ -197,6 +197,7 @@ def build_store(route,page):
         target=output/'assets'/f
         target.parent.mkdir(parents=True,exist_ok=True)
         shutil.copyfile(D/'assets'/f,target)
+    shutil.copyfile(ROOT/'src/audio'/(name+'.mp3'), output/'assets/island-radio.mp3')
 
 for route,p in P.items():
     target=D/route if route.endswith('.html') else D/route/'index.html'
