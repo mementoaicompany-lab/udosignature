@@ -13,6 +13,10 @@ graph = json.loads(re.search(r'<script type="application/ld\+json">(.*?)</script
 items = next(node['itemListElement'] for node in graph if node.get('@id') == guide['url'] + '#island')
 stops = json.loads((repo / 'src/island/stops.json').read_text())
 
+config = json.loads((repo / 'site.config.json').read_text())
+proofs = config['storeIndexNowKeys']
+assert len(set([*proofs.values(), config['indexNowKey']])) == len(proofs)+1
+
 class TourLinks(HTMLParser):
     """Read the published anchors with JS disabled, regardless of attribute order."""
     def __init__(self):
@@ -70,6 +74,8 @@ for i, (stop, entry, info) in enumerate(zip(stops, items, guide['islandTour']), 
         legacy=(docs / stop['id'] / 'index.html').read_text()
         assert stop['page'] in legacy and 'location.replace' in legacy
         home=repo/'dist'/stop['id']
+        proof=proofs[stop['id']]
+        assert (home/(proof+'.txt')).read_text()==proof
         standalone=(home/'index.html').read_text()
         assert '<button type="button" disabled>' in standalone and '판매 준비 중' in standalone
         assert '<form' not in standalone and 'smartstore' not in standalone

@@ -165,6 +165,10 @@ def build_store(route,page):
     home=page['storeOrigin']
     assert home=='https://'+name+'.udosignature.com/'
     (output/'index.html').write_text(render(route,page))
+    # IndexNow checks the proof on the exact hostname of the submitted URL.
+    proof=C['storeIndexNowKeys'][name]
+    assert re.fullmatch(r'[a-fA-F0-9-]{8,128}',proof)
+    (output/(proof+'.txt')).write_text(proof,encoding='ascii')
     record=next(v for v in PUBLIC['islandTour'] if v['anchor']==name)
     info={k:v for k,v in record.items() if k!='anchor'}
     info.update(image=home+'assets/'+record['image'],onlineSales={'enabled':False,'item':'밀키트' if name=='seomsonai' else '입장권','status':'판매 준비 중'})
