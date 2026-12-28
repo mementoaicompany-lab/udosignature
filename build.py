@@ -5,6 +5,7 @@ import re
 import shutil
 from html import escape
 from pathlib import Path
+from island_family import family
 from urllib.parse import urlparse
 from channel import product_link
 from editorial import prepare, graph_entities, public_data, nav_items, logo
@@ -107,6 +108,11 @@ def render(route,page):
     if not route:
         # The tour fills the final viewport. Operator links live in the trip dialog.
         layout=layout.split('<footer>',1)[0]
+    if page.get('file')=='partner.html':
+        # One global island navigation. The two partner homes have no second menu.
+        layout=re.sub(r'<header class="mast">.*?</header>',lambda _:family(route.strip('/'),True),layout,count=1,flags=re.S)
+        styles.append('island-family.css')
+        scripts.append('island-family.js')
     content=layout.replace('{{BODY}}',body)
     for key,value in [('ROOT','/'),('NAV',nav),('LOGO',logo),('VISITS',widget(C['visitorCounter']['site'],'/',route=='404.html')),
                       ('TALK',C['talkUrl']),('FERRY',C['ferryUrl']),('MAP',C.get('map',''))]:
@@ -123,7 +129,8 @@ def render(route,page):
     css=''.join(f'<link rel="stylesheet" href="{asset(s)}">' for s in ['visitor-count.css','brand.css',*styles])
     # Activate the navigation and first selector when their HTML is parsed,
     # before the browser paints the expanded, script-free fallback.
-    content=content.replace('</header>','</header>'+inline_ui('navigation.js'),1)
+    if page.get('file')!='partner.html':
+        content=content.replace('</header>','</header>'+inline_ui('navigation.js'),1)
     late=['visitor-count.js','brand.js','reveal.js']
     if 'day.js' in scripts:
         assert content.count('<!-- SELECTOR -->')==1

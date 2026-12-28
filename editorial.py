@@ -6,7 +6,7 @@ import voyage
 import partner
 from channel import product_link
 
-nav_items=[(voyage.dest(s), s.get('nav',s['name'])) for s in voyage.stops]
+nav_items=[(voyage.dest(s), s.get('nav',s['name'])) for s in voyage.stops]+[('https://ferry.udosignature.com/?lang=ko','우도 안내')]
 partners={s['page'].lstrip('/'):s for s in voyage.stops if 'page' in s}
 logo='<svg viewBox="0 0 54 49" fill="none" stroke="currentColor" stroke-linecap="round" aria-hidden="true" width="50" height="45"><path d="M4 20C8 48 41 50 48 20M43 15q4 6 9 5" stroke-width="4"/><path d="M16 8l-1 5m18-8-1 5" stroke-width="6"/></svg><span>우도 시그니처</span>'
 src=Path(__file__).parent/'src'
