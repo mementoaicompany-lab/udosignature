@@ -57,10 +57,14 @@ for f in (D/'assets').glob('*.js'):
   check('if-match' in text and 'host === HOSTS[site]' in text,'Visitor concurrency and host checks')
   continue
  if f.name=='tour.js':
-  # The only local write is the visitor's explicit sound preference.
-  check(f.read_text().count('.setItem(')==1 and "window.localStorage.setItem(soundKey,on?'on':'off')" in f.read_text(),'Wave preference only')
+  # Only two independent sound switches may write a preference.
+  check(f.read_text().count('.setItem(')==1 and "window.localStorage.setItem(key,enabled?'on':'off')" in f.read_text(),'Sound preferences only')
+  check("waveKey='udo-wave-sound',musicKey='udo-piano-sound'" in f.read_text(),'Audio keys')
+ if f.name=='partner.js':
+  check(f.read_text().count('.setItem(')==1 and 'window.localStorage.setItem(key, JSON.stringify(cart))' in f.read_text()
+        and "const key = 'udo.' + shelf.dataset.shop + '.cart.preview.v1';" in f.read_text(),'Store-specific cart only')
  for token in ['firebase.initializeApp','firebase.database','firebase.auth','.setItem(','method:\'POST\'','method:\'PUT\'','method:\'PATCH\'','method:\'DELETE\'']:
-  if token=='.setItem(' and f.name=='tour.js':continue
+  if token=='.setItem(' and f.name in ('tour.js','partner.js'):continue
   check(token not in f.read_text(),'Unapproved writes in '+f.name)
 if (R/'assets/ferry.js').exists():check("method:'GET'" in (R/'assets/ferry.js').read_text(),'Ferry must remain read-only')
 report=dict(site=C.get('project'),pages=len(files),indexed=len(sm),localReferences=refs,publicBytes=sum(f.stat().st_size for f in D.rglob('*') if f.is_file()),errors=errors)

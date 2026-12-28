@@ -8,8 +8,8 @@ CONTENT = {
         'captions': ('톳을 넣어 반죽한 면과 새우, 홍합, 전복', '매콤한 국물에 해물을 담은 우짬', '여럿이 나누기 좋은 소섬피자와 짬뽕'),
         'lead': ('바다를 담은', '톳 해물짬뽕'),
         'about': '톳을 넣고 반죽한 면에 새우와 홍합을 듬뿍 올려요. 매콤한 우짬 옆에 우도땅콩을 올린 소섬피자 한 판은 어때요?',
-        'look': '메뉴 소개', 'browse': '메뉴와 식사비', 'item': '밀키트', 'shop': '섬소나이 밀키트',
-        'notice': '집에서도 섬소나이 짬뽕을 맛보실 수 있도록 준비하고 있어요. 구성과 가격, 배송 방법은 판매를 시작할 때 알려드릴게요.',
+        'look': '매장 메뉴', 'browse': '메뉴와 식사비', 'item': '밀키트', 'shop': '섬소나이 밀키트',
+        'notice': '매장 메뉴로 미리 꾸민 밀키트 예시예요. 좋아하는 맛을 담아 보세요. 출시할 맛과 구성, 가격은 아직 정해지지 않았어요.',
         'journal': '짬뽕 세 가지와 소섬피자',
         'detail': '소섬피자에는 토마토와 파인애플, 우도땅콩을 올려요.',
         'before': '하고수동해수욕장 정류장 앞에 있어요. 점심에는 대기가 길어질 수 있으니 출발 전에 캐치테이블에서 ‘섬소나이 우도본점’을 검색해 대기 현황을 확인해 보세요.',
@@ -21,8 +21,8 @@ CONTENT = {
         'captions': ('파란 돔 너머로 펼쳐진 우도', '금빛 돔과 파란 돔 사이를 잇는 산책길', '해 질 무렵, 불이 들어온 파크의 전경'),
         'lead': ('그림 속을', '걷는 시간'),
         'about': '오스트리아 예술가 훈데르트바서의 그림 속 곡선을 따라 걸어 보세요. 파란 돔과 금빛 돔 사이, 나무 곁으로 담장이 휘어져요.',
-        'look': '공원 둘러보기', 'browse': '관람 코스', 'item': '티켓', 'shop': '훈데르트바서파크 입장권',
-        'notice': '온라인 티켓 판매를 준비하고 있어요. 입장권 종류와 가격, 사용 방법은 판매를 시작할 때 알려드릴게요.',
+        'look': '관람 코스', 'browse': '관람 코스', 'item': '티켓', 'shop': '훈데르트바서파크 입장권',
+        'notice': '방문 날짜는 천천히 정하세요. 유효기간 안에 원하는 날 쓸 수 있는 티켓을 준비하고 있어요.',
         'journal': '전시부터 바닷가 카페까지',
         'detail': '해 질 무렵, 우도 남쪽 해안에서 바라본 두 돔.',
         'before': '공원은 오전 9시 30분부터 오후 6시까지, 매표는 오후 5시까지예요. 관람일의 운영 시간과 전시 일정을 먼저 확인해 주세요.',
@@ -77,7 +77,7 @@ def journal(store):
                  <span aria-live="polite">0</span>
                  <button type="button" data-by="1" aria-label="{name} 수량 늘리기">+</button>
                </dd></div>''' for name, blurb, price in MENU)
-        return ('''<p class="meal-tip" hidden>메뉴별 수량을 선택해 예상 식사비를 계산해 보세요.</p>'''
+        return ('''<p class="meal-tip" hidden>매장에서 드실 메뉴의 예상 식사비예요. 밀키트 장바구니와 따로 계산해요.</p>'''
                 f'<dl class="stop-menu">{items}</dl>'
                 '''<div class="meal-total" hidden>
                      <div><b>예상 식사비</b><button type="button" disabled>초기화</button></div>
@@ -104,6 +104,106 @@ def journal_art(store, photos, picture):
     return f'<div class="walk-scenes">{scenes}</div>'
 
 
+BAG = """<svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+    <path d="M5 7h14l1.5 13H3.5L5 7Zm3 2V6a4 4 0 0 1 8 0v3"/></svg>"""
+
+# All choices are illustrative and independent of the on-site MENU prices.
+# There are no live offers or prices for cart lines. Dates are never assigned
+# at cart time. Only a future issued pass could have a confirmed expiration.
+PREVIEW = {
+    'seomsonai': {
+        'unit': '개',
+        'items': (('red', '우짬 밀키트', '매콤한 빨간 국물'),
+                  ('cream', '백짬 밀키트', '부드러운 크림 국물'),
+                  ('clear', '땡짬 밀키트', '시원하고 맑은 국물')),
+        'note': '택배 배송을 준비하고 있어요. 지금은 장바구니에만 담을 수 있어요.',
+        'delivery': '택배 배송 안내',
+        'terms': (('상품 구성·가격', '미정'), ('배송비·출고일', '판매 시작 전 안내')),
+        'zones': (('일반 지역', '택배로 보내 드릴 예정이에요. 상품별 보관 방법은 판매 전에 안내할게요.'),
+                  ('제주·도서산간', '제주·도서산간은 배송 가능 지역과 추가 운임이 아직 정해지지 않았어요.')),
+    },
+    'hundertwasser': {
+        'unit': '장',
+        'items': (('admission', '파크 입장권', '방문일 미지정'),),
+        'note': '장바구니에 담아도 입장권은 발급되지 않아요.',
+        'delivery': '티켓 이용 안내',
+        'terms': (('티켓 가격', '미정'), ('방문일', '날짜 지정 없이 사용 예정'),
+                  ('유효기간', '구매일 기준 · 기간 미정'),
+                  ('미사용 티켓', '환불 예정 · 세부 조건 미정')),
+    },
+}
+
+
+def pouch():
+    """Original concept packaging. The ink and broth change with the flavour."""
+    return """<svg aria-hidden="true" class="kit-pouch" viewBox="0 0 192 180" fill="none" stroke-linecap="round" stroke-linejoin="round">
+      <ellipse cx="97" cy="162" rx="72" ry="7" fill="#4d230f" opacity=".12"/>
+      <g stroke="var(--ink)" stroke-width="2.5">
+        <path d="M44 13H148L145 43L155 153Q96 170 37 153L47 43Z" fill="var(--packet)"/>
+        <path d="M45 23H147M47 32H145M39 144Q98 157 153 144"/>
+        <path d="M55 52Q96 43 137 52L143 132Q96 142 49 132Z" fill="#fffcdf"/>
+        <path d="M72 95C87 80 105 88 114 83L132 100H65Z" fill="var(--broth)"/>
+        <path d="M67 98L78 82L83 93L92 81L106 95L121 83L128 98" stroke="#ffbf38" stroke-width="4"/>
+        <path d="M97 98L116 60M108 98L128 62"/>
+        <path d="M60 97H132Q128 125 96 125T60 97Z" fill="var(--packet)"/>
+        <path d="M85 106V108M107 106V108M92 112Q96 117 100 112M78 75C83 69 71 66 77 60M90 75C95 69 83 66 89 60"/>
+        <path d="M26 72v16m-8-8h16m129 18v22m-11-11h22" stroke="var(--broth)" stroke-width="4"/>
+      </g>
+    </svg>"""
+
+
+def shelf(store, photos, picture):
+    shop = PREVIEW[store]
+    products, lines = [], []
+    for code, name, detail in shop['items']:
+        add = f'''<button type="button" class="shelf-add" data-add="{code}" hidden
+          aria-label="{name} 장바구니 담기" aria-haspopup="dialog" aria-controls="basket">{BAG} 장바구니 담기</button>'''
+        if store == 'seomsonai':
+            products.append(f'''<li class="kit-card taste-{code}">
+              <div class="kit-ink">{pouch()}</div>
+              <div><h3>{name}</h3><p>{detail}</p>{add}</div>
+            </li>''')
+        else:
+            photo = picture('ride/'+photos[-1][0]+'.webp', photos[-1][1])
+            products.append(f'''<li class="park-pass">
+              <div class="pass-picture">{photo}<span>{detail}</span></div>
+              <div class="pass-notice">
+                <h3>{name}</h3>
+                <p>구매일 기준으로 사용 기한을 정하고, 쓰지 않은 티켓은 환불해 드릴 예정이에요.</p>
+                <p>가격과 유효기간, 환불 조건은 판매 전에 안내할게요.</p>
+                {add}
+              </div>
+            </li>''')
+        lines.append(f'''<li data-sku="{code}" hidden>
+          <div class="basket-label"><strong>{name}</strong>
+            <button type="button" data-remove aria-label="{name} 삭제">삭제</button>
+          </div>
+          <div class="basket-edit">
+            <span>{detail}</span>
+            <div role="group" aria-label="{name} 수량">
+              <button type="button" data-minus aria-label="{name} 수량 줄이기">−</button>
+              <b data-quantity></b>
+              <button type="button" data-plus aria-label="{name} 수량 늘리기">+</button>
+            </div>
+          </div>
+        </li>''')
+    delivery = ''
+    if 'zones' in shop:
+        buttons = ''.join(
+            f'<button type="button" aria-pressed="{str(index == 0).lower()}" '
+            f'data-note="{escape(note)}">{escape(name)}</button>'
+            for index, (name, note) in enumerate(shop['zones']))
+        delivery = (f'<div class="parcel-options" role="group" aria-label="배송 지역 미리보기">{buttons}</div>'
+                    f'<p class="parcel-note" aria-live="polite">{escape(shop["zones"][0][1])}</p>')
+    return {
+        'PARCEL': delivery,
+        'BAG': BAG, 'UNIT': shop['unit'], 'DELIVERY': shop['delivery'], 'SHELF_NOTE': shop['note'],
+        'PRODUCTS': '<ul class="shelf-items">' + ''.join(products) + '</ul>',
+        'LINES': ''.join(lines),
+        'TERMS': ''.join(f'<div><dt>{k}</dt><dd>{v}</dd></div>' for k, v in shop['terms']),
+    }
+
+
 def render(source, stop, picture):
     guide = CONTENT[stop['id']]
     photos = [stop['photos'][i] for i in guide['order']]
@@ -113,7 +213,7 @@ def render(source, stop, picture):
         'ABOUT': guide['about'], 'PLACE': stop['place'], 'SOURCE': stop['url'],
         'GOOGLE': 'https://www.google.com/maps/search/?api=1&query=' + quote(stop['name']+' '+address),
         'JOURNAL': guide['journal'], 'BEFORE': guide['before'],
-        'LOOK': guide['look'], 'BROWSE': guide['browse'], 'ITEM': guide['item'],
+        'BROWSE': guide['browse'], 'ITEM': guide['item'],
         'SHOP_NAME': guide['shop'], 'SHOP_NOTE': guide['notice'],
     }
     fields = {k: escape(v) for k, v in values.items()}
@@ -122,6 +222,9 @@ def render(source, stop, picture):
         file = 'ride/' + key + '.webp'
         slides.append(f'<a href="/assets/{file}" data-caption="{escape(caption)}" '
                       f'aria-label="{escape(caption)} 사진 크게 보기">{picture(file, alt, i == 0)}</a>')
+    lead, label = guide['look'].split()
+    fields['LOOK'] = f'<span>{escape(lead)}</span> {escape(label)}'
+    fields.update(shelf(stop['id'], photos, picture))
     fields.update(DRAWING=guide['drawing'], LEAD=' '.join(f'<span class="lead-line">{escape(line)}</span>' for line in guide['lead']),
                   ACCENT=SHRIMP if stop['id']=='seomsonai' else SPIRAL,
                   JOURNAL_MARK='매장 메뉴' if stop['id']=='seomsonai' else '관람 코스',

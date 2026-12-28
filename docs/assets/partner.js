@@ -223,3 +223,140 @@
     timer = setTimeout(() => { title.textContent = '주소 복사'; }, 2400);
   });
 })();
+
+/* Preview only. A store has its own origin and its own versioned key. Never
+   persist an address, a picked visit date, a price or an issued ticket. */
+(() => {
+  const shelf = document.querySelector('.shop-shelf');
+  const basket = document.querySelector('.shop-basket');
+  if (!shelf || typeof basket?.showModal !== 'function') return;
+
+  const key = 'udo.' + shelf.dataset.shop + '.cart.preview.v1';
+  const lines = Array.from(basket.querySelectorAll('[data-sku]'));
+  const counters = document.querySelectorAll('.basket-open [data-count]');
+  const summary = basket.querySelector('.basket-summary');
+  const info = basket.querySelector('.basket-info');
+  const note = basket.querySelector('.basket-saved');
+  const close = basket.querySelector('.basket-close');
+  const back = basket.querySelector('.basket-back');
+  const max = 99;
+  let persistent = true;
+  let opener;
+  let cart = {};
+
+  function load() {
+    if (!persistent) return;
+    let raw;
+    try {
+      raw = window.localStorage.getItem(key);
+    } catch {
+      persistent = false;
+      return;
+    }
+    let data;
+    try { data = JSON.parse(raw); } catch { data = null; }
+    cart = {};
+    for (const line of lines) {
+      const sku = line.dataset.sku;
+      const n = data?.[sku];
+      if (Number.isInteger(n) && n > 0 && n <= max) cart[sku] = n;
+    }
+  }
+
+  function paint(message = '') {
+    const total = Object.values(cart).reduce((sum, quantity) => sum + quantity, 0);
+    for (const count of counters) count.textContent = String(total);
+    for (const line of lines) {
+      const n = cart[line.dataset.sku] || 0;
+      line.hidden = n === 0;
+      line.querySelector('[data-quantity]').textContent = String(n);
+      line.querySelector('[data-minus]').disabled = n <= 1;
+      line.querySelector('[data-plus]').disabled = n >= max;
+    }
+    info.hidden = total === 0;
+    summary.textContent = message + (total
+      ? '총 ' + total + shelf.dataset.unit + ' · 판매 준비 중'
+      : '장바구니가 비어 있어요.');
+    note.textContent = (persistent ? '이 브라우저에 상품과 수량만 저장해요.' : '지금은 이 화면에서만 담아 둘 수 있어요.')
+      + (total ? ' 주문이나 결제는 진행되지 않아요.' : '');
+    // Restore a useful focus target after removing a line or reaching a limit.
+    const focused = document.activeElement;
+    if (basket.open && focused?.closest?.('[data-sku]') && (focused.disabled || focused.closest('[data-sku]').hidden)) {
+      (basket.querySelector('[data-sku]:not([hidden]) [data-plus]:enabled') || back).focus();
+    }
+  }
+
+  function change(sku, by) {
+    const previous = cart[sku] || 0;
+    const n = by ? Math.min(max, Math.max(1, previous + by)) : 0;
+    if (n) cart[sku] = n;
+    else delete cart[sku];
+    if (persistent) {
+      try {
+        if (Object.keys(cart).length) window.localStorage.setItem(key, JSON.stringify(cart));
+        else window.localStorage.removeItem(key);
+      } catch {
+        persistent = false;
+      }
+    }
+    paint(previous === max && by > 0 ? '한 상품은 99' + shelf.dataset.unit + '까지 담을 수 있어요. ' : '');
+  }
+
+  // Region is an in-page delivery preview only. Never store an address or a zone.
+  const zones = info.querySelectorAll('.parcel-options button');
+  for (const button of zones) {
+    button.addEventListener('click', () => {
+      for (const choice of zones) choice.setAttribute('aria-pressed', String(choice === button));
+      info.querySelector('.parcel-note').textContent = button.dataset.note;
+    });
+  }
+
+  function openCart(trigger) {
+    opener = trigger;
+    load();
+    if (trigger.dataset.add) change(trigger.dataset.add, 1);
+    else paint();
+    basket.showModal();
+    basket.scrollTop = 0;
+  }
+
+  for (const line of lines) {
+    const sku = line.dataset.sku;
+    const less = line.querySelector('[data-minus]');
+    const more = line.querySelector('[data-plus]');
+    for (const [button, amount] of [[less,-1], [more,1], [line.querySelector('[data-remove]'),0]]) {
+      button.addEventListener('click', () => {
+        change(sku, amount);
+        if (!amount) {
+          const next = basket.querySelector('[data-sku]:not([hidden]) [data-remove]');
+          (next || back).focus();
+        } else if (button.disabled) {
+          (amount === -1 ? more : less).focus();
+        }
+      });
+    }
+  }
+  for (const button of document.querySelectorAll('.basket-open, .shelf-add')) {
+    button.addEventListener('click', () => openCart(button));
+    button.hidden = false;
+  }
+  close.addEventListener('click', () => basket.close());
+  back.addEventListener('click', () => {
+    opener = null;
+    basket.close();
+  });
+  basket.addEventListener('click', event => {
+    if (event.target !== basket) return;
+    const rect = basket.getBoundingClientRect();
+    if (event.clientX < rect.left || event.clientX > rect.right ||
+        event.clientY < rect.top || event.clientY > rect.bottom) basket.close();
+  });
+  basket.addEventListener('close', () => opener?.focus({preventScroll:true}));
+  window.addEventListener('storage', event => {
+    if (persistent && (event.key === key || event.key === null)) { load(); paint(); }
+  });
+  window.addEventListener('pageshow', () => { load(); paint(); });
+  shelf.querySelector('.shelf-foot').hidden = false;
+  load();
+  paint();
+})();

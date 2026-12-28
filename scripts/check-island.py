@@ -49,7 +49,9 @@ for name in ('port-link', 'store-hit', 'glass'):
     assert links.hrefs[name] == destinations, name
 for name in ('boat-hit', 'ferry-link'):
     assert links.hrefs[name] == ['https://trip.udosignature.com/?lang=ko'], name
-assert links.hrefs['sun-link'] == ['/about/']
+assert '<button class="sun-link" type="button" commandfor="signature-intro"' in html
+intro = html.split('id="signature-intro"',1)[1].split('</dialog>',1)[0]
+assert '우도 여행 플랫폼' in intro and '<a ' not in intro and '<nav' not in intro
 assert len(stops) == len(items) == len(guide['islandTour']) == 4
 anchors = [stop['id'] for stop in stops]
 fragments = ['#' + key for key in anchors]

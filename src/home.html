@@ -17,7 +17,7 @@
         </g>
       </svg>
       <h1 id="island-title" class="sr-tour">우도 시그니처</h1>
-      <div class="sky-type"><span aria-hidden="true" lang="en">Udo</span><a class="sun-link" href="/about/" aria-label="우도 시그니처 소개"><svg aria-hidden="true" viewBox="-8 -8 116 116" width="94" height="94"><g fill="none" stroke="#ffac15" stroke-linecap="round" stroke-width="8"><path d="M50 0V9M50 91V100M0 50H9M91 50H100M14.6 14.6L21 21M79 79L85.4 85.4M14.6 85.4L21 79M79 21L85.4 14.6"/></g><circle cx="50" cy="50" r="31" fill="#ffbf16"/><g fill="none" stroke="#0a3a83" stroke-width="4.8" stroke-linecap="round"><path d="M40 39v5m19-5v5M36 55q14 18 28 0"/></g></svg><span>소개</span></a><br><span aria-hidden="true" lang="en">Signature</span></div>
+      <div class="sky-type"><span aria-hidden="true" lang="en">Udo</span><button class="sun-link" type="button" commandfor="signature-intro" command="show-modal" aria-haspopup="dialog" aria-label="우도 시그니처 소개"><svg aria-hidden="true" viewBox="-8 -8 116 116" width="94" height="94"><g fill="none" stroke="#ffac15" stroke-linecap="round" stroke-width="8"><path d="M50 0V9M50 91V100M0 50H9M91 50H100M14.6 14.6L21 21M79 79L85.4 85.4M14.6 85.4L21 79M79 21L85.4 14.6"/></g><circle cx="50" cy="50" r="31" fill="#ffbf16"/><g fill="none" stroke="#0a3a83" stroke-width="4.8" stroke-linecap="round"><path d="M40 39v5m19-5v5M36 55q14 18 28 0"/></g></svg><span>소개</span></button><br><span aria-hidden="true" lang="en">Signature</span></div>
     </div>
     <nav class="tour-pins" aria-label="우도 배시간과 여행지">
       <a class="boat-hit" href="{{FERRY}}?lang=ko" title="우도 안내 · 배시간과 여행 지도" aria-hidden="true" tabindex="-1"></a>
@@ -41,6 +41,11 @@
           <span>노을 보기</span>
         </button>
         <button type="button" class="listen" aria-pressed="false" aria-label="파도 소리" hidden>[[icon:volume-x]][[icon:volume-2]] <span>파도 소리</span></button>
+        <button type="button" class="piano" aria-pressed="false" aria-label="배경 음악" hidden>
+          <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"><path d="M3 3l18 18M9 5l11-2v12M9 12v6a3 3 0 1 1-3-3h3M15 15a3 3 0 0 0 4 4"/></svg>
+          <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"><path d="M8 18V6l12-3v12M8 10l12-3"/><g fill="currentColor"><ellipse cx="5.5" cy="18" rx="2.5" ry="2.25"/><ellipse cx="17.5" cy="15" rx="2.5" ry="2.25"/></g></svg>
+          <span>음악</span>
+        </button>
         <button type="button" class="motion" aria-pressed="false" aria-label="섬 애니메이션" hidden>[[icon:play]][[icon:pause]]</button>
       </div>
       <span class="sr-tour" role="status"></span>
@@ -58,14 +63,13 @@
   {{IMG:ride/wide.webp|우도 해안길에 모인 작은 가게들}}
   {{JOIN}}
 </dialog>
-<dialog class="sun-card" aria-labelledby="sun-name">
-  <button type="button" aria-label="소개 닫기">[[icon:x]]</button>
-  {{IMG:two-shops.webp|우도의 바닷길과 분홍 전기차, 땅콩 아이스크림}}
+<dialog class="sun-card" id="signature-intro" aria-labelledby="sun-name">
+  <button type="button" commandfor="signature-intro" command="close" aria-label="소개 닫기">[[icon:x]]</button>
+  {{IMG:ride/wide.webp|우도 바다 위 네 가게와 하우목동항을 담은 미니어처}}
   <div>
     <h2 id="sun-name">우도 시그니처</h2>
-    <p>코코나라가 운영하는 우도 여행 안내 플랫폼이에요. 섬에 들어오는 배편부터 이동 수단, 바닷길에서 만나는 먹거리와 전시까지 한곳에 모았어요.</p>
-    <p>머리에 한라봉을 얹은 송아지 똘똘씨를 따라 스크롤해 보세요. 궁금한 가게는 간판을, 배시간과 여행 지도를 보려면 바다 위 배를 눌러 보세요.</p>
-    <nav aria-label="우도 여행 준비"><a href="#day">여행 코스</a><a href="/places/">가볼 만한 곳</a><a href="{{FERRY}}?lang=ko">우도 안내 · 배시간</a><a href="/about/">운영 안내</a></nav>
+    <p>우도 시그니처는 섬의 가게들과 여행자를 잇는 우도 여행 플랫폼이에요.</p>
+    <p>배시간과 섬 지도부터 전기차 대여, 바닷가 식당과 디저트, 미술관까지 똘똘씨의 섬 한 바퀴에 담았어요.</p>
   </div>
 </dialog>
 <section class="day-sheet" aria-labelledby="day-heading" id="day">
@@ -79,7 +83,7 @@
     <p class="route-note">승선 대기와 차량 대여에 걸리는 시간은 따로 잡아 주세요. <a href="{{FERRY}}">우도 배시간 [[icon:arrow-up-right]]</a></p>
     {{HOME_FAQ}}
     <details class="sources"><summary>사진과 소리 출처</summary>
-  <p>첫 화면은 우도와 네 곳의 특징을 살린 미니어처로, 실제 거리와 건물 모양은 다릅니다. 코코나라 주행 영상과 달콤아재 화보·영상은 AI로 연출한 브랜드 자료입니다. 파도 전환음은 ElevenLabs로 제작했어요.</p>
+  <p>첫 화면은 우도와 네 곳의 특징을 살린 미니어처로, 실제 거리와 건물 모양은 다릅니다. 코코나라 주행 영상과 달콤아재 화보·영상은 AI로 연출한 브랜드 자료입니다. 피아노곡 ‘바람이 쉬어 가는 섬’과 파도 전환음은 ElevenLabs로 제작했어요.</p>
   <p>섬소나이와 훈데르트바서파크 사진은 코코나라 협력업체 자료입니다. 장소 안내는 제주관광공사의 <a href="https://www.visitjeju.net/kr/detail/view?contentsid=CNTS_000000000018630">섬소나이</a>와 <a href="https://www.visitjeju.net/kr/detail/view?contentsid=CNTS_200000000013150">훈데르트바서파크</a>를 참고했어요.</p>
   <p>배경에 흐르는 파도 소리는 <a href="https://freesound.org/people/rizzin/sounds/401326/">rizzin · Beach ambience, early morning</a>의 일부를 연결하고 음량을 조절했습니다. <a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a></p>
   <p>코스 사진은 제주콘텐츠진흥원(2023)의 우도 여름 드론영상 <a href="https://www.kogl.or.kr/recommend/recommendDivView.do?division=video&amp;recommendIdx=61461">19</a>, <a href="https://www.kogl.or.kr/recommend/recommendDivView.do?division=video&amp;recommendIdx=61460">18</a>, <a href="https://www.kogl.or.kr/recommend/recommendDivView.do?division=video&amp;recommendIdx=61474">32</a>의 한 장면입니다. 코스 사진은 <a href="https://www.kogl.or.kr/info/licenseType1.do">공공누리 제1유형</a>이며 화면에 맞춰 자르고 웹용으로 변환했습니다. 차량 모형은 실제 상품과 다를 수 있어요.</p>

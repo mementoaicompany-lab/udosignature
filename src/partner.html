@@ -4,8 +4,13 @@
       <svg width="42" height="42" aria-hidden="true" viewBox="10 10 80 80" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">{{DRAWING}}</svg>
       {{NAME}}
     </a>
-    <a href="#journal">{{LOOK}}</a><a href="#visit">오시는 길</a>
-    <a class="store-tab" href="#store">{{ITEM}} <span>준비 중</span></a>
+    <a class="stop-home" href="/">홈</a>
+    <a class="store-tab" href="#store">{{ITEM}}</a>
+    <a href="#journal">{{LOOK}}</a>
+    <a href="#visit">오시는 길</a>
+    <button type="button" class="basket-open" aria-controls="basket" aria-haspopup="dialog" hidden>
+      {{BAG}} 장바구니 <span data-count>0</span>
+    </button>
   </div></nav>
   <div class="stop-cover">
     <div class="stop-layout">
@@ -40,12 +45,24 @@
       <div class="stop-copy">
         <p class="stop-intro">{{ABOUT}}</p>
         <div class="stop-choices">
-          <a class="action" href="#journal">{{BROWSE}} [[icon:arrow-down]]</a>
-          <a href="{{PLACE}}">네이버 지도 [[icon:arrow-up-right]]</a>
+          <a class="action" href="#store">{{ITEM}} 미리보기 [[icon:arrow-down]]</a>
+          <a href="#journal">{{BROWSE}} [[icon:arrow-right]]</a>
         </div>
       </div>
     </div>
   </div>
+  <section class="wrap shop-shelf" id="store" aria-labelledby="store-name" data-shop="{{ID}}" data-unit="{{UNIT}}">
+    <div class="preview-shop">
+      <div><h2 id="store-name">{{SHOP_NAME}}</h2><p>{{SHOP_NOTE}}</p></div>
+      <button type="button" disabled>{{ITEM}} 판매 준비 중</button>
+    </div>
+    {{PRODUCTS}}
+    <noscript><p class="shop-note">장바구니를 이용하려면 자바스크립트를 켜 주세요.</p></noscript>
+    <div class="shelf-foot" hidden>
+      <p class="shop-note">{{SHELF_NOTE}}</p>
+      <button type="button" class="basket-open" aria-controls="basket" aria-haspopup="dialog">{{BAG}} 장바구니 보기 <span data-count>0</span></button>
+    </div>
+  </section>
   <section class="wrap stop-journal" id="journal" aria-labelledby="journal-title">
     {{JOURNAL_ART}}
     <div>
@@ -68,8 +85,24 @@
       </div>
     </div>
   </section>
-  <section class="wrap preview-shop" id="store" aria-labelledby="store-name">
-    <div><h2 id="store-name">{{SHOP_NAME}}</h2><p>{{SHOP_NOTE}}</p></div>
-    <button type="button" disabled>{{ITEM}} 판매 준비 중</button>
-  </section>
+  <dialog id="basket" class="shop-basket" aria-labelledby="basket-title">
+    <div class="basket-head">
+      <h2 id="basket-title">{{BAG}} 장바구니</h2>
+      <button type="button" class="basket-close" aria-label="장바구니 닫기" autofocus>[[icon:x]]</button>
+    </div>
+    <div class="basket-body">
+      <p class="basket-summary" role="status" aria-live="polite" aria-atomic="true"></p>
+      <ul class="basket-lines">{{LINES}}</ul>
+      <div class="basket-info" hidden>
+        <h3>{{DELIVERY}}</h3>
+        <dl>{{TERMS}}</dl>
+        {{PARCEL}}
+      </div>
+      <p class="shop-note basket-saved"></p>
+    </div>
+    <div class="basket-foot">
+      <a class="basket-back" href="#store">{{ITEM}} 보기</a>
+      <button type="button" disabled>{{ITEM}} 판매 준비 중</button>
+    </div>
+  </dialog>
 </article>

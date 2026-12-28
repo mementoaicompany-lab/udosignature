@@ -94,60 +94,80 @@
     measure(!animate);
   }
   function press(button,on){button.setAttribute('aria-pressed',String(on))}
-  // Autoplay can be blocked until a trusted click, tap or keyboard action.
-  // Keep the icon in sync with playback and remember only an explicit choice.
-  const soundKey='udo-wave-sound';
-  let allowSound=!eco(), playing=false, starting=false, waiting=false;
-  try { if(window.localStorage.getItem(soundKey)==='off')allowSound=false; } catch {}
-  function showSound(on){
-    playing=on;
-    press(listen,on);
-    listen.title=on?'파도 소리 끄기':'파도 소리 켜기';
-  }
-  function silence(){
-    waves?.pause();foam?.pause();showSound(false);
-  }
-  function remember(on){
-    allowSound=on;
-    try { window.localStorage.setItem(soundKey,on?'on':'off'); } catch {}
-  }
-  function soundError(){
-    waiting=allowSound=false;
-    silence();
-    status.textContent='파도 소리를 불러올 수 없어요. 버튼을 눌러 다시 시도해 주세요.';
-  }
-  async function startSound(){
-    if(!allowSound||listen.hidden||starting||playing||!visible||document.hidden)return;
-    starting=true;
-    waiting=false;
+  // Separate visitor choices. An earlier mute also silences the new music
+  // on the first visit, until the visitor explicitly enables that track.
+  function preference(key,initial){
     try{
-      if(!waves || waves.error){
-        waves=new Audio('/assets/udo-waves.mp3');waves.loop=true;waves.volume=.34;
-        foam=new Audio('/assets/ride/udo-foam.mp3');foam.volume=.37;
-        waves.addEventListener('error',soundError);
-        waves.addEventListener('pause',()=>{if(waves.paused)showSound(false)});
-      }
-      await waves.play();
-      if(!allowSound||!visible||document.hidden)return silence();
-      showSound(!waves.paused);
-      status.textContent='';
-    }catch(e){
-      showSound(false);
-      if(e.name==='NotAllowedError')waiting=true;
-      else if(e.name!=='AbortError')soundError();
-    }finally{starting=false}
+      const value=window.localStorage.getItem(key);
+      return value===null?initial:value==='on';
+    }catch{return initial}
   }
-  listen.hidden=typeof Audio==='undefined';
-  showSound(false);
-  listen.onclick=()=>{
-    remember(!playing && !starting);
-    if(!allowSound){waiting=false;silence();return}
-    return startSound();
-  };
+  const waveKey='udo-wave-sound',musicKey='udo-piano-sound';
+  const wavesDefault=preference(waveKey,true);
+  function track(button,key,label,url,volume,initial){
+    let enabled=!eco()&&initial, audio, pending=false, retry=false, playing=false;
+    const show=on=>{
+      playing=on;
+      press(button,on);
+      button.title=label+(on?' 끄기':' 켜기');
+    };
+    function stop(){
+      audio?.pause();
+      if(button===listen)foam?.pause();
+      show(false)
+    }
+    function error(){
+      retry=enabled=false;
+      stop();
+      status.textContent=label+' 재생에 실패했어요. 버튼을 눌러 다시 시도해 주세요.'
+    }
+    async function start(){
+      if(!enabled||button.hidden||pending||playing||!visible||document.hidden)return;
+      pending=true;
+      retry=false;
+      try{
+        if(!audio||audio.error){
+          const source=new Audio(url);
+          audio=source;audio.loop=true;audio.volume=volume;
+          if(button===listen){
+            waves=audio;
+            foam=new Audio('/assets/ride/udo-foam.mp3');foam.volume=.26;
+          }
+          source.addEventListener('error',()=>{if(audio===source)error()});
+          source.addEventListener('pause',()=>{if(audio===source&&source.paused)show(false)});
+        }
+        await audio.play();
+        if(!enabled||!visible||document.hidden)return stop();
+        show(!audio.paused);
+        status.textContent='';
+      }catch(e){
+        show(false);
+        if(e.name==='NotAllowedError')retry=true;
+        else if(e.name!=='AbortError')error();
+      }finally{pending=false}
+    }
+    button.hidden=typeof Audio==='undefined';
+    button.onclick=()=>{
+      enabled=!playing&&!pending;
+      try{window.localStorage.setItem(key,enabled?'on':'off')}catch{}
+      if(!enabled){retry=false;stop();return}
+      return start()
+    };
+    show(false);
+    return {start,stop,unlock(){if(retry)start()}}
+  }
+  const piano=get('.piano');
+  const soundscape=[
+    track(listen,waveKey,'파도 소리','/assets/udo-waves.mp3',.32,wavesDefault),
+    track(piano,musicKey,'배경 음악','/assets/ride/island-breeze.mp3',.37,preference(musicKey,wavesDefault))
+  ];
+  function startSound(){soundscape.forEach(track=>track.start())}
+  function silence(){soundscape.forEach(track=>track.stop())}
   function unlock(e){
-    if(!waiting||!allowSound||listen===e.target||listen.contains(e.target))return;
+    // A tap on one audio control should never activate the other.
+    if(listen===e.target||listen.contains(e.target)||piano===e.target||piano.contains(e.target))return;
     if(e.type==='keydown'&&(e.ctrlKey||e.metaKey||e.altKey||e.repeat||['Shift','Control','Alt','Meta','Escape'].includes(e.key)))return;
-    startSound();
+    soundscape.forEach(track=>track.unlock())
   }
   window.addEventListener('click',unlock,true);
   window.addEventListener('touchend',unlock,{capture:true,passive:true});
@@ -301,7 +321,6 @@
   });
   get('button',about).onclick=()=>about.close();
   about.addEventListener('click',e=>{
-    if(e.target.closest('a')){about.close();return}
     if(e.target!==about)return;
     const r=about.getBoundingClientRect();
     if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)about.close();

@@ -275,10 +275,6 @@ body[data-route=""] .mast.is-open{max-height:100dvh;overflow:auto}
 .sun-card>div{padding:clamp(20px,5vw,32px)}
 .sun-card h2{font-size:clamp(26px,5vw,34px);letter-spacing:-.06em}
 .sun-card p{margin:12px 0;word-break:keep-all;line-height:1.65}
-.sun-card nav{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:20px}
-.sun-card nav a{text-decoration:none;display:grid;place-items:center;border-radius:24px;min-height:44px;background:#d8f5fc;font-size:15px;font-weight:800}
-.sun-card nav a:first-child{background:#ffd24a}
-.sun-card nav a:is(:hover,:focus-visible){color:white;background:var(--ocean)}
 @media(max-aspect-ratio:104/100),(max-width:759px) and (min-height:511px){
  .ferry-link{left:21%;top:77%;min-height:36px}
  .sun-link span{font-size:12px}
@@ -405,3 +401,36 @@ body[data-route=""] .mast.is-open{max-height:100dvh;overflow:auto}
  .story-letter .where{margin-bottom:6px;padding-bottom:5px}
 }
 @media print{.flight{display:none}}
+
+/* Ambient sound controls are independent, including on a narrow screen. */
+.sun-link{font:inherit;line-height:inherit;letter-spacing:inherit}
+#signature-intro{width:min(90vw,426px);text-wrap:pretty}
+#signature-intro>img{height:auto;aspect-ratio:2.28/1;object-position:center 71%;background:#bdecff}
+#signature-intro>div{padding:clamp(20px,5vw,30px)}
+#signature-intro p:last-child{margin-bottom:0}
+.tour-tools .piano{width:auto;border-radius:30px;padding:0 15px;gap:6px}
+.tour-tools .piano svg{width:19px;flex:none}
+.tour-tools .piano[aria-pressed=true]{background:#ffe27a}
+.tour-tools .piano:hover{background:#ffdc62}
+@media(max-width:1100px){
+ .tour-tools .piano,.tour-tools .listen,.tour-tools .golden{width:44px;padding:0}
+ .tour-tools button span{display:none}
+}
+@media(max-width:620px){
+ .tour-tools{gap:4px}
+ .tour-tools button,.tour-tools .listen,.tour-tools .golden,.tour-tools .piano{width:clamp(36px,10.25vw,44px);height:clamp(39px,10.25vw,44px)}
+ .tour-progress a{width:clamp(27px,9.15vw,43px)}
+ .tour-bottom .start-tour{padding-right:10px;gap:5px}
+}
+@media(max-width:365px){
+ .tour-progress a{width:8.76vw}
+ .tour-bottom .ride-through{padding-inline:3px 7px;gap:3px}
+ .tour-bottom{inset-inline:clamp(6px,2.4vw,9px)}
+ .is-3d.running .start-tour,.is-3d.running .start-tour span{width:38px;height:38px}
+ .tour-bottom .ride-through{height:41px}
+ .ride-through span{width:34px;height:34px}
+}
+@media(max-height:510px) and (orientation:landscape){
+ .tour-bottom{--dock:max(10px,env(safe-area-inset-bottom))}
+ .tour-tools button,.tour-tools .listen,.tour-tools .golden,.tour-tools .piano{height:36px;width:36px}
+}

@@ -32,7 +32,10 @@ assert.deepEqual(panels.map(m=>m[1]),keys);
 const progress=html.split('<nav class="tour-progress"')[1].split('</nav>')[0];
 for(const name of ['store-hit','port-link']) assert.deepEqual(anchors(html,name),destinations,name);
 for(const name of ['boat-hit','ferry-link']) assert.deepEqual(anchors(html,name),[ferry],name);
-assert.deepEqual(anchors(html,'sun-link'),['/about/']);
+assert.deepEqual(anchors(html,'sun-link'),[]);
+assert(html.includes('class="sun-link" type="button" commandfor="signature-intro"'));
+assert(html.includes('class="piano"'));
+assert(fs.statSync('docs/assets/ride/island-breeze.mp3').size<650000);
 for (const [i,key] of keys.entries()) {
   assert(progress.includes('href="#'+key+'"'),'tour progress missing '+key);
   assert.deepEqual(anchors(panels[i][2],'glass'),[destinations[i]],key+' storefront');
@@ -63,7 +66,7 @@ for (const [i,name] of ['car','cafe'].entries()) {
   poster(name,110000);
 }
 
-// Small DOM stand-ins for autoplay and gesture recovery, visibility, play/pause and low-data fallback.
+// Small DOM stand-ins for independent piano and surf, autoplay and gesture recovery, visibility, play/pause and low-data fallback.
 // No renderer, timers or requests are needed to exercise these decisions.
 function test({reduced=false,saveData=false,effectiveType='4g',blocked=false,muted=false}={}) {
   function node() {
@@ -105,12 +108,15 @@ function test({reduced=false,saveData=false,effectiveType='4g',blocked=false,mut
     tour.children[name]=link;
   }
   const sun=tour.querySelector('.opening').querySelector('.sun-link');
-  sun.href='/about/';
   tour.children['.sun-link']=sun;
   tour.querySelector('.tour-progress').children.a=Array.from({length:6},node);
   tour.querySelector('canvas').dataset.engine='engine.js';
   document.querySelector('.album-view').children.button=[node(),node(),node()];
-  window.localStorage={getItem:()=>muted?'off':null,setItem:(key,v)=>{assert.equal(key,'udo-wave-sound');muted=v==='off'}};
+  const settings=new Map(muted?[['udo-wave-sound','off']]:[]);
+  window.localStorage={getItem:key=>settings.get(key)??null,setItem:(key,v)=>{
+    assert(['udo-wave-sound','udo-piano-sound'].includes(key));
+    settings.set(key,v)
+  }};
   function Audio(path){
     const sound=node();sound.src=path;audio.push(sound);
     if(blocked){const play=sound.play;sound.play=function(){this.play=play;return Promise.reject({name:'NotAllowedError'})}}
@@ -203,7 +209,7 @@ function checkResponse(){
 (async()=>{
   for(const flag of [{reduced:true},{saveData:true},{effectiveType:'2g'},{effectiveType:'slow-2g'}]){
     const f=test(flag);
-    assert.equal(f.scripts.length,0);assert.equal(f.audio.length,flag.reduced ? 2 : 0);
+    assert.equal(f.scripts.length,0);assert.equal(f.audio.length,flag.reduced ? 3 : 0);
     assert.equal(f.motion.attrs['aria-pressed'],'false');
     f.motion.onclick();assert.equal(f.scripts[0].src,'engine.js');
     f.motion.onclick();assert.equal(f.motion.attrs['aria-pressed'],'false');
@@ -214,20 +220,30 @@ function checkResponse(){
   assert.equal(f.scripts.length,1);
   assert(f.audio[0].loop && !f.audio[0].paused);
   assert.equal(f.listen.attrs['aria-pressed'],'true');
+  const tune=f.tour.children['.piano'];
+  assert.equal(tune.attrs['aria-pressed'],'true');
+  assert(f.audio[2].loop && f.audio[2].src.endsWith('island-breeze.mp3'));
+  await tune.onclick();assert(f.audio[2].paused&&!f.audio[0].paused);
+  assert.equal(f.window.localStorage.getItem('udo-piano-sound'),'off');
+  assert.equal(f.window.localStorage.getItem('udo-wave-sound'),null);
   f.document.hidden=true;f.document.events.visibilitychange();assert(f.audio[0].paused);
   f.document.hidden=false;f.document.events.visibilitychange();await new Promise(setImmediate);assert(!f.audio[0].paused);
-  await f.listen.onclick();assert(f.audio[0].paused);
+  assert(f.audio[2].paused);
+  await tune.onclick();
+  await f.listen.onclick();assert(f.audio[0].paused&&!f.audio[2].paused);
+  f.window.events.pagehide();assert(f.audio[2].paused);
   f.window.events.pagehide();f.window.events.pageshow();assert(f.audio[0].paused);
   assert.equal(f.scripts.length,1);
   const refused=test({blocked:true});await new Promise(setImmediate);
   assert.equal(refused.listen.attrs['aria-pressed'],'false');
   refused.window.events.click({target:refused.tour});await new Promise(setImmediate);
   assert.equal(refused.listen.attrs['aria-pressed'],'true');
+  assert.equal(refused.tour.children['.piano'].attrs['aria-pressed'],'true');
   await refused.listen.onclick();refused.window.events.click({target:refused.tour});
   assert(refused.audio[0].paused);
   const quiet=test({muted:true});assert.equal(quiet.audio.length,0);
   await quiet.listen.onclick();assert(!quiet.audio[0].paused);
   quiet.window.events.pagehide();assert(quiet.audio[0].paused);
   f.scripts[0].onerror();assert(f.motion.hidden);
-  console.log('PASS: island only, 4 stops, partner, ferry and about links, simulated 120 Hz scroll and pause, 2 silent fast-start videos, 5 posters, low data, reduced motion, autoplay and gesture recovery, bfcache and fallback.');
+  console.log('PASS: island only, 4 stops, partner, ferry and about links, simulated 120 Hz scroll and pause, 2 silent fast-start videos, 5 posters, low data, reduced motion, independent piano and surf, autoplay and gesture recovery, bfcache and fallback.');
 })().catch(e=>{console.error(e);process.exitCode=1});
