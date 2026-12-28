@@ -12,11 +12,75 @@
   const reduced=matchMedia('(prefers-reduced-motion: reduce)'), conn=navigator.connection;
   const eco=()=>conn?.saveData || /^(slow-)?2g$/.test(conn?.effectiveType||'');
   const listen=get('.listen'), motion=get('.motion'), status=get('[role="status"]');
+  const ride=get('.ride-through'), golden=get('.golden'), rideLabel=get('b',ride), lightLabel=get('span',golden);
   const clamp=(a,l=0,h=1)=>Math.max(l,Math.min(h,a));
   let dwell=0, current=-1, pos=0, target=0, active=true, world, requested=false, failed=false;
   let px=0,py=0,dx=0,dy=0, time=1,last=0, raf=0, visible=true, busy=false;
   let step=1,origin=0, velocity=0, shown=-1;
   let moving=!reduced.matches&&!eco(), waves=null, foam=null, lastCue=-4000, selectedVideo;
+  let leg=null, shade=0, chosen=null, sunset=false;
+  // Drive the actual scroll position. A wheel, swipe or key can take over
+  // where the camera is without toggling scroll snap or locking the body.
+  function rideState(){
+    const running=!!leg;
+    press(ride,running);
+    rideLabel.textContent=running?'여행 멈춤':current===4?'다시 여행':'자동 여행';
+    ride.title=running?'자동 여행 멈추기':'네 곳을 차례로 둘러보기';
+    ride.hidden=!world?.ready||!moving||reduced.matches;
+  }
+  function cancel(){
+    if(!leg)return;
+    leg=null;rideState()
+  }
+  function journey(from){
+    return {from,to:from>=3.90?0:Math.floor(from+.1)+1,elapsed:0}
+  }
+  ride.onclick=()=>{
+    if(leg)return cancel();
+    if(ride.hidden)return;
+    // Discard a previous chapter anchor before native history restoration.
+    if(hashKey()&&location.hash)history.replaceState(history.state,'',location.pathname+location.search);
+    leg=journey(clamp((scrollY-origin)/step,0,4));
+    rideState();queue()
+  };
+  function advance(dt){
+    const {from,to}=leg;
+    leg.elapsed+=dt;
+    const duration=to===0?4.45:Math.max(.9,(to-from)*2.58);
+    const f=clamp(leg.elapsed/duration);
+    const distance=from+(to-from)*f*f*(3-2*f);
+    const top=origin+distance*step;
+    if(Math.abs(top-scrollY)>.51){travel(top);measure()}
+    if(leg.elapsed>duration+(to===0?1.05:to===4?.85:4.9)){
+      if(to===4)cancel();
+      else leg=journey(to)
+    }
+  }
+  window.addEventListener('wheel',cancel,{passive:true});
+  window.addEventListener('touchmove',cancel,{passive:true});
+  window.addEventListener('pointerdown',e=>{
+    if(leg&&!e.target.closest('.ride-through,.tour-tools'))cancel()
+  },{passive:true});
+  document.addEventListener('keydown',e=>{
+    if(['Escape','ArrowUp','ArrowDown','PageUp','PageDown','Home','End','Tab'].includes(e.key)||e.key===' '&&e.target!==ride)cancel();
+  });
+  golden.onclick=()=>{
+    chosen=sunset?0:1;
+    updateLight(0);queue()
+  };
+  function updateLight(dt){
+    const u=clamp((pos-2.76)/1.18);
+    const target=chosen??(u*u*(3-2*u));
+    if(sunset!==(target>=.5)){
+      sunset=target>=.5;
+      press(golden,sunset);
+      lightLabel.textContent=sunset?'낮 보기':'노을 보기';
+      golden.title=lightLabel.textContent;
+      tour.classList.toggle('sunset',sunset);
+    }
+    shade+=moving&&!reduced.matches?(target-shade)*(1-Math.exp(-dt*3.7)):target-shade;
+    if(Math.abs(target-shade)<.0008)shade=target
+  }
   // Real readable anchors stay on articles without JS. Enhance them to scroll positions.
   marks.forEach((m,i)=>{places[i].removeAttribute('id');m.id=m.dataset.key});
   const tIndex=()=>marks.findIndex(m=>location.hash==='#'+m.id);
@@ -24,6 +88,7 @@
   const travel=(y,animate=false)=>window.scrollTo({top:y,behavior:animate&&moving&&!reduced.matches?'smooth':'instant'});
   const destination=(i)=>i===0?tour:marks[i-1];
   function go(i,animate){
+    cancel();
     const dest=destination(i);
     travel(dest.getBoundingClientRect().top+scrollY,animate);
     measure(!animate);
@@ -111,6 +176,8 @@
     const focus=document.activeElement;
     const refocus=focus===first||focus===sun||pins.contains(focus)||places.some(p=>p.contains(focus))||(!i&&nav.contains(focus));
     first.hidden=i!==0;nav.hidden=i===0;
+    tour.classList.toggle('at-stop',i!==0);
+    rideState();
     [pins,title].forEach(el=>{el.classList.toggle('away',!!i);el.inert=!!i});
     places.forEach((item,n)=>{
       item.style.visibility='';item.classList.toggle('active',n+1===i);item.inert=n+1!==i;
@@ -140,15 +207,16 @@
   function queue(){if(!raf&&visible)raf=requestAnimationFrame(frame)}
   function stopGraphics(){
     failed=true;tour.classList.remove('is-3d');world?.dispose();world=undefined;
-    motion.hidden=true;moving=false;tour.classList.remove('running');movie();measure(true)
+    cancel();ride.hidden=golden.hidden=motion.hidden=true;moving=false;tour.classList.remove('running');movie();measure(true)
   }
   function frame(stamp){
     raf=0;if(!visible)return;
-    if(trips?.open||about.open||inquiry.open||view.open)return;
+    if(trips?.open||about.open||inquiry.open||view.open){cancel();return}
     // Consume every display callback, including 120/144 Hz. Only the initial
     // frame after a suspended tab uses a nominal time step.
     const dt=last?clamp((stamp-last)/1000,0,.06):1/120;
     last=stamp;
+    if(leg)advance(dt);
     if(moving&&!busy)time+=dt;
     // Analytic critically damped spring. Bound the velocity, not the target,
     // so rapid wheel events can be reversed without jumping to another stop.
@@ -165,8 +233,12 @@
     show(pos);
     if(world){
       try{
-        world.frame(pos,time,px,py,false,target);
-        if(world.ready&&!tour.classList.contains('is-3d'))tour.classList.add('is-3d')
+        updateLight(dt);
+        world.frame(pos,time,px,py,false,target,shade);
+        if(world.ready&&!tour.classList.contains('is-3d')){
+          tour.classList.add('is-3d');
+          golden.hidden=false;golden.title=lightLabel.textContent;rideState()
+        }
       }catch(e){console.warn('Using the island postcards.',e);stopGraphics();return}
     }
     if((moving&&!busy&&!view.open&&(world||pos!==target))||(world&&!world.ready))queue()
@@ -174,7 +246,7 @@
   function measure(force=false){
     const was=visible;
     visible=active&&!document.hidden;
-    if(!visible){if(was){silence();movie()}return}
+    if(!visible){cancel();if(was){silence();movie()}return}
     if(!was)startSound();
     // Give each storefront a resting area. No delayed scrollTo or wheel
     // interception, so a small reverse movement always retraces the same path.
@@ -209,7 +281,7 @@
   }
   canvas.addEventListener('webglcontextlost',stopGraphics);
   function change(on){
-    moving=on;tour.classList.toggle('running',on);press(motion,on);
+    cancel();moving=on;rideState();tour.classList.toggle('running',on);press(motion,on);
     motion.title=on?'애니메이션 멈추기':'애니메이션 시작';
     if(!on){selectedVideo?.pause();selectedVideo=null;foam?.pause()}
     measure(true);movie();
@@ -288,23 +360,26 @@
   });
   tour.classList.add('on');
   layout();
-  let touchStart;
-  body.addEventListener('touchstart',e=>{
-    const t=e.touches[0];
-    touchStart=e.touches.length===1&&e.target.closest('.frames')?[t.clientX,t.clientY]:null;
-  },{passive:true});
-  body.addEventListener('touchend',e=>{
-    if(!touchStart||e.touches.length)return;
-    const t=e.changedTouches[0],x=touchStart[0]-t.clientX,y=touchStart[1]-t.clientY;
-    touchStart=null;
-    if(Math.abs(x)>45&&Math.abs(x)>Math.abs(y)*1.7)slide(page+Math.sign(x));
-  },{passive:true});
+  if(!window.PointerEvent){
+    let touchStart;
+    body.addEventListener('touchstart',e=>{
+      const t=e.touches[0];
+      touchStart=e.touches.length===1&&e.target.closest('.frames')?[t.clientX,t.clientY]:null;
+    },{passive:true});
+    body.addEventListener('touchend',e=>{
+      if(!touchStart||e.touches.length)return;
+      const t=e.changedTouches[0],x=touchStart[0]-t.clientX,y=touchStart[1]-t.clientY;
+      touchStart=null;
+      if(Math.abs(x)>45&&Math.abs(x)>Math.abs(y)*1.7)slide(page+Math.sign(x));
+    },{passive:true});
+  }
   function follow(){
     if(hashKey())go(tIndex()+1,false);
     else if(location.hash==='#brands')go(1,false);
   }
   document.addEventListener('click',e=>{
     const a=e.target.closest('a');
+    if(a)cancel();
     if(!a||e.defaultPrevented||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey||e.button!==0)return;
     if(a.origin!==location.origin || a.pathname!==location.pathname||a.closest('dialog'))return;
     const idx=marks.findIndex(m=>'#'+m.id===a.hash);
@@ -316,7 +391,7 @@
   window.addEventListener('hashchange',follow);
   window.addEventListener('scroll',()=>measure(),{passive:true});
   window.addEventListener('resize',layout);
-  document.addEventListener('tour:overlay',()=>{movie();last=0;queue()});
+  document.addEventListener('tour:overlay',()=>{cancel();movie();last=0;queue()});
   window.addEventListener('pagehide',()=>{active=false;measure()});
   window.addEventListener('pageshow',()=>{active=true;measure(true)});
   document.addEventListener('visibilitychange',()=>measure(true));

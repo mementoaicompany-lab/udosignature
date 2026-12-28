@@ -112,3 +112,114 @@
   gallery.classList.add('stop-ready');
   gallery.querySelector('.stop-photo-controls').hidden = false;
 })();
+
+/* The calculator has no order endpoint or persistent state. */
+(() => {
+  const menu = document.querySelector('.stop-menu');
+  if (!menu) return;
+  const rows = Array.from(menu.querySelectorAll('[data-price]'));
+  const summary = document.querySelector('.meal-total');
+  const output = summary.querySelector('output');
+  const reset = summary.querySelector('button');
+  const qty = rows.map(() => 0);
+  const format = new Intl.NumberFormat('ko-KR');
+  const max = 99;
+  function update() {
+    let cost = 0;
+    rows.forEach((row,i) => {
+      cost += qty[i] * Number(row.dataset.price);
+      const number = row.querySelector('.meal-quantity span');
+      if (number.textContent !== String(qty[i])) number.textContent = String(qty[i]);
+      row.querySelector('[data-by="-1"]').disabled = qty[i] === 0;
+      row.querySelector('[data-by="1"]').disabled = qty[i] === max;
+    });
+    reset.disabled = cost === 0;
+    output.textContent = format.format(cost) + '원';
+    if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      output.animate?.([{transform:'translateY(3px)', opacity:.65}, {transform:'none', opacity:1}],
+                      {duration:230, easing:'ease-out'});
+    }
+  }
+  rows.forEach((row,i) => {
+    const controls = row.querySelector('.meal-quantity');
+    for (const button of controls.querySelectorAll('button')) {
+      button.addEventListener('click', () => {
+        qty[i] = Math.max(0,Math.min(max,qty[i] + Number(button.dataset.by)));
+        const keyboard = button.matches(':focus-visible');
+        update();
+        if (keyboard && button.disabled) controls.querySelector('button:enabled').focus({preventScroll:true});
+      });
+    }
+    controls.hidden = false;
+  });
+  reset.addEventListener('click', () => {
+    const keyboard = reset.matches(':focus-visible');
+    qty.fill(0);
+    update();
+    if (keyboard) menu.querySelector('button:enabled').focus();
+  });
+  summary.hidden = false;
+  document.querySelector('.meal-tip').hidden = false;
+})();
+
+/* Keep a complete, readable itinerary without JavaScript. Each stop pairs with
+   a view of the exterior. Captions identify the photos independently. */
+(() => {
+  const walk = document.querySelector('.stop-walk');
+  if (!walk) return;
+  const rows = Array.from(walk.querySelectorAll('li'));
+  const scenes = document.querySelector('.walk-scenes');
+  const photos = Array.from(scenes.querySelectorAll('figure'));
+  const buttons = rows.map(row => {
+    const heading = row.querySelector('h3');
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.textContent = heading.textContent;
+    button.setAttribute('aria-controls', row.querySelector('p').id);
+    heading.replaceChildren(button);
+    return button;
+  });
+  function show(selected) {
+    buttons.forEach((button,i) => {
+      const active = i === selected;
+      button.setAttribute('aria-expanded',String(active));
+      button.setAttribute('aria-disabled',String(active));
+      rows[i].querySelector('p').hidden = !active;
+      photos[i].hidden = !active;
+    });
+    scenes.dataset.scene = String(selected);
+  }
+  buttons.forEach((button,i) => {
+    button.addEventListener('click', () => {
+      if (button.getAttribute('aria-expanded') === 'true') return;
+      show(i);
+      if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      photos[i].animate?.([{opacity:.55,transform:'translateY(8px)'},{opacity:1,transform:'none'}],
+                         {duration:420,easing:'cubic-bezier(.17,.71,.2,1)'});
+      rows[i].querySelector('p').animate?.([{opacity:.16,transform:'translateY(-6px)'},{opacity:1,transform:'none'}],
+                                         {duration:260,easing:'ease-out'});
+    });
+  });
+  show(0);
+})();
+
+(() => {
+  const button = document.querySelector('.copy-address');
+  if (!button || !navigator.clipboard?.writeText) return;
+  const address = document.querySelector('.store-address > span');
+  const title = button.querySelector('span');
+  let timer;
+  button.hidden = false;
+  button.addEventListener('click', async () => {
+    try {
+      await navigator.clipboard.writeText(address.textContent.trim());
+      title.textContent = '복사 완료';
+    } catch {
+      const selected = window.getSelection();
+      selected?.selectAllChildren(address);
+      title.textContent = '직접 복사해 주세요';
+    }
+    clearTimeout(timer);
+    timer = setTimeout(() => { title.textContent = '주소 복사'; }, 2400);
+  });
+})();

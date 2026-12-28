@@ -8,19 +8,15 @@
     <a class="store-tab" href="#store">{{ITEM}} <span>준비 중</span></a>
   </div></nav>
   <div class="stop-cover">
-    <div class="wrap stop-layout">
+    <div class="stop-layout">
       <header class="stop-heading">
+        {{ACCENT}}
         <p class="stop-issuer">[[icon:map-pin]] {{AREA}}</p>
-        <h1 id="stop-name"><span>{{NAME}}</span> {{LEAD}}</h1>
+        <h1 id="stop-name"><span class="stop-name">{{NAME}}</span> {{LEAD}}</h1>
       </header>
       <div class="stop-gallery" role="group" aria-label="{{NAME}} 사진" aria-roledescription="사진 모음">
         <div class="stop-stack">
           <div class="stop-photos">{{SLIDES}}</div>
-          <svg class="stop-stamp" viewBox="0 0 100 100" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round">
-            <circle cx="50" cy="50" r="47" fill="var(--stamp)" stroke="#fff" stroke-width="5"/>
-            {{DRAWING}}
-            <path d="M19 36v10m-5-5h10m51-11v8m-4-4h8"/>
-          </svg>
           <div class="stop-photo-controls" hidden>
             <button class="stop-zoom" type="button" aria-haspopup="dialog">
               <svg width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 3H3v6m12-6h6v6m0 6v6h-6m-6 0H3v-6"/></svg>
@@ -49,16 +45,11 @@
         </div>
       </div>
     </div>
-    <svg class="stop-surf" viewBox="0 0 1200 44" width="1200" height="44" preserveAspectRatio="none" aria-hidden="true">
-      <path fill="white" d="M0 10Q170 60 390 22T800 22T1200 12V44H0Z"/>
-    </svg>
   </div>
   <section class="wrap stop-journal" id="journal" aria-labelledby="journal-title">
-    <figure>
-      {{DETAIL_PHOTO}}
-      <figcaption>{{DETAIL_CAPTION}}</figcaption>
-    </figure>
+    {{JOURNAL_ART}}
     <div>
+      <div class="journal-mark" aria-hidden="true"><svg width="52" height="52" viewBox="10 10 80 80" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">{{DRAWING}}</svg>{{JOURNAL_MARK}}</div>
       <h2 id="journal-title">{{JOURNAL}}</h2>
       {{GUIDE}}
     </div>
@@ -67,7 +58,7 @@
     <div class="wrap">
       <div>
         <h2 id="visit-title">오시는 길</h2>
-        <p class="store-address">[[icon:map-pin]] {{ADDRESS}}</p>
+        <p class="store-address">[[icon:map-pin]] <span>{{ADDRESS}}</span><button type="button" class="copy-address" hidden>[[icon:copy]] <span aria-live="polite">주소 복사</span></button></p>
         <p>{{BEFORE}}</p>
       </div>
       <div class="stop-visit-links">

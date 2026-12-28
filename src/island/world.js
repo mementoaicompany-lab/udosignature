@@ -51,16 +51,25 @@ function bar(g,a,b,r,c,n=8){
 function torus(g,x,y,z,r,t,c,flat=false){
  let o=put(g,geo('tor'+r+','+t,()=>new T.TorusGeometry(r,t,7,24)),c,x,y,z);if(flat)o.rotation.x=PI/2;return o
 }
-const time={value:0},evening={value:0},distant={value:0},height={value:1},horizon={value:.31};
+const aspect={value:1},time={value:0},evening={value:0},distant={value:0},height={value:1},horizon={value:.31};
 const skyCode=`
- uniform float eve,resH,limit;
+ uniform float eve,resH,limit,ratio;
+ float offsetX(){
+   return gl_FragCoord.x/resH-ratio*mix(.806,.89,smoothstep(.77,1.5,ratio));
+ }
  vec3 atmosphere(float sy){
- float l=smoothstep(0.,limit+.03,sy);
- return mix(mix(vec3(.045,.395,1.),vec3(.68,.934,1.),l),
-            mix(vec3(.19,.34,.94),vec3(1.,.69,.47),l),eve);
+   float l=smoothstep(0.,limit+.03,sy);
+   vec3 noon=mix(vec3(.04,.41,1.),vec3(.66,.951,1.),l);
+   vec3 dusk=mix(vec3(.277,.263,.887),vec3(.98,.37,.43),smoothstep(-.05,.74,l));
+   dusk=mix(dusk,vec3(1.,.695,.278),smoothstep(.58,1.,l));
+   float r=length(vec2(offsetX(),sy-limit+.058));
+   float radius=.05*clamp(ratio,.69,1.);
+   dusk+=vec3(.42,.235,.08)*exp(-r*10.);
+   dusk=mix(dusk,vec3(1.,.94,.69),1.-smoothstep(radius-.001,radius+.001,r));
+   return mix(noon,dusk,eve);
  }`;
 let sky=put(scene,new T.SphereGeometry(164,32,24),new T.ShaderMaterial({
- side:T.BackSide,depthWrite:false,uniforms:{eve:evening,resH:height,limit:horizon},
+ side:T.BackSide,depthWrite:false,uniforms:{eve:evening,resH:height,ratio:aspect,limit:horizon},
  vertexShader:'void main(){gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
  fragmentShader:skyCode+`void main(){
  gl_FragColor=vec4(atmosphere(1.-gl_FragCoord.y/resH),1.);
@@ -68,7 +77,7 @@ let sky=put(scene,new T.SphereGeometry(164,32,24),new T.ShaderMaterial({
  }`
 }),0,0,0);sky.castShadow=sky.receiveShadow=false;
 const water=put(scene,new T.PlaneGeometry(610,610),new T.ShaderMaterial({
- uniforms:{clock:time,eve:evening,dist:distant,resH:height,limit:horizon},
+ uniforms:{clock:time,eve:evening,dist:distant,resH:height,ratio:aspect,limit:horizon},
  vertexShader:'varying vec3 p; void main(){p=(modelMatrix*vec4(position,1.)).xyz;gl_Position=projectionMatrix*viewMatrix*vec4(p,1.);}',
  fragmentShader:skyCode+`varying vec3 p;uniform float clock,dist;
  float hash(vec2 p){return fract(21.711*sin(dot(p,vec2(18.39,37.61))));}
@@ -81,7 +90,29 @@ const water=put(scene,new T.PlaneGeometry(610,610),new T.ShaderMaterial({
  float f=hash(floor(w));vec2 cell=abs(fract(w)-.5);
  col+=.23*step(.68,f)*(1.-smoothstep(.08,.28,cell.x))*(1.-smoothstep(.04,.25,cell.y))*(.6+.4*sin(t*1.5+f*130.));
  col+=.019*sin((u.y+.035*sin(u.x*3.+t))*12.+t);
- col=mix(col,vec3(.33,.44,.88),eve*.62);
+ // Path of light below the setting sun. Use screen-space wavelets at
+ // the horizon where the perspective water grid is too fine to sample.
+ float depth=clamp(1.-gl_FragCoord.y/resH-limit,0.,1.);
+ float swell=sin(depth*35.+t*.54)*.009+sin(depth*84.-t*.87)*.005;
+ float dx=offsetX()+swell;
+ float ray=1.-smoothstep(.0,.068+depth*.18,abs(dx));
+ vec2 ripple=vec2(dx*14.,depth*145.);
+ ripple.x+=.3*sin(floor(ripple.y)*8.46+t*.66);
+ float shine=hash(floor(ripple));
+ vec2 shape=abs(fract(ripple)-.5);
+ float fleck=(1.-smoothstep(.04,.42,shape.x))*(1.-smoothstep(.09,.385,shape.y));
+ float sparkle=.54+.46*sin(t*1.73+shine*75.);
+ float flare=ray*(.37+1.62*fleck*sparkle)*(1.-smoothstep(.1,.68,depth));
+ vec3 dusk=mix(vec3(.046,.25,.48),vec3(.34,.21,.49),k);
+ dusk+=vec3(.60,.17,.065)*exp(-depth*13.);
+ col=mix(col,dusk+.29*col+vec3(.96,.58,.17)*flare,eve);
+ vec2 glint=vec2(gl_FragCoord.x,gl_FragCoord.y)/(resH*.107);
+ glint.x+=floor(glint.y)*.455;
+ float seed=hash(floor(glint));
+ vec2 g=abs(fract(glint)-.5+vec2(.61*sin(seed*45.),.53*cos(seed*24.))*.46);
+ float spark=max(0.,sin(t*1.85+seed*25.));
+ float diamond=1.-smoothstep(.134,.153,(.52*sqrt(g.x)+.405*sqrt(g.y)));
+ col+=step(.69,seed)*diamond*spark*spark;
  float sy=1.-gl_FragCoord.y/resH;
  float m=smoothstep(limit-.016,limit+.14,sy);
  gl_FragColor=vec4(mix(atmosphere(sy),col,m),1.);
@@ -254,6 +285,35 @@ function pack(g){
  joined.setIndex(new T.BufferAttribute(idx,1));
  put(g,joined,coat,0,0,0)
 }
+// Hand-built balloon, twelve lightly inflated gores and a little wicker gondola.
+// The entire rigid assembly uses a single draw, independent of the island shadows.
+const aerostat=group(scene),airDir=new V();
+function makeBalloon(){
+ const palette=['#fa5148','#fff3c8','#ffac21','#fff3c8','#ff6040','#ff9a1e'];
+ for(let i=0;i<12;i++){
+   const gore=new T.SphereGeometry(1,6,20,i*PI/6,PI/6);
+   const p=gore.attributes.position;
+   for(let j=0;j<p.count;j++){
+     const v=p.getY(j),r=(1+.052*sin(PI*(j%7)/6))*(1+.26*v);
+     p.setXYZ(j,p.getX(j)*r,v*1.18-.18*v*v,p.getZ(j)*r);
+   }
+   gore.computeVertexNormals();
+   put(aerostat,gore,palette[i%6],0,0,0);
+ }
+ cyl(aerostat,0,-1.31,0,.219,.155,red,.305);
+ cyl(aerostat,0,1,0,.21,.067,sun,.17);
+ for(const x of [-1,1])for(const z of [-1,1])
+   bar(aerostat,[x*.15,-1.35,z*.15],[x*.22,-1.8,z*.18],.022,'#774326');
+ box(aerostat,0,-1.98,0,.48,.39,.42,'#b7502d',.055);
+ box(aerostat,0,-1.82,0,.54,.105,.5,sun,.04);
+ // A tiny smiling passenger with a white sailor's hat.
+ ball(aerostat,0,-1.63,.035,.17,.17,.17,'#ffd753');
+ cyl(aerostat,0,-1.52,.038,.19,.076,white,.105);
+ for(const side of [-1,1])ball(aerostat,side*.068,-1.61,.188,.023,.034,.023,ink,0);
+ pack(aerostat);
+ aerostat.traverse(o=>{o.castShadow=o.receiveShadow=false});
+}
+makeBalloon();
 const kit={T:{Color:T.Color,MeshStandardMaterial:T.MeshStandardMaterial,
   CircleGeometry:T.CircleGeometry,Shape:T.Shape,ExtrudeGeometry:T.ExtrudeGeometry,TorusGeometry:T.TorusGeometry,
   BufferGeometry:T.BufferGeometry,Float32BufferAttribute:T.Float32BufferAttribute,
@@ -500,7 +560,7 @@ function size(){
  portrait=w/h<1.04;small=w<760&&h>510||portrait;
  gl.setPixelRatio(Math.min(window.devicePixelRatio||1,1.55,Math.sqrt(1620000/(w*h))));
  gl.setSize(w,h,false);
- camera.aspect=w/h;
+ camera.aspect=aspect.value=w/h;
  let ratio=w/h;
  dolphin.root.position.z=small?14.04:13.14;
  dolphin.root.scale.setScalar(small?1.39:1.16);
@@ -515,10 +575,10 @@ function size(){
  invalid=true
 }
 let prev=-1,oldT=-1,lastPX=0,lastPY=0;
-function frame(p,t,px=0,py=0,force=false,intent=p){
+function frame(p,t,px=0,py=0,force=false,intent=p,shade=T.MathUtils.smootherstep(p,3.28,4)){
  if(!w)size();
  const project=force||invalid||p!==prev||Math.abs(px-lastPX)+Math.abs(py-lastPY)>.0002;
- if(!project&&t===oldT)return;
+ if(!project&&t===oldT&&evening.value===shade)return;
  if(project){lastPX=px;lastPY=py}
  prev=p;oldT=t;invalid=false;
  const n=Math.min(Math.floor(p),3),u=p-n;
@@ -535,7 +595,19 @@ function frame(p,t,px=0,py=0,force=false,intent=p){
  camera.updateMatrixWorld();
  sky.position.copy(camera.position);
  time.value=t;distant.value=d;height.value=canvas.height;horizon.value=mix(small?.365:.35,.26,T.MathUtils.smoothstep(p,.08,.89));
- evening.value=T.MathUtils.smootherstep(p,3.28,4);
+ evening.value=shade;
+ aerostat.visible=p<.71;
+ if(aerostat.visible){
+   const lift=T.MathUtils.smoothstep(p,.04,.71);
+   const ax=(small?.151:.534)+.039*sin(.148*t)+.023*px;
+   const ay=(small?(h<640?.361:.354):.186)+.012*sin(.64*t)-.34*lift-.013*py;
+   airDir.set(2*ax-1,1-2*ay,.4).unproject(camera).sub(camera.position).normalize();
+   aerostat.position.copy(camera.position).addScaledVector(airDir,23);
+   aerostat.scale.setScalar((small?.55:.626)*(1+.22*lift));
+   aerostat.quaternion.copy(camera.quaternion);
+   aerostat.rotateZ(.085*sin(.73*t)-.082);
+   aerostat.rotateY(.24*sin(.48*t));
+ }
  for(const shot of features){
    const {i,alt,layer}=shot;
    if(Math.abs(p-i-1)>.34){alt.visible=false;shot.started=-1;continue}
@@ -558,6 +630,7 @@ function frame(p,t,px=0,py=0,force=false,intent=p){
   v.scale.y=.58+k*.41;v.material.opacity=.66*sin(PI*k);v.visible=p>2.4&&p<3.62
  }
  light.color.setRGB(1,.89-.35*evening.value,.735-.41*evening.value);
+ scene.fog.color.setRGB(.504+.445*shade,.807-.378*shade,.951-.607*shade);
  scene.fog.density=.0065*Math.min(1,24/d);
  for(let [i,f] of foam.entries()){let q=(t*.25+i/2)%1;f.scale.setScalar(.987+q*.052);f.material.opacity=.64*sin(q*PI)}
  for(let [i,v] of wind.entries())v.rotation.z=t*1.12+2.16*i;

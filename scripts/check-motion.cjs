@@ -122,13 +122,14 @@ function test({reduced=false,saveData=false,effectiveType='4g',blocked=false,mut
     assert.equal(canvas,tour.children.canvas);
     return {
       ready:true,dispose(){},
-      frame(position,time){frames.push({position,time})}
+      frame(position,time,x,y,force,intent,shade){frames.push({position,time,shade})}
     };
   };
   const scope={document,window,HTMLElement:{prototype:{inert:false}},scrollY:0,
     location:{hash:''},Audio,matchMedia:()=>pref,navigator:{connection:network},
     requestAnimationFrame(fn){pending.push(fn);return ++id},
     performance:{now:()=>stamp},setTimeout:()=>1,clearTimeout(){}};
+  window.scrollTo=({top})=>{scope.scrollY=top;window.events.scroll()};
   vm.runInNewContext(code,scope);
   function tick(count){
     const before=frames.length;
@@ -145,6 +146,29 @@ function test({reduced=false,saveData=false,effectiveType='4g',blocked=false,mut
   return {document,window,audio,scripts,tick,scroll,frames,tour,motion:tour.children['.motion'],listen:tour.children['.listen']};
 }
 
+// Direct manipulation cancels the guided trip. The last stop catches sunset.
+{
+  const f=test();
+  f.scripts[0].onload();f.tick(2);
+  const auto=f.tour.children['.ride-through'], sky=f.tour.children['.golden'];
+  assert.equal(auto.hidden,false);
+  sky.onclick();
+  let path=f.tick(180);
+  assert(path[0].shade>0&&path[0].shade<.1&&path.at(-1).shade>.99);
+  sky.onclick();f.tick(250);
+  auto.onclick();f.tick(120);f.window.events.wheel();
+  assert.equal(auto.attrs['aria-pressed'],'false');
+  f.scroll(0);f.tick(180);
+  auto.onclick();path=f.tick(120*28);
+  assert.equal(path.at(-1).position,4);
+  assert.equal(auto.attrs['aria-pressed'],'false');
+  assert.equal(path.at(-1).shade,0,'manual daytime choice persists');
+  const g=test();
+  g.scripts[0].onload();g.tick(2);g.tour.children['.ride-through'].onclick();
+  path=g.tick(120*28);
+  for(const stop of [1,2,3,4])assert(path.filter(p=>p.position===stop).length>180);
+  assert.equal(path.at(-1).shade,1);
+}
 // Count calls to the actual scheduler. This checks the dispatch rate, not GPU throughput.
 function checkResponse(){
   const f=test();

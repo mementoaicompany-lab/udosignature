@@ -213,7 +213,7 @@ html:has(.album-view[open]){overflow:hidden}
 }
 
 /* Only the four stops belong to the document scroll. The itinerary opens on request. */
-html:has(.tour.on){overscroll-behavior-y:none;scrollbar-gutter:stable;background:#40c6e5}
+html:has(.tour.on){overscroll-behavior-y:none;scrollbar-gutter:auto;scrollbar-width:none;background:#40c6e5}
 html:has(dialog[open]){overflow:hidden}
 .day-sheet:not(:target):not(:has(:target)){display:none}
 .trip-popup .day-sheet:not(:target):not(:has(:target)){display:block}
@@ -315,3 +315,93 @@ body[data-route=""] .mast.is-open{max-height:100dvh;overflow:auto}
  .album-view[open] figure:not([hidden]){animation:photo-in .23s ease-out}
  @keyframes photo-in{from{opacity:.55;transform:translateY(4px)}}
 }
+
+/* The paper plane shares the balloon's breeze, above the horizon. */
+.flight{position:absolute;width:min(16vw,27svh);top:16%;left:32%;overflow:visible}
+.tour-bottom{gap:12px}
+.tour-bottom .ride-through,.tour-tools .golden{border-radius:100px;width:auto;white-space:nowrap}
+.tour-tools{margin-left:auto}
+.tour-tools .golden{padding:0 16px 0 12px;gap:6px}
+.tour-tools .golden svg{width:23px;height:23px}
+.sunset .golden{background:#192e63;color:white}
+.sunset .golden:hover{color:#162d64}
+.tour-bottom .ride-through{height:52px;border:0;background:#ffcf43;color:#082e64;gap:9px;padding:4px 20px 4px 5px;box-shadow:0 3px 0 #e98919,0 9px 20px #0d4f7729}
+.ride-through b{font-weight:900;letter-spacing:-.035em}
+.ride-through span{width:42px;height:42px;display:grid;place-items:center;border-radius:50%;color:#fff;background:#073875}
+.ride-through svg{width:19px;height:19px;fill:currentColor}
+.ride-through svg:first-child{transform:translateX(1px)}
+.ride-through[aria-pressed=false] svg+svg,.ride-through[aria-pressed=true] svg:first-child{display:none}
+.tour-bottom .ride-through:hover{background:#ffdf73}
+.tour-bottom :is(.ride-through,.golden):focus-visible{outline:3px solid #052954;outline-offset:3px}
+.tour-bottom :is(.ride-through,.golden):active{scale:.95}
+.is-3d.running .start-tour span{background:transparent;color:inherit;width:23px}
+.is-3d.running .start-tour{padding:0 18px 0 13px;gap:6px;height:50px}
+@media(prefers-reduced-motion:no-preference){
+ .tour.running .flight{animation:paper-lift 6s ease-in-out infinite}
+ .tour.running .flight>path:first-child{animation:air-line 3s linear infinite}
+ .tour-bottom :is(.ride-through,.golden,.start-tour,.tour-progress a){transition:scale .23s ease,background .24s,color .24s}
+ .tour.running .ride-through[aria-pressed=false] span{animation:tap-me 4.1s ease-in-out infinite}
+ @keyframes paper-lift{50%{translate:6px -9px;rotate:3deg}}
+ @keyframes air-line{to{stroke-dashoffset:-26}}
+ @keyframes tap-me{78%,96%{scale:1}87%{scale:.88}}
+}
+@media(max-aspect-ratio:1.04/1),(max-width:759px){
+ .flight{width:min(30vw,16svh);top:31%;left:39%}
+ .tour-tools .golden{width:44px;padding:0}
+ .tour-tools .golden span{display:none}
+}
+@media(max-width:940px){
+ [data-route=""]{--tour-pad:clamp(10px,3.8vw,25px)}
+ .tour-bottom{--dock:max(18px,4.3svh,env(safe-area-inset-bottom));bottom:var(--dock);gap:7px}
+ .tour-bottom .ride-through{height:46px;gap:6px;font-size:14px;padding:3px 14px 3px 4px}
+ .ride-through span{width:37px;height:37px}
+ .at-stop .ride-through,.at-stop .golden{position:absolute;bottom:calc(var(--height) - var(--dock) - 62px)}
+ .at-stop .ride-through{left:0}
+ .at-stop .golden{right:0}
+}
+@media(max-width:540px){
+ .tour-bottom .start-tour{font-size:13px}
+ .is-3d.running .start-tour{width:44px;height:44px;font-size:0;padding:0;gap:0}
+ .is-3d.running .start-tour span{width:44px;height:44px}
+ .tour-progress a{width:clamp(30px,10vw,43px)}
+}
+@media(max-width:365px){
+ .tour-tools .golden{width:40px}
+ .tour-bottom{gap:5px}
+ .tour-bottom .ride-through{padding-right:10px;font-size:13px}
+ .tour-progress a{width:9.6vw}
+}
+@media(max-height:685px) and (orientation:portrait){
+ .tour-bottom{--dock:max(15px,env(safe-area-inset-bottom))}
+ .flight{width:23vw;top:32%;left:43%}
+}
+@media(max-height:510px) and (orientation:landscape){
+ .tour-bottom{--dock:max(10px,env(safe-area-inset-bottom))}
+ .flight{display:none}
+ .tour-bottom .ride-through,.is-3d.running .start-tour{height:36px;font-size:13px}
+ .ride-through span{width:30px;height:30px}
+ .at-stop .ride-through,.at-stop .golden{bottom:calc(var(--height) - var(--dock) - 45px)}
+}
+/* Perforations and individual destination ink, on an ivory paper ground. */
+@media screen{
+ .on .story-letter{
+   background:linear-gradient(125deg,#fffef9 35%,var(--wash) 145%);
+   border-radius:19px;border-top:7px solid var(--chip);
+   box-shadow:0 5px 0 var(--chip),0 16px 34px #06355e2b;
+ }
+ .story-letter .where{margin-bottom:clamp(12px,2svh,24px);border-bottom:2px dashed color-mix(in srgb,var(--tint) 31%,transparent);padding-bottom:clamp(10px,1.65svh,18px)}
+ .where span{display:flex;align-items:center;gap:10px;font-variant-numeric:tabular-nums;letter-spacing:.06em}
+ .where span:before{content:'';width:clamp(34px,4vw,80px);height:1.34em;background:repeating-linear-gradient(90deg,currentColor 0 2px,transparent 2px 4px,currentColor 4px 5px,transparent 5px 7px,currentColor 7px 11px,transparent 11px 14px,currentColor 14px 15px,transparent 15px 18px);opacity:.75}
+ .story-letter .blurb{text-wrap:pretty}
+ .story-links .see{color:var(--tint);gap:7px}
+ .story-links .see:hover{text-underline-offset:5px}
+}
+@media(max-width:759px),(max-aspect-ratio:1.04/1){
+ .on .story-letter{border-top-width:5px}
+ .story-letter .where{margin-bottom:10px;padding-bottom:8px}
+}
+@media(max-height:685px){
+ .on .story-letter{border-top-width:4px}
+ .story-letter .where{margin-bottom:6px;padding-bottom:5px}
+}
+@media print{.flight{display:none}}
