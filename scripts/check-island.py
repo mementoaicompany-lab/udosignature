@@ -44,7 +44,7 @@ destinations = [s.get('page') or s['url'] for s in stops]
 for name in ('port-link', 'store-hit', 'glass'):
     assert links.hrefs[name] == destinations, name
 for name in ('boat-hit', 'ferry-link'):
-    assert links.hrefs[name] == ['https://ferry.udosignature.com/?lang=ko'], name
+    assert links.hrefs[name] == ['https://trip.udosignature.com/?lang=ko'], name
 assert links.hrefs['sun-link'] == ['/about/']
 assert len(stops) == len(items) == len(guide['islandTour']) == 4
 anchors = [stop['id'] for stop in stops]
@@ -52,7 +52,11 @@ fragments = ['#' + key for key in anchors]
 assert [href for href in links.progress if href in fragments] == fragments
 assert anchors == re.findall(r'<article id="([^"]+)" class="journey-stop', html)
 assert anchors == re.findall(r'class="tour-mark" data-key="([^"]+)"', html)
-assert 'data-placement="island" href="https://smartstore.naver.com/' in html
+assert 'smartstore.naver.com' not in html
+assert links.hrefs['join-link']==['/about/#join']
+for filename in ('index.html','about/index.html'):
+    text=(docs/filename).read_text()
+    assert 'id="join"' in text and 'tel:01044282349' in text and 'sms:01044282349' in text
 for i, (stop, entry, info) in enumerate(zip(stops, items, guide['islandTour']), 1):
     item = entry['item']
     assert entry['position'] == i and item['@id'] == guide['url'] + '#' + info['anchor']
@@ -63,7 +67,16 @@ for i, (stop, entry, info) in enumerate(zip(stops, items, guide['islandTour']), 
     assert info['anchor'] == stop['id']
     assert item['url'] == info['url'] == urljoin(guide['url'], destinations[i - 1])
     if stop.get('page'):
-        assert (docs / stop['page'].lstrip('/') / 'index.html').is_file()
+        legacy=(docs / stop['id'] / 'index.html').read_text()
+        assert stop['page'] in legacy and 'location.replace' in legacy
+        home=repo/'dist'/stop['id']
+        standalone=(home/'index.html').read_text()
+        assert '<button type="button" disabled>' in standalone and '판매 준비 중' in standalone
+        assert '<form' not in standalone and 'smartstore' not in standalone
+        assert not json.loads((home/'guide.json').read_text())['onlineSales']['enabled']
+        assert stop['page'] in (home/'sitemap.xml').read_text()
+        for resource in re.findall(r'(?:href|src|data-wave)="(/[^"]+)"',standalone):
+            assert (home/urlsplit(resource).path.lstrip('/')).is_file(),resource
         assert item['hasMap'] == info['map'] == stop['place']
         assert item['sameAs'] == info['source'] == stop['url']
     for key, alt in stop['photos']:
@@ -72,4 +85,4 @@ for path in re.findall(r'data-(?:engine|film)="([^"]+)"', html):
     assert (docs / urlsplit(path).path.lstrip('/')).is_file(), path
 for asset in ('ride/island.js', 'tour.js', 'tour.css', 'ride/udo-foam.mp3'):
     assert (repo / 'assets' / asset).read_bytes() == (docs / 'assets' / asset).read_bytes()
-print('Island tour: 4 stops, 12 photos, partner guides, ferry, about, booking, HTML, JSON-LD and guide.json agree.')
+print('Island tour: 4 stops, 12 photos, partner guides, ferry, about, merchant contact, HTML, JSON-LD and guide.json agree.')

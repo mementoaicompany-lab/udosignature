@@ -20,10 +20,8 @@
     "timezone": "Asia/Seoul",
     "counting": "browser-per-day"
   },
-  "bookingUrl": "https://smartstore.naver.com/udorent/products/5482331427",
-  "bookingSource": "udosignature",
   "talkUrl": "https://talk.naver.com/ct/w4zolf?frm=mnmb#nafullscreen",
-  "ferryUrl": "https://ferry.udosignature.com/",
+  "ferryUrl": "https://trip.udosignature.com/",
   "color": "#fffef9",
   "icon": "favicon.svg",
   "displayFont": "IslandText-ExtraBold.woff2"

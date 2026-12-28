@@ -1,4 +1,9 @@
 <article class="stop-guide stop-{{ID}}" aria-labelledby="stop-name">
+  <nav class="stop-nav" aria-label="{{NAME}} 메뉴"><div class="wrap">
+    <a href="/" class="stop-logo">{{NAME}}</a>
+    <a href="#journal">{{LOOK}}</a><a href="#visit">오시는 길</a>
+    <a class="store-tab" href="#store">{{ITEM}} <span>준비 중</span></a>
+  </div></nav>
   <div class="stop-cover">
     <div class="wrap stop-layout">
       <header class="stop-heading">
@@ -20,7 +25,11 @@
       </div>
     </div>
   </div>
-  <div class="wrap stop-journal">
+  <section class="wrap preview-shop" id="store" aria-labelledby="store-name">
+    <div><h2 id="store-name">{{SHOP_NAME}}</h2><p>{{SHOP_NOTE}}</p></div>
+    <button type="button" disabled>{{ITEM}} 판매 준비 중</button>
+  </section>
+  <div class="wrap stop-journal" id="journal">
     <section>
       {{PHOTO_A}}
       <h2>{{FIRST}}</h2>
@@ -32,18 +41,12 @@
       <p>{{TIP}}</p>
     </section>
   </div>
-  <div class="wrap stop-end">
+  <div class="wrap stop-end" id="visit">
     <div>
-      <h2>가기 전에 확인하세요</h2>
+      <h2>오시는 길</h2><p class="store-address">{{ADDRESS}}</p>
       <p>{{BEFORE}}</p>
     </div>
-    <a class="stop-source" href="{{SOURCE}}">비짓제주에서 {{NAME}} 보기 [[icon:arrow-up-right]]</a>
-  </div>
-  <div class="stop-next"><div class="wrap"><a href="/">[[icon:arrow-left]] 우도 시그니처 홈</a>
-    <a href="{{NEXT}}" class="action">{{NEXT_NAME}} [[icon:arrow-right]]</a></div></div>
-  <div class="wrap stop-links">
-    <div><a href="/#{{ID}}">[[icon:arrow-left]] 섬 한 바퀴로 돌아가기</a>
-    {{BOOK:코코나라 차량 네이버 예약|visit}}</div>
-    <small>사진 제공 · 코코나라 협력업체</small>
+    <div class="stop-visit-links"><a class="action stop-map" href="{{PLACE}}">네이버 지도 [[icon:arrow-up-right]]</a>
+      <a class="stop-source" href="{{SOURCE}}">비짓제주 소개 [[icon:arrow-up-right]]</a></div>
   </div>
 </article>

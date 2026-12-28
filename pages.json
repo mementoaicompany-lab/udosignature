@@ -1,6 +1,6 @@
 {
   "": {
-    "title": "우도 여행 코스와 배시간, 전기차 예약 | 우도 시그니처",
+    "title": "우도 여행 코스와 배시간, 가볼 만한 곳 | 우도 시그니처",
     "description": "제주 우도 당일치기 여행을 계획해 보세요. 하우목동항 코코나라 전기차·스쿠터 대여부터 달콤아재, 섬소나이, 훈데르트바서파크까지 둘러보고 시간별 코스와 배시간을 확인하세요.",
     "label": "홈",
     "file": "home.html",
@@ -9,11 +9,11 @@
     "alt": "우도 해안도로를 따라 네 곳을 만나는 입체 미니어처"
   },
   "about/": {
-    "title": "우도 시그니처의 로컬 브랜드 | 코코나라·달콤아재",
-    "description": "하우목동항에서 만나는 코코나라, 하고수동의 달콤아재. 우도 시그니처가 소개하는 매장의 위치와 연락처, 예약 고객 혜택과 안내 기준을 정리했습니다.",
+    "title": "우도 시그니처 소개와 가맹점 지원 | 우도 로컬 브랜드",
+    "description": "우도 시그니처의 여행 지도와 참여 매장을 소개합니다. 우도에서 가게를 운영하시는 분은 가맹점 지원 방법과 담당자 연락처를 확인하세요.",
     "label": "브랜드 이야기",
     "file": "about.html",
-    "updatedAt": "2026-12-26",
+    "updatedAt": "2026-12-28",
     "image": "two-shops.jpg",
     "alt": "우도 해안과 코코나라의 분홍 전기차, 달콤아재 아이스크림 그림"
   },
@@ -46,7 +46,7 @@
   "udo-ferry/": {
     "title": "안내 페이지의 새 주소입니다 · udo-ferry/",
     "description": "브랜드별로 안내 페이지가 이동했습니다. 새 주소에서 계속 확인해 주세요.",
-    "redirect": "https://ferry.udosignature.com/",
+    "redirect": "https://trip.udosignature.com/",
     "noindex": true
   },
   "udo-electric-car/": {
@@ -64,7 +64,7 @@
   "partners/": {
     "title": "안내 페이지의 새 주소입니다 · partners/",
     "description": "브랜드별로 안내 페이지가 이동했습니다. 새 주소에서 계속 확인해 주세요.",
-    "redirect": "https://coconara.udosignature.com/partners/",
+    "redirect": "https://udosignature.com/about/",
     "noindex": true
   },
   "guide/": {
@@ -83,37 +83,37 @@
     "title": "우도 배시간표 새 주소 | 우도 시그니처",
     "description": "우도 배시간표 페이지로 이동합니다.",
     "noindex": true,
-    "redirect": "https://ferry.udosignature.com/timetable/"
+    "redirect": "https://trip.udosignature.com/timetable/"
   },
   "seongsan-port/": {
     "title": "성산항 안내 새 주소 | 우도 시그니처",
     "description": "성산항 안내 페이지로 이동합니다.",
     "noindex": true,
-    "redirect": "https://ferry.udosignature.com/seongsan-port/"
+    "redirect": "https://trip.udosignature.com/seongsan-port/"
   },
   "jongdal-port/": {
     "title": "종달항 안내 새 주소 | 우도 시그니처",
     "description": "종달항 안내 페이지로 이동합니다.",
     "noindex": true,
-    "redirect": "https://ferry.udosignature.com/jongdal-port/"
+    "redirect": "https://trip.udosignature.com/jongdal-port/"
   },
   "fares/": {
     "title": "우도 배 요금 새 주소 | 우도 시그니처",
     "description": "우도 배 요금 페이지로 이동합니다.",
     "noindex": true,
-    "redirect": "https://ferry.udosignature.com/fares/"
+    "redirect": "https://trip.udosignature.com/fares/"
   },
   "vehicle/": {
     "title": "차량 선적 새 주소 | 우도 시그니처",
     "description": "차량 선적 페이지로 이동합니다.",
     "noindex": true,
-    "redirect": "https://ferry.udosignature.com/vehicle/"
+    "redirect": "https://trip.udosignature.com/vehicle/"
   },
   "weather/": {
     "title": "우도 결항 안내 새 주소 | 우도 시그니처",
     "description": "우도 결항 안내 페이지로 이동합니다.",
     "noindex": true,
-    "redirect": "https://ferry.udosignature.com/weather/"
+    "redirect": "https://trip.udosignature.com/weather/"
   },
   "places/": {
     "title": "우도 가볼 만한 곳 4곳 | 하고수동·비양도·검멀레·서빈백사",
@@ -126,20 +126,22 @@
   },
   "seomsonai/": {
     "title": "우도 섬소나이 우도본점 | 하고수동 해물짬뽕과 소섬피자",
-    "description": "제주 우도 하고수동해수욕장 앞 섬소나이 우도본점의 톳 면 해물짬뽕과 우도땅콩 소섬피자를 사진으로 만나보세요. 우도해안길 814 위치와 방문 팁을 안내합니다.",
+    "description": "제주 우도 하고수동해수욕장 앞 섬소나이 우도본점의 톳 면 해물짬뽕과 우도땅콩 소섬피자를 사진으로 만나보세요. 우도해안길 814 위치와 방문 팁을 안내합니다. 밀키트 판매는 준비 중입니다.",
     "label": "섬소나이",
     "file": "partner.html",
     "updatedAt": "2026-12-28",
     "image": "ride/som-lift-900.webp",
-    "alt": "섬소나이 해물짬뽕의 톳 면과 새우, 홍합, 전복"
+    "alt": "섬소나이 해물짬뽕의 톳 면과 새우, 홍합, 전복",
+    "storeOrigin": "https://seomsonai.udosignature.com/"
   },
   "hundertwasser/": {
     "title": "우도 훈데르트바서파크 | 미술관과 해안 산책길",
-    "description": "우도 남쪽 해안의 훈데르트바서파크에서 파란 돔과 금빛 돔을 따라 걸어 보세요. 훈데르트바서뮤지엄과 우도갤러리, 산책길 사진과 네이버 지도, 방문 팁을 담았습니다.",
+    "description": "우도 남쪽 해안의 훈데르트바서파크에서 파란 돔과 금빛 돔을 따라 걸어 보세요. 훈데르트바서뮤지엄과 우도갤러리, 산책길 사진과 네이버 지도, 방문 팁을 담았습니다. 온라인 티켓 판매는 준비 중입니다.",
     "label": "훈데르트바서파크",
     "file": "partner.html",
     "updatedAt": "2026-12-28",
     "image": "ride/park-blue-1580.webp",
-    "alt": "우도 훈데르트바서파크의 파란 돔과 금빛 돔"
+    "alt": "우도 훈데르트바서파크의 파란 돔과 금빛 돔",
+    "storeOrigin": "https://hundertwasser.udosignature.com/"
   }
 }

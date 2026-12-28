@@ -305,3 +305,6 @@ body[data-route=""] .mast.is-open{max-height:100dvh;overflow:auto}
  [data-route=""] .mast.is-open nav{padding-bottom:18px;column-gap:14px}
  [data-route=""] .mast.is-open nav a:nth-child(5){color:#075db6}
 }
+.join-card img{object-position:50% 70%;height:clamp(104px,21svh,174px)}
+.join-card .join-info{padding-top:22px}
+@media(max-width:360px){.join-card .join-info{padding:16px}}

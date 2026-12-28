@@ -50,9 +50,9 @@ def render(source,picture):
         targets+=f'<div class="tour-mark" data-key="{key}" style="--stop:{i}"></div>'
         movie=(f'<video aria-hidden="true" muted playsinline loop preload="none" disablepictureinpicture data-film="/assets/ride/{s["movie"]}.mp4"></video>' if s.get('movie') else '')
         album=''.join(f'<figure>{picture("ride/"+img+".webp",esc(alt))}{movie if index==0 else ""}<figcaption>{esc(alt)}</figcaption></figure>' for index,(img,alt) in enumerate(s['photos']))
-        primary='{{BOOK:네이버 차량 예약|island}}' if i==1 else f'<a href="{website}" class="action">{s["link"]} [[icon:arrow-up-right]]</a>'
-        secondary=('<a href="https://coconara.udosignature.com/">가격·이용 조건</a><a href="https://m.place.naver.com/place/1159900207/review/visitor">네이버 방문자 후기</a>' if i==1 else
-            '<a href="https://coconara.udosignature.com/partners/">코코나라 제휴 혜택</a>' if i==2 else f'<a href="{s["place"]}">네이버 지도</a><a href="{s["url"]}">비짓제주 소개</a>')
+        primary=f'<a href="{website}" class="action">{s["link"]} [[icon:arrow-up-right]]</a>'
+        secondary=('<a href="https://m.place.naver.com/place/1159900207/review/visitor">네이버 방문자 후기</a>' if i==1 else
+            '<a href="https://dalkom-aje.udosignature.com/visit/">달콤아재 오시는 길</a>' if i==2 else f'<a href="{s["place"]}">네이버 지도</a><a href="{s["url"]}">비짓제주 소개</a>')
         panels+=f'''<article id="{key}" class="journey-stop port-{i}" aria-labelledby="{key}-name" data-stop="{key}">
           <div class="story-letter">
             <p class="where">[[icon:map-pin]] {s["area"]} <span>0{i} / 04</span></p>

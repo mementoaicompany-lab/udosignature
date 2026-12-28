@@ -1,0 +1,8 @@
+{
+  "name": "udo-seomsonai",
+  "compatibility_date": "2026-12-01",
+  "assets": {"directory": "./dist/seomsonai", "not_found_handling": "404-page"},
+  "workers_dev": false,
+  "preview_urls": false,
+  "routes": [{"pattern": "seomsonai.udosignature.com", "custom_domain": true}]
+}

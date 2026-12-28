@@ -4,10 +4,9 @@ from html import escape
 import json
 import voyage
 import partner
-from channel import product_link
 
-nav_items=[(voyage.dest(s), s.get('nav',s['name'])) for s in voyage.stops]+[('https://ferry.udosignature.com/?lang=ko','우도 안내')]
-partners={s['page'].lstrip('/'):s for s in voyage.stops if 'page' in s}
+nav_items=[(voyage.dest(s), s.get('nav',s['name'])) for s in voyage.stops]+[('https://trip.udosignature.com/?lang=ko','우도 안내')]
+partners={s['id']+'/':s for s in voyage.stops if 'page' in s}
 logo='<svg viewBox="0 0 54 49" fill="none" stroke="currentColor" stroke-linecap="round" aria-hidden="true" width="50" height="45"><path d="M4 20C8 48 41 50 48 20M43 15q4 6 9 5" stroke-width="4"/><path d="M16 8l-1 5m18-8-1 5" stroke-width="6"/></svg><span>우도 시그니처</span>'
 src=Path(__file__).parent/'src'
 
@@ -17,10 +16,9 @@ def public_data(c,p,editorial):
         'routes':json.loads(src.with_name('routes.json').read_text()),
         'timing':'차량 이용 시간별 예시입니다. 승선 대기와 대여 절차는 별도입니다. 마지막 배 1시간 전까지 매장에 반납하고 당일 항구와 매장 안내를 확인하세요.',
         'ferry':c['ferryUrl'],'islandTour':voyage.guide(c['baseUrl']),'locations':[
-        {'name':'코코나라','url':'https://coconara.udosignature.com/','address':'제주시 우도면 우목길 105','postalCode':'63365','phone':'0507-1373-2359','port':'하우목동항',
-         'bookingNote':'네이버에서 하우목동항행 배 탑승시각을 먼저 입력한 뒤 이용일과 차종, 대수를 선택하세요. 배표는 별도입니다.', 'vehicleBooking':product_link(c['bookingUrl'],c['bookingSource'],'guide')},
+        {'name':'코코나라','url':'https://coconara.udosignature.com/','address':'제주시 우도면 우목길 105','postalCode':'63365','phone':'0507-1373-2359','port':'하우목동항'},
         {'name':'달콤아재','url':'https://dalkom-aje.udosignature.com/','address':'제주시 우도면 우도해안길 810','postalCode':'63365','phone':'0507-1322-3829'}],
-        'map':'https://udo.udosignature.com/#map'}
+        'map':c['ferryUrl']+'#island-map'}
 
 def graph_entities(route,c,p,public):
     base=c['baseUrl']
@@ -37,6 +35,7 @@ def graph_entities(route,c,p,public):
     if route in partners:
         entry=next(s for s in public['islandTour'] if s['anchor']==partners[route]['id'])
         place=voyage.place(base,entry)
+        place.update({'@id':entry['url']+'#place','image':entry['url']+'assets/'+entry['image']})
         return org,[place],place['@id']
     if route=='places/':
         url=base+route
@@ -89,7 +88,7 @@ def prepare(source,route,public,picture):
         <div class="schedule"><div><p class="trip-time">[[icon:clock-3]] {v["time"]}</p><h3>{v["title"]}</h3>
         <ol>{stops}</ol><p>{v["description"]}</p><p class="advice">마지막 배 1시간 전까지 코코나라에 반납해 주세요.</p></div>
         <div class="actions"><button class="copy link" type="button" aria-describedby="{key}-done" aria-controls="{key}-manual" hidden>[[icon:copy]] 일정 복사</button>
-        <a href="https://udo.udosignature.com/#map">[[icon:map]] 관광 지도</a>{{{{BOOK:차량 예약|trip-{key}}}}}<span role="status" id="{key}-done"></span></div>
+        <a href="{public['map']}">[[icon:map]] 관광 지도</a><span role="status" id="{key}-done"></span></div>
         <textarea id="{key}-manual" rows="6" readonly hidden aria-label="{v['choice']} 코스와 공유 링크" aria-describedby="{key}-done"></textarea></div></article>'''
     source=source.replace('{{CONTROLS}}',controls)
     data='<script type="application/json" id="trip-data">'+json.dumps(public,ensure_ascii=False).replace('<','\\u003c')+'</script>'

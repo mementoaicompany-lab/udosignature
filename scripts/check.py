@@ -16,7 +16,7 @@ files={p:Page(p.read_text()) for p in D.rglob('*.html')};titles=[];descs=[];refs
 for route,m in meta.items():
  path=D/route if route.endswith('.html') else D/route/'index.html';check(path.exists(),'Missing route: '+route)
  if not path.exists():continue
- s=path.read_text();p=files[path];redirect=m.get('redirect');canonical=redirect or BASE+route
+ s=path.read_text();p=files[path];redirect=m.get('redirect') or m.get('storeOrigin');canonical=redirect or BASE+route
  check(len(re.findall(r'<h1(?:\s[^>]*)?>',s))==1,route+': H1')
  check('{{' not in s,route+': unresolved template');check(len(p.ids)==len(set(p.ids)),route+': duplicate ID')
  titles.append(re.search(r'<title>(.*?)</title>',s).group(1))
@@ -46,7 +46,7 @@ for route,m in meta.items():
  check('firebase-app' not in s and 'firebase-auth' not in s,route+': copied admin runtime')
 check(len(titles)==len(set(titles)),'Duplicate page titles');check(len(descs)==len(set(descs)),'Duplicate page descriptions')
 check(len(files)==len(meta),'Unexpected stale HTML files')
-sm=[n.text for n in ET.parse(D/'sitemap.xml').findall('.//{*}loc')];expected=[BASE+r for r,m in meta.items() if not (m.get('noindex') or m.get('redirect') or C.get('private'))];check(sm==expected,'Sitemap exact routes')
+sm=[n.text for n in ET.parse(D/'sitemap.xml').findall('.//{*}loc')];expected=[BASE+r for r,m in meta.items() if not (m.get('noindex') or m.get('redirect') or m.get('storeOrigin') or C.get('private'))];check(sm==expected,'Sitemap exact routes')
 if C.get('private'):
  check(not (D/'CNAME').exists(),'Private preview has CNAME');check('Disallow: /' in (D/'robots.txt').read_text(),'Private robots');check(not (R/'.github').exists(),'Private preview has deployment workflow')
 else:check((D/'CNAME').read_text().strip()==urlparse(BASE).hostname,'Wrong deployment domain')
@@ -56,7 +56,11 @@ for f in (D/'assets').glob('*.js'):
   text=f.read_text();check('/brandVisitsV1/' in text and '/visitors/' not in text and '/ferryStatus' not in text,'Visitor write isolation')
   check('if-match' in text and 'host === HOSTS[site]' in text,'Visitor concurrency and host checks')
   continue
+ if f.name=='tour.js':
+  # The only local write is the visitor's explicit sound preference.
+  check(f.read_text().count('.setItem(')==1 and "window.localStorage.setItem(soundKey,on?'on':'off')" in f.read_text(),'Wave preference only')
  for token in ['firebase.initializeApp','firebase.database','firebase.auth','.setItem(','method:\'POST\'','method:\'PUT\'','method:\'PATCH\'','method:\'DELETE\'']:
+  if token=='.setItem(' and f.name=='tour.js':continue
   check(token not in f.read_text(),'Unapproved writes in '+f.name)
 if (R/'assets/ferry.js').exists():check("method:'GET'" in (R/'assets/ferry.js').read_text(),'Ferry must remain read-only')
 report=dict(site=C.get('project'),pages=len(files),indexed=len(sm),localReferences=refs,publicBytes=sum(f.stat().st_size for f in D.rglob('*') if f.is_file()),errors=errors)

@@ -1,0 +1,8 @@
+{
+  "name": "udo-hundertwasser",
+  "compatibility_date": "2026-12-01",
+  "assets": {"directory": "./dist/hundertwasser", "not_found_handling": "404-page"},
+  "workers_dev": false,
+  "preview_urls": false,
+  "routes": [{"pattern": "hundertwasser.udosignature.com", "custom_domain": true}]
+}

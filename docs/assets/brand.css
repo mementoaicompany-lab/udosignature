@@ -41,7 +41,6 @@ figcaption{margin-top:10px}
 .actions{display:flex;align-items:center;flex-wrap:wrap;gap:10px 24px;margin-top:23px}
 .actions a,.actions button,.action,.main-action{display:inline-flex;align-items:center;gap:8px;min-height:44px;line-height:1.4;color:var(--ink);font-size:16px;font-weight:800;text-decoration:none;justify-content:center}
 a.action,button.action,.main-action{padding:14px 22px;border-radius:var(--r-action,100px);background:var(--cta,var(--ink));color:var(--cta-ink,white);transition:background-color .18s,transform .18s}
-.action.reserve .ui-icon{width:16px;height:16px}
 .header-links .action{min-height:46px;font-size:15px;padding:11px 19px}
 @media(hover:hover){
  .actions :is(button,a):not(.action):hover,footer a:not(.logo):hover,.link:hover{text-decoration:underline}
@@ -120,8 +119,6 @@ footer .visitor-count .visitor-today{color:var(--ink)}
 .mast.is-open .mast-bar{min-height:70px}
 .mast.is-open nav{position:static!important}
 .mast.is-open .logo,.mast.is-open .header-links{min-height:66px}
-.header-links .reserve svg{display:none}
-.mast-bar .header-links .reserve:before{content:"";width:.93em;height:.93em;flex:none;background:currentColor;clip-path:polygon(0% 0%,30% 0%,68% 53%,68% 0%,100% 0%,100% 100%,69% 100%,32% 47%,32% 100%,0 100%)}
 .choices,.place-nav{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
 .choices button,.place-nav a{min-height:46px;font-size:16px;padding:9px 24px;border:1px solid #bacdcd;border-radius:60px;font-weight:800;transition:color .18s,background-color .18s;text-decoration:none}
 .choices button[aria-pressed=true],.place-nav a:hover{background:var(--ink);color:white;border-color:var(--ink)}
@@ -221,7 +218,6 @@ textarea{margin-top:14px;resize:vertical;border:1px solid var(--line);border-rad
  .mast-bar .logo{font-size:18px}
  .mast-bar .logo svg{width:30px}
  .mast:not(.is-open) .mast-bar{min-height:66px}
- .mast .mast-bar .word-vehicle{display:none}
  .mast .header-links .action{padding-inline:12px;font-size:14px}
  .section-head{align-items:start;gap:18px}
  .choices{width:100%;gap:6px;scroll-margin-top:24px}
@@ -248,16 +244,40 @@ textarea{margin-top:14px;resize:vertical;border:1px solid var(--line);border-rad
 }
 @media(max-width:374px){
  .mast-bar .logo{font-size:16px}
- .mast-bar .header-links .reserve:before{display:none}
  .schedule .actions{gap:6px 18px}
 }
 
 [data-route=""] .mast.is-open{position:absolute;inset:0 0 auto}
 @media(max-width:365px){
  :root{--gutter:15px}
- .mast .mast-bar .header-links .reserve{padding-inline:10px}
  .mast-bar .logo svg{width:26px}
 }
 @media(max-width:310px){
  .mast-bar .logo svg{display:none}
+}
+
+/* The support contact is on the platform, never inside a shop. */
+.join-link{white-space:nowrap}
+.join-section{padding-bottom:26px;scroll-margin-top:16px}
+.join-info{color:#07376f}
+.join-section .join-info{background:#e6f6ff;padding:clamp(22px,4vw,50px);border-radius:28px}
+.join-info h2{scroll-margin-top:60px}
+.join-info p{margin-top:12px;line-height:1.62}
+.join-contact{margin-top:23px;padding-top:18px;border-top:1px solid #0a548c30;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:3px 18px;font-weight:800}
+.join-contact a{font-size:clamp(20px,4.5vw,25px);letter-spacing:-.04em;text-decoration:none}
+.join-actions{display:flex;gap:10px;margin-top:13px}
+.join-actions a{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:12px 20px;min-height:48px;border-radius:44px;color:#07376f;background:#ffd244;font-weight:800;text-decoration:none}
+.join-actions a:first-child{color:white;background:#07376f}
+.join-actions a:hover{background:#115da6;color:white}
+.join-card .join-actions a{flex:auto;padding-inline:12px;font-size:16px}
+@media(max-width:520px){
+ .join-actions a,.join-card .join-actions a{padding:11px 9px;font-size:14px;flex:auto}
+ .join-contact{font-size:15px}
+ .header-links .action.join-link{min-height:42px;padding:9px 13px}
+}
+@media(max-width:455px){.join-link svg{display:none}}
+@media(max-width:360px){
+ .header-links .action.join-link{font-size:13px;padding-inline:10px}
+ .join-actions{gap:6px}
+ .join-actions a svg{display:none}
 }

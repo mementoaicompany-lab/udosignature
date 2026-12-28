@@ -107,7 +107,7 @@
   }
   window.islandTool?.({
     name:'show_udo_day_trip',
-    description:'Select an example Udo itinerary starting and ending at Coconara. Times exclude waiting for ferries and the rental process. Returns local stops, booking link and ferry guide without reserving anything.',
+    description:'Select an example Udo itinerary starting and ending at Coconara. Times exclude waiting for ferries and the rental process. Returns local stops, store information and ferry guide without reserving anything.',
     inputSchema:{type:'object',properties:{route:{type:'string',enum:routes.map(r=>r.key),description:'east: 2-3 hours. biyang: half day. coast: 5-6 hours.'}},required:['route'],additionalProperties:false},
     async execute(args) {
       if (!args || Object.keys(args).some(k=>k!=='route')) throw new Error('Unexpected fields');

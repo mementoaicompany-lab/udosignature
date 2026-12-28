@@ -5,13 +5,17 @@
 저장소: https://github.com/mementoaicompany-lab/udosignature
 배포: GitHub Pages, main 브랜치 /docs 폴더. docs/CNAME은 이 브랜드 도메인만 가리킵니다.
 
-## 2026-12-26 여행 안내와 예약 경로
+## 2026-12-28 섬 지도와 자사몰
 
-`routes.json`에 체류 시간별 코스, 버튼 이름과 사진을, `src/home.html`에 매장 소개를 둡니다. 여행 경로는 승선 대기와 대여 절차를 제외한 예시입니다. `show_udo_day_trip`은 해당 코스와 실제 링크를 돌려줍니다. 첫 화면은 로컬의 무음 해안 영상(가로·세로)과 포스터를 사용합니다. 동작 줄이기·데이터 절약·2G를 감지하면 영상을 받지 않고 수동 재생을 제공합니다. 별도 파도 소리는 직접 누를 때만 불러옵니다. 영상은 화면을 벗어나면 멈추고, 소리는 다시 선택하기 전까지 꺼집니다. 출처와 편집 내역은 홈 하단에 표시합니다. YouTube는 외부 링크로만 엽니다. `node scripts/check-motion.cjs`로 재생과 정지 동작을 검증합니다.
+섬 지도에서 각 매장과 우도 안내로 이동합니다. 가맹점 지원은 `src/join.html`의 대표자 전화와 문자로 연결합니다. 파도 소리는 자동으로 시작하며 브라우저에서 차단하면 첫 조작 때 다시 시도합니다. 소리를 끈 선택은 브라우저에 저장합니다. `node scripts/check-motion.cjs`에서 재생과 정지 동작을 검증합니다.
 
-빌드하면 공개 본문과 함께 `/guide.json`이 갱신됩니다. 원본 자료, 검토일, 화면에 표시된 조건과 링크를 함께 확인합니다. WebMCP를 지원하는 브라우저에서는 같은 화면의 도구를 읽을 수 있습니다. 도구를 호출해도 고객 예약, 결제 또는 정보 전송은 실행하지 않습니다.
+`python3 build.py`는 메인 사이트와 `guide.json`, 두 매장의 독립 사이트를 함께 생성합니다. `src/partner.html`, `partner.py`, `assets/partner.css`가 매장 원본입니다. 밀키트와 티켓은 판매 준비 중으로 표시하고 결제나 개인정보 접수를 하지 않습니다.
 
-네이버 스마트스토어의 사용자정의 채널에서 `nt_source=udosignature`, `nt_medium=website`와 고정 위치명 `nt_detail`로 유입을 구분합니다. 검색어나 선택한 날짜, 인원, 식별자는 전달하지 않습니다. 상품 유입과 실제 결제는 구분해서 확인합니다. 가격이나 기간을 변경한 뒤에는 본문, 계산 결과, 검색 설명과 구조화 데이터도 대조하세요.
+검증 후 각 사이트를 해당 명령으로 별도 배포합니다. 메인 저장소의 Pages 배포만으로 매장 사이트가 갱신되지는 않습니다.
+
+- 섬소나이 https://seomsonai.udosignature.com/ — `wrangler deploy --config wrangler.seomsonai.json`
+- 훈데르트바서 https://hundertwasser.udosignature.com/ — `wrangler deploy --config wrangler.hundertwasser.json`
+- 우도 안내 https://trip.udosignature.com/ 는 기존 배시간 사이트의 새 기본 주소입니다. 기존 ferry 주소도 유지합니다.
 
 ## 업데이트
 

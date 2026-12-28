@@ -1,52 +1,74 @@
-<article class="stop-guide stop-{{ID}}" aria-labelledby="stop-name">
-  <div class="stop-cover">
-    <div class="wrap stop-layout">
-      <header class="stop-heading">
-        <p class="stop-issuer">[[icon:map-pin]] {{AREA}}</p>
-        <h1 id="stop-name"><span>{{NAME}}</span>{{LEAD}}</h1>
-      </header>
-      <figure class="stop-scene">
-        {{HERO}}
-        <svg class="stop-stamp" viewBox="0 0 100 100" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round">
-          <circle cx="50" cy="50" r="47" fill="var(--stamp)" stroke="var(--paper)" stroke-width="5"/>
-          {{DRAWING}}
-          <path d="M23 36v10m-5-5h10m47-11v8m-4-4h8"/>
-        </svg>
-      </figure>
-      <div class="stop-copy">
-        <p class="stop-intro">{{ABOUT}}</p>
-        <p class="stop-address">{{ADDRESS}}</p>
-        <a class="action stop-map" href="{{PLACE}}">네이버 지도 [[icon:arrow-up-right]]</a>
-      </div>
-    </div>
-  </div>
-  <div class="wrap stop-journal">
-    <section>
-      {{PHOTO_A}}
-      <h2>{{FIRST}}</h2>
-      <p>{{DETAIL}}</p>
-    </section>
-    <section>
-      {{PHOTO_B}}
-      <h2>{{SECOND}}</h2>
-      <p>{{TIP}}</p>
-    </section>
-  </div>
-  <div class="wrap stop-end">
-    <div>
-      <h2>가기 전에 확인하세요</h2>
-      <p>{{BEFORE}}</p>
-    </div>
-    <a class="stop-source" href="{{SOURCE}}">비짓제주에서 {{NAME}} 보기 [[icon:arrow-up-right]]</a>
-  </div>
-  <div class="stop-next"><div class="wrap"><a href="/">[[icon:arrow-left]] 우도 시그니처 홈</a>
-    <a href="{{NEXT}}" class="action">{{NEXT_NAME}} [[icon:arrow-right]]</a></div></div>
-  <div class="wrap stop-links">
-    <div><a href="/#{{ID}}">[[icon:arrow-left]] 섬 한 바퀴로 돌아가기</a>
-    {{BOOK:코코나라 차량 네이버 예약|visit}}</div>
-    <small>사진 제공 · 코코나라 협력업체</small>
-  </div>
-</article>
-.stop-links>div{display:flex;align-items:center;flex-wrap:wrap;gap:8px 28px}
-.stop-links .reserve{font-size:15px;min-height:44px}
-.stop-links .reserve:hover{color:white}
+/* Each destination stands alone, from its first photograph through directions. */
+.stop-guide{--brand:#ae3920;--tint:#fff1df;--stamp:#ff9068;--ink:#43211c;color:var(--ink);background:#fffefa}
+.stop-hundertwasser{--brand:#2049a2;--tint:#edf4ff;--stamp:#749fff;--ink:#102e66}
+.stop-guide .wrap{max-width:1100px}
+.stop-cover{background:linear-gradient(var(--tint),#fffefa)}
+.stop-layout{display:grid;grid-template-columns:.86fr 1.14fr;grid-template-areas:"heading scene" "copy scene";column-gap:6%;padding-block:clamp(44px,5vw,74px);align-items:center}
+.stop-heading{grid-area:heading;align-self:end}
+.stop-issuer{display:flex;gap:6px;align-items:center;color:var(--brand);font-weight:800}
+.stop-heading h1{margin:12px 0 16px;font-size:clamp(31px,3.65vw,55px);line-height:1.2;letter-spacing:-.055em}
+.stop-heading h1 span{display:block;font-size:.56em;color:var(--brand);margin-bottom:.35em}
+.stop-scene{grid-area:scene;position:relative;transform:rotate(1.8deg)}
+.stop-scene img{aspect-ratio:1.39;object-fit:cover;border-radius:7%;box-shadow:0 8px 0 white,0 13px 30px #042f621a}
+.stop-scene .stop-stamp{position:absolute;width:clamp(66px,7vw,105px);left:-6%;bottom:2%;transform:rotate(-13deg);filter:drop-shadow(0 5px 3px #6324031a)}
+.stop-copy{grid-area:copy;align-self:start}
+.stop-intro,.stop-journal p,.stop-end p{line-height:1.75}
+.stop-address{font-size:15px;font-weight:700;margin-bottom:19px}
+.stop-map.action{background:var(--brand);min-height:48px}
+.stop-map:hover{background:var(--ink)}
+.stop-journal{display:grid;grid-template-columns:1fr 1fr;gap:5%;padding-block:20px clamp(45px,6vw,88px)}
+.stop-journal img{aspect-ratio:1.52;object-fit:cover;border-radius:24px}
+.stop-journal h2,.stop-end h2{font-size:clamp(23px,2vw,30px);margin:22px 0 10px}
+.stop-end{display:flex;align-items:center;justify-content:space-between;gap:20px 6%;padding:clamp(22px,3.5vw,42px);border-radius:26px;background:var(--tint)}
+.stop-end h2{margin-top:0}
+.stop-source{font-weight:800;color:var(--brand);flex:none;display:inline-flex;align-items:center;min-height:44px;gap:5px;max-width:100%}
+.stop-guide{padding-bottom:clamp(32px,5vw,75px)}
+@media(max-width:800px){
+ .stop-layout{grid-template-columns:1fr;grid-template-areas:"heading" "scene" "copy";padding-block:30px 16px;gap:14px}
+ .stop-heading h1{margin:8px 0 3px}
+ .stop-heading h1 span{font-size:22px}
+ .stop-scene{width:95%;margin:4px auto 18px}
+ .stop-scene img{aspect-ratio:1.58}
+ .stop-issuer{font-size:15px}
+ .stop-address{margin:10px 0}
+ .stop-end{display:block}
+ .stop-source{font-size:15px;margin-top:9px}
+}
+@media(max-width:620px){
+ .stop-journal{grid-template-columns:1fr;gap:30px;padding-block:28px}
+ .stop-journal h2{margin-top:16px}
+ .stop-map.action{width:100%}
+}
+.stop-nav{background:#fff;border-bottom:1px solid #092f6a10}
+.stop-nav .wrap,.stop-nav a{display:flex;align-items:center}
+.stop-nav .wrap{gap:clamp(14px,3vw,42px);min-height:66px}
+.stop-nav a{font-size:16px;font-weight:800;text-decoration:none;min-height:44px;white-space:nowrap}
+.stop-nav .stop-logo{color:var(--brand);font-size:23px;letter-spacing:-.06em;margin-right:auto}
+.stop-nav a:hover{text-decoration:underline;text-underline-offset:5px}
+.stop-nav .store-tab{gap:8px;color:var(--brand)}
+.store-tab span{font-size:13px;background:var(--tint);border-radius:20px;padding:3px 10px}
+.preview-shop{display:flex;align-items:center;gap:12px 5%;padding:28px clamp(22px,3.3vw,42px);border:2px dashed color-mix(in srgb,var(--brand),white 66%);border-radius:22px;margin-bottom:32px}
+.preview-shop h2{font-size:clamp(22px,2vw,28px);margin:0 0 6px;color:var(--brand)}
+.preview-shop button{border-radius:50px;padding:12px 22px;color:var(--brand);font-size:16px;font-weight:800;background:var(--tint);white-space:nowrap;flex:none;cursor:not-allowed}
+.stop-visit-links{flex:none;display:flex;gap:3px;align-items:center;flex-direction:column}
+.stop-visit-links .stop-map{max-width:220px}
+.stop-end .store-address{margin:0 0 4px}
+.stop-end .store-address+p{margin:0}
+@media(max-width:800px){
+ .preview-shop{display:grid;font-size:15px;margin:16px auto 10px;padding:20px}
+ .stop-visit-links{flex-direction:row;margin-top:18px;gap:18px}
+ .stop-visit-links .stop-source{margin:0}
+ .stop-visit-links .stop-map{width:auto}
+ .stop-nav .stop-logo{font-size:18px}
+}
+@media(max-width:615px){
+ .stop-nav .stop-logo{display:none}
+ .stop-nav .wrap{min-height:55px;justify-content:space-around;gap:8px}
+ .stop-nav a{font-size:15px}
+ .store-tab span{font-size:12px;padding:2px 6px}
+ .stop-nav .store-tab{gap:4px}
+}
+@media(max-width:370px){
+ .stop-nav a{font-size:14px}
+ .stop-visit-links{gap:8px;flex-wrap:wrap}
+}

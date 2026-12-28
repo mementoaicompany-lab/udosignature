@@ -7,6 +7,7 @@
   const stage=get('.stage'), title=get('.opening'), pins=get('.tour-pins'), places=all('.journey-stop');
   const marks=all('.tour-mark'), canvas=get('canvas'), first=get('.start-tour'), nav=get('.tour-progress');
   const trips=document.querySelector('.trip-popup'), about=document.querySelector('.sun-card'), sun=get('.sun-link');
+  const inquiry=document.querySelector('.join-card'), join=document.querySelector('.join-link');
   const view=document.querySelector('.album-view'), body=get('.album-body',view), slider=get('.gallery-control',view);
   const reduced=matchMedia('(prefers-reduced-motion: reduce)'), conn=navigator.connection;
   const eco=()=>conn?.saveData || /^(slow-)?2g$/.test(conn?.effectiveType||'');
@@ -28,24 +29,67 @@
     measure(!animate);
   }
   function press(button,on){button.setAttribute('aria-pressed',String(on))}
-  function silence(){
-    waves?.pause();foam?.pause();press(listen,false);
-    listen.title='파도 소리 켜기';
+  // Autoplay can be blocked until a trusted click, tap or keyboard action.
+  // Keep the icon in sync with playback and remember only an explicit choice.
+  const soundKey='udo-wave-sound';
+  let allowSound=!eco(), playing=false, starting=false, waiting=false;
+  try { if(window.localStorage.getItem(soundKey)==='off')allowSound=false; } catch {}
+  function showSound(on){
+    playing=on;
+    press(listen,on);
+    listen.title=on?'파도 소리 끄기':'파도 소리 켜기';
   }
-  listen.hidden=typeof Audio==='undefined';listen.title='파도 소리 켜기';
-  listen.onclick=async()=>{
-    if(!waves){
-      waves=new Audio('/assets/udo-waves.mp3');waves.loop=true;waves.volume=.59;
-      foam=new Audio('/assets/ride/udo-foam.mp3');foam.volume=.64;
-      waves.addEventListener('error',()=>{silence();status.textContent='파도 소리를 불러올 수 없어요.'});
-    }
-    if(!waves.paused){silence();return}
-    try{await waves.play();if(!visible||document.hidden)return silence();
-      press(listen,true);listen.title='파도 소리 끄기';status.textContent='';
-    }catch{status.textContent='파도 소리를 재생할 수 없어요.'}
+  function silence(){
+    waves?.pause();foam?.pause();showSound(false);
+  }
+  function remember(on){
+    allowSound=on;
+    try { window.localStorage.setItem(soundKey,on?'on':'off'); } catch {}
+  }
+  function soundError(){
+    waiting=allowSound=false;
+    silence();
+    status.textContent='파도 소리를 불러올 수 없어요. 버튼을 눌러 다시 시도해 주세요.';
+  }
+  async function startSound(){
+    if(!allowSound||listen.hidden||starting||playing||!visible||document.hidden)return;
+    starting=true;
+    waiting=false;
+    try{
+      if(!waves || waves.error){
+        waves=new Audio('/assets/udo-waves.mp3');waves.loop=true;waves.volume=.34;
+        foam=new Audio('/assets/ride/udo-foam.mp3');foam.volume=.37;
+        waves.addEventListener('error',soundError);
+        waves.addEventListener('pause',()=>{if(waves.paused)showSound(false)});
+      }
+      await waves.play();
+      if(!allowSound||!visible||document.hidden)return silence();
+      showSound(!waves.paused);
+      status.textContent='';
+    }catch(e){
+      showSound(false);
+      if(e.name==='NotAllowedError')waiting=true;
+      else if(e.name!=='AbortError')soundError();
+    }finally{starting=false}
+  }
+  listen.hidden=typeof Audio==='undefined';
+  showSound(false);
+  listen.onclick=()=>{
+    remember(!playing && !starting);
+    if(!allowSound){waiting=false;silence();return}
+    return startSound();
   };
+  function unlock(e){
+    if(!waiting||!allowSound||listen===e.target||listen.contains(e.target))return;
+    if(e.type==='keydown'&&(e.ctrlKey||e.metaKey||e.altKey||e.repeat||['Shift','Control','Alt','Meta','Escape'].includes(e.key)))return;
+    startSound();
+  }
+  window.addEventListener('click',unlock,true);
+  window.addEventListener('touchend',unlock,{capture:true,passive:true});
+  window.addEventListener('keydown',unlock,true);
+  startSound();
   function movie(){
-    const play=visible&&!about.open&&!trips?.open&&moving&&!busy&&current>0&&(world||view.open)?get('video',view.open?view:places[current-1]):null;
+    const play=visible&&!about.open&&!inquiry.open&&!trips?.open&&moving&&!busy&&current>0&&(world||view.open)?get('video',view.open?view:places[current-1]):null;
     if(play===selectedVideo)return;
     selectedVideo?.pause();selectedVideo=play;
     if(!play)return;
@@ -58,7 +102,7 @@
     clearTimeout(dwell);
     selectedVideo?.pause();selectedVideo=null;
     dwell=setTimeout(()=>{
-      if(!visible||view.open||about.open||trips?.open)return;
+      if(!visible||view.open||about.open||inquiry.open||trips?.open)return;
       if(was>=0&&waves&&!waves.paused&&performance.now()-lastCue>2600&&moving){
         foam.currentTime=0;foam.play().catch(()=>{});lastCue=performance.now()
       }
@@ -131,6 +175,7 @@
     const was=visible;
     visible=active&&!document.hidden;
     if(!visible){if(was){silence();movie()}return}
+    if(!was)startSound();
     // Give each storefront a resting area. No delayed scrollTo or wheel
     // interception, so a small reverse movement always retraces the same path.
     const raw=clamp((scrollY-origin)/step,0,4), n=Math.floor(raw);
@@ -190,6 +235,18 @@
     if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)about.close();
   });
   about.addEventListener('close',()=>{last=0;movie();queue()});
+  join.setAttribute('aria-haspopup','dialog');
+  join.addEventListener('click',e=>{
+    if(e.metaKey||e.ctrlKey||e.shiftKey||e.altKey||e.button!==0)return;
+    e.preventDefault();inquiry.showModal();inquiry.scrollTop=0;movie();
+  });
+  get('button',inquiry).onclick=()=>inquiry.close();
+  inquiry.addEventListener('click',e=>{
+    if(e.target!==inquiry)return;
+    const r=inquiry.getBoundingClientRect();
+    if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)inquiry.close();
+  });
+  inquiry.addEventListener('close',()=>{last=0;movie();queue()});
   let album,owner,page=0;
   function slide(index){
     const frames=all('figure',album);

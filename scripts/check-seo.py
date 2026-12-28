@@ -22,12 +22,20 @@ assert (R/'docs/favicon.ico').read_bytes().startswith(b'\x00\x00\x01\x00'), 'Mis
 for route,p in P.items():
  if p.get('redirect'):continue
  f=R/'docs'/route if route.endswith('.html') else R/'docs'/route/'index.html'
+ if p.get('storeOrigin'): f=R/'dist'/route/'index.html'
  s=f.read_text();page=Text(s);visible=' '.join(page.parts)
  assert f'name="google-site-verification" content="{C["googleVerification"]}"' in s,route+' Google proof'
  assert f'name="naver-site-verification" content="{C["naverVerification"]}"' in s,route+' Naver proof'
  g=json.loads(re.search(r'<script type="application/ld\+json">(.*?)</script>',s)[1])['@graph']
- web=next(x for x in g if x['@type']=='WebPage');assert web['url']==C['baseUrl']+route
- if not p.get('noindex'):
+ web=next(x for x in g if x['@type']=='WebPage');assert web['url']==p.get('storeOrigin',C['baseUrl']+route)
+ if p.get('file')=='partner.html':
+  assert page.guides==['/guide.json']
+  place=json.loads((f.parent/'guide.json').read_text())
+  assert place['name'] in visible and place['address'] in visible and place['map'] in s
+  assert web['mainEntity']==web['about'] and place['url']==web['url']
+  assert all(name not in s for name in ('코코나라','달콤아재','가맹점 지원','smartstore.naver.com','udo-strip','udo-mini'))
+  assert s.count('class="udo-panorama"')==1
+ elif not p.get('noindex'):
   assert page.guides==['/guide.json'],route+' one public guide for agents'
   owner=next(x for x in g if x.get('@id')==web['publisher']['@id'])
   assert owner['address']['postalCode']=='63365' and '63365' in visible,route+' postal code'
@@ -54,11 +62,12 @@ assert guide['url']==C['baseUrl'] and guide['language']=='ko'
 previews=set()
 for route,meta in P.items():
  if meta.get('noindex') or meta.get('redirect'):continue
- source=(R/'docs'/route/'index.html').read_text()
+ base=R/'dist'/route if meta.get('storeOrigin') else R/'docs'
+ source=(base/('' if meta.get('storeOrigin') else route)/'index.html').read_text()
  link=re.findall(r'<meta property="og:image" content="([^"]+)">',source)
  assert len(link)==1 and link[0] not in previews,route+' needs its own preview'
  previews.add(link[0])
- filename=R/'docs'/link[0].removeprefix(C['baseUrl'])
+ filename=base/link[0].removeprefix(meta.get('storeOrigin',C['baseUrl']))
  assert filename.stat().st_size>5000 and filename.suffix in {'.webp','.jpg'}
  mime='image/webp' if filename.suffix=='.webp' else 'image/jpeg'
  assert f'property="og:image:type" content="{mime}"' in source
