@@ -51,6 +51,7 @@ def render(source,picture):
         movie=(f'<video aria-hidden="true" muted playsinline loop preload="none" disablepictureinpicture data-film="/assets/ride/{s["movie"]}.mp4"></video>' if s.get('movie') else '')
         album=''.join(f'<figure>{picture("ride/"+img+".webp",esc(alt))}{movie if index==0 else ""}<figcaption>{esc(alt)}</figcaption></figure>' for index,(img,alt) in enumerate(s['photos']))
         primary=f'<a href="{website}" class="action">{s["link"]} [[icon:arrow-up-right]]</a>'
+        section,action=[('selection','차종별 요금 보기'),('menu','디저트 메뉴 보기'),('journal','매장 메뉴와 가격'),('journal','관람 코스 보기')][i-1]
         secondary=('<a href="https://m.place.naver.com/place/1159900207/review/visitor">네이버 방문자 후기</a>' if i==1 else
             '<a href="https://dalkom-aje.udosignature.com/visit/">달콤아재 오시는 길</a>' if i==2 else f'<a href="{s["place"]}">네이버 지도</a><a href="{s["url"]}">비짓제주 소개</a>')
         panels+=f'''<article id="{key}" class="journey-stop port-{i}" aria-labelledby="{key}-name" data-stop="{key}">
@@ -63,7 +64,9 @@ def render(source,picture):
           <a class="glass" href="{website}" aria-label="{name} 바로가기"><span>[[icon:arrow-up-right]]</span></a>
           <div class="album"><div class="frames">{album}</div>
           <div class="album-text"><h3>{s["tag"]}</h3><p>{s["detail"]}</p><p>{s["note"]}</p>
-          <p class="address">[[icon:map-pin]] 제주시 우도면 {s["address"]}</p><div class="references">{secondary}</div></div></div>
+          <p class="address">[[icon:map-pin]] 제주시 우도면 {s["address"]}</p>
+          <a class="action album-go" href="{website}#{section}">{action} [[icon:arrow-up-right]]</a>
+          <div class="references">{secondary}</div></div></div>
         </article>'''
     return (source.replace('{{PINS}}',pins).replace('{{TOUR}}',panels).replace('{{DOTS}}',nav)
             .replace('{{MARKS}}',targets))

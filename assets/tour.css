@@ -308,3 +308,10 @@ body[data-route=""] .mast.is-open{max-height:100dvh;overflow:auto}
 .join-card img{object-position:50% 70%;height:clamp(104px,21svh,174px)}
 .join-card .join-info{padding-top:22px}
 @media(max-width:360px){.join-card .join-info{padding:16px}}
+
+.album-text .album-go{margin:6px 0 2px;min-height:46px}
+.album-body figure{touch-action:pan-y pinch-zoom}
+@media(prefers-reduced-motion:no-preference){
+ .album-view[open] figure:not([hidden]){animation:photo-in .23s ease-out}
+ @keyframes photo-in{from{opacity:.55;transform:translateY(4px)}}
+}

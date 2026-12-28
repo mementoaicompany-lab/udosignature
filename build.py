@@ -5,7 +5,8 @@ import re
 import shutil
 from html import escape
 from pathlib import Path
-from island_family import family
+from island_family import family, DESTINATIONS, ICONS
+import partner
 from urllib.parse import urlparse
 from editorial import partners, prepare, graph_entities, public_data, nav_items, logo
 from visitor_widget import widget
@@ -94,9 +95,11 @@ def render(route,page):
              f'<details><summary>{e(q)}</summary><p>{e(a)}</p></details>' for q,a in questions)+'</div></section>'
     graph=js({'@context':'https://schema.org','@graph':[website,webpage,*([] if standalone else [org]),*entities]})
     nav=''
+    illustrations={url:ICONS[key] for key,url in DESTINATIONS.items()}
     for href,label in nav_items:
         current=' aria-current="page"' if '/'+route==href else ''
-        nav+=f'<a href="{e(href)}"{current}>{e(label)}</a>'
+        icon=f'<svg aria-hidden="true" class="destination-icon" viewBox="-1 -1 26 26" width="20" height="20" stroke="currentColor" fill="none" stroke-width="2.1" stroke-linejoin="round" stroke-linecap="round"><path d="{illustrations[href]}"/></svg>'
+        nav+=f'<a href="{e(href)}"{current}>{icon}{e(label)}</a>'
     body,styles,scripts=prepare(html(page['file']),route,PUBLIC,picture)
     if not route:
         body=body.replace('{{HOME_FAQ}}',faq)
@@ -112,7 +115,7 @@ def render(route,page):
         layout=(layout.split('<header class="mast">')[0]+family(route.strip('/'),True)
                 +'<main id="main" tabindex="-1">{{BODY}}</main>')
         styles.append('island-family.css')
-        scripts.append('island-family.js')
+        scripts.extend(['island-family.js','partner.js'])
     content=layout.replace('{{BODY}}',body)
     for key,value in [('ROOT','/'),('NAV',nav),('LOGO',logo),('VISITS',widget(C['visitorCounter']['site'],'/',route=='404.html')),
                       ('TALK',C['talkUrl']),('FERRY',C['ferryUrl']),('MAP',C.get('map',''))]:
@@ -172,12 +175,19 @@ def build_store(route,page):
     record=next(v for v in PUBLIC['islandTour'] if v['anchor']==name)
     info={k:v for k,v in record.items() if k!='anchor'}
     info.update(image=home+'assets/'+record['image'],onlineSales={'enabled':False,'item':'밀키트' if name=='seomsonai' else '입장권','status':'판매 준비 중'})
+    info['photos']=[{'url':home+'assets/ride/'+slug+'.webp','alt':alt} for slug,alt in partners[route]['photos']]
+    info['visitTip']=partner.CONTENT[name]['before']
+    if name=='seomsonai':
+        info['dineInMenu']={'url':home+'#journal','currency':'KRW','note':'당일 매장 가격을 확인하세요.',
+                            'items':[{'name':dish,'description':detail,'price':price} for dish,detail,price in partner.MENU]}
+    else:
+        info['walk']=[{'name':stop,'description':detail} for stop,detail in partner.WALK]
     (output/'guide.json').write_text(json.dumps(info,ensure_ascii=False,indent=2)+'\n')
     (output/'sitemap.xml').write_text(f'<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"><url><loc>{home}</loc><lastmod>{page["updatedAt"]}</lastmod></url></urlset>\n')
     (output/'robots.txt').write_text('User-agent: *\nAllow: /\nSitemap: '+home+'sitemap.xml\n')
     (output/'404.html').write_text(f'<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>{info["name"]}</title><h1>페이지를 찾을 수 없어요</h1><a href="/">{info["name"]} 홈으로</a></html>')
     (output/'_headers').write_text('/*\n  X-Content-Type-Options: nosniff\n  Referrer-Policy: strict-origin-when-cross-origin\n  Content-Security-Policy: default-src \'self\'; object-src \'none\'; base-uri \'none\'; frame-ancestors \'none\'; form-action \'none\'\n')
-    files=['brand.css','partner.css','island-family.css','island-family.js','favicon.svg','library-notices.txt',
+    files=['brand.css','partner.css','partner.js','island-family.css','island-family.js','favicon.svg','library-notices.txt',
            'udo/cloud-isle.webp','udo/udo-title.woff2','udo/udo-title-license.txt']
     files.extend('udo/'+name+'-'+kind+'.webp' for kind in ['isle','wave','still'])
     for mask in ['IslandText*.woff2','Manrope*.woff2','OFL-*.txt']:

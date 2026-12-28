@@ -33,7 +33,10 @@ for route,p in P.items():
   place=json.loads((f.parent/'guide.json').read_text())
   assert place['name'] in visible and place['address'] in visible and place['map'] in s
   assert web['mainEntity']==web['about'] and place['url']==web['url']
-  assert all(name not in s for name in ('코코나라','달콤아재','가맹점 지원','smartstore.naver.com','udo-strip','udo-mini'))
+  menu=re.findall(r'<nav class="udo-route".*?</nav>',s,re.S)
+  assert len(menu)==1 and menu[0].count('<a ')==6
+  body=s.split('<main id="main"',1)[1]
+  assert all(name not in body for name in ('코코나라','달콤아재','가맹점 지원','smartstore.naver.com','udo-strip','udo-mini'))
   assert s.count('class="udo-panorama"')==1
  elif not p.get('noindex'):
   assert page.guides==['/guide.json'],route+' one public guide for agents'

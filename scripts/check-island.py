@@ -79,7 +79,21 @@ for i, (stop, entry, info) in enumerate(zip(stops, items, guide['islandTour']), 
         standalone=(home/'index.html').read_text()
         assert '<button type="button" disabled>' in standalone and '판매 준비 중' in standalone
         assert '<form' not in standalone and 'smartstore' not in standalone
-        assert not json.loads((home/'guide.json').read_text())['onlineSales']['enabled']
+        feed=json.loads((home/'guide.json').read_text())
+        assert not feed['onlineSales']['enabled'] and feed['visitTip'] in standalone
+        assert len(feed['photos'])==3 and all((home/urlsplit(v['url']).path.lstrip('/')).is_file() for v in feed['photos'])
+        structured=json.loads(re.search(r'<script type="application/ld\+json">(.*?)</script>',standalone,re.S).group(1))
+        store=next(node for node in structured['@graph'] if node['@id']==stop['page']+'#place')
+        if stop['id']=='seomsonai':
+            menu=feed['dineInMenu']['items']
+            dishes=store['hasMenu']['hasMenuItem']
+            assert len(menu)==len(dishes)==4
+            for item_data,dish in zip(menu,dishes):
+                assert item_data['name']==dish['name'] and item_data['name'] in standalone
+                assert item_data['price']==dish['offers']['price'] and f"{item_data['price']:,}원" in standalone
+        else:
+            assert len(feed['walk'])==len(store['containsPlace'])==3
+            assert all(v['name'] in standalone and v['description'] in standalone for v in feed['walk'])
         assert stop['page'] in (home/'sitemap.xml').read_text()
         for resource in re.findall(r'(?:href|src|data-wave)="(/[^"]+)"',standalone):
             assert (home/urlsplit(resource).path.lstrip('/')).is_file(),resource

@@ -281,3 +281,11 @@ textarea{margin-top:14px;resize:vertical;border:1px solid var(--line);border-rad
  .join-actions{gap:6px}
  .join-actions a svg{display:none}
 }
+
+/* Repeat the five silhouettes from the shop banners on the island. */
+.mast-bar nav .destination-icon{flex:none}
+@media(min-width:941px) and (max-width:1199px){.mast-bar nav .destination-icon{display:none}}
+@media(prefers-reduced-motion:no-preference){
+ .mast-bar nav .destination-icon{transition:transform .24s ease-out}
+ .mast-bar nav a:is(:hover,:focus-visible) .destination-icon{transform:translateY(-2px) rotate(-8deg)}
+}

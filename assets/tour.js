@@ -6,7 +6,7 @@
   const all=(q,root=tour)=>Array.from(root.querySelectorAll(q)), get=(q,root=tour)=>root.querySelector(q);
   const stage=get('.stage'), title=get('.opening'), pins=get('.tour-pins'), places=all('.journey-stop');
   const marks=all('.tour-mark'), canvas=get('canvas'), first=get('.start-tour'), nav=get('.tour-progress');
-  const trips=document.querySelector('.trip-popup'), about=document.querySelector('.sun-card'), sun=get('.sun-link');
+  const trips=document.querySelector('.trip-popup'), about=document.querySelector('.sun-card[aria-labelledby="sun-name"]'), sun=get('.sun-link');
   const inquiry=document.querySelector('.join-card'), join=document.querySelector('.join-link');
   const view=document.querySelector('.album-view'), body=get('.album-body',view), slider=get('.gallery-control',view);
   const reduced=matchMedia('(prefers-reduced-motion: reduce)'), conn=navigator.connection;
@@ -144,7 +144,7 @@
   }
   function frame(stamp){
     raf=0;if(!visible)return;
-    if(trips?.open||about.open||view.open)return;
+    if(trips?.open||about.open||inquiry.open||view.open)return;
     // Consume every display callback, including 120/144 Hz. Only the initial
     // frame after a suspended tab uses a nominal time step.
     const dt=last?clamp((stamp-last)/1000,0,.06):1/120;
@@ -258,6 +258,19 @@
   const [close,prev,next]=all('button',view);
   close.onclick=()=>view.close();
   prev.onclick=()=>slide(page-1);next.onclick=()=>slide(page+1);
+  // Let a vertical swipe scroll a tall dialog. Use the same slide logic for all input.
+  let swipe=null;
+  view.addEventListener('pointerdown',e=>{
+    swipe=e.isPrimary && e.pointerType!=='mouse' && e.target.closest('.frames figure')
+      ? {x:e.clientX,y:e.clientY,id:e.pointerId} : null;
+  });
+  view.addEventListener('pointercancel',()=>{swipe=null});
+  view.addEventListener('pointerup',e=>{
+    if(!swipe || e.pointerId!==swipe.id)return;
+    const dx=e.clientX-swipe.x,dy=e.clientY-swipe.y;
+    swipe=null;
+    if(Math.abs(dx)>Math.max(36,Math.abs(dy)*1.5))slide(page+(dx<0?1:-1));
+  });
   view.addEventListener('keydown',e=>{if(e.key==='ArrowLeft')prev.click();if(e.key==='ArrowRight')next.click()});
   view.addEventListener('click',e=>{if(e.target===view){const r=view.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)view.close()}});
   view.addEventListener('close',()=>{

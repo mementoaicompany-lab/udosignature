@@ -36,6 +36,16 @@ def graph_entities(route,c,p,public):
         entry=next(s for s in public['islandTour'] if s['anchor']==partners[route]['id'])
         place=voyage.place(base,entry)
         place.update({'@id':entry['url']+'#place','image':entry['url']+'assets/'+entry['image']})
+        if entry['anchor']=='seomsonai':
+            place.update({'@type':'Restaurant','servesCuisine':['짬뽕','피자'],
+                          'hasMenu':{'@type':'Menu','@id':entry['url']+'#journal','url':entry['url']+'#journal',
+                                     'name':'섬소나이 매장 메뉴','inLanguage':'ko-KR','hasMenuItem':[
+                                         {'@type':'MenuItem','name':dish,'description':detail,
+                                          'offers':{'@type':'Offer','price':price,'priceCurrency':'KRW'}}
+                                         for dish,detail,price in partner.MENU]}})
+        else:
+            place['@type']='TouristAttraction'
+            place['containsPlace']=[{'@type':'Place','name':name,'description':info} for name,info in partner.WALK]
         return org,[place],place['@id']
     if route=='places/':
         url=base+route
