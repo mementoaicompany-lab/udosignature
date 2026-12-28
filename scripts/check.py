@@ -63,4 +63,5 @@ report=dict(site=C.get('project'),pages=len(files),indexed=len(sm),localReferenc
 import runpy,subprocess
 check(subprocess.run(["node",str(R/"scripts/check-visitors.cjs")],cwd=R).returncode==0,"Visitor counter tests")
 runpy.run_path(str(R/'scripts/check-seo.py'))
+runpy.run_path(str(R/'scripts/check-island.py'))
 print(json.dumps(report,ensure_ascii=False,indent=2));raise SystemExit(bool(errors))

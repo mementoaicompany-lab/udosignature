@@ -111,7 +111,7 @@ def render(route,page):
         iw,ih=IMAGES[name]
         return m[0].rstrip('/>')+f' width="{iw}" height="{ih}">'
     content=re.sub('<img\\b[^>]*>',dimensions,content)
-    content=symbols(content)
+    content=symbols(content).replace('data-engine="island"','data-engine="'+asset('ride/island.js')+'"')
     css=''.join(f'<link rel="stylesheet" href="{asset(s)}">' for s in ['visitor-count.css','brand.css',*styles])
     # Activate the navigation and first selector when their HTML is parsed,
     # before the browser paints the expanded, script-free fallback.

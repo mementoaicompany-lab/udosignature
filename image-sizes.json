@@ -114,5 +114,65 @@
   "two-shops.jpg": [
     1280,
     720
+  ],
+  "ride/cafe.webp": [
+    768,
+    768
+  ],
+  "ride/car.webp": [
+    960,
+    540
+  ],
+  "ride/fami-white-front-side.webp": [
+    1000,
+    799
+  ],
+  "ride/latte.webp": [
+    890,
+    1582
+  ],
+  "ride/mobile.webp": [
+    800,
+    1717
+  ],
+  "ride/open-pink-front-side.webp": [
+    1000,
+    750
+  ],
+  "ride/park-blue-1580.webp": [
+    1580,
+    1184
+  ],
+  "ride/park-dusk-1580.webp": [
+    1580,
+    1054
+  ],
+  "ride/park-gold-1580.webp": [
+    1580,
+    1186
+  ],
+  "ride/som-bowl-900.webp": [
+    900,
+    900
+  ],
+  "ride/som-lift-900.webp": [
+    900,
+    900
+  ],
+  "ride/som-pizza-900.webp": [
+    900,
+    1202
+  ],
+  "ride/square.webp": [
+    1320,
+    1148
+  ],
+  "ride/two.webp": [
+    1456,
+    820
+  ],
+  "ride/wide.webp": [
+    1820,
+    1023
   ]
 }
