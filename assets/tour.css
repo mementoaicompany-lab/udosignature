@@ -69,14 +69,14 @@
 .tour:not(.on) .frames img{height:auto;aspect-ratio:1.2;object-fit:cover}
 .tour:not(.on) .frames video{display:none}
 .tour:not(.on) .tour-mark{position:static}
-.tour.on{--height:100dvh;--step:100svh;height:calc(var(--height) + 4.22 * var(--step))}
-.on .stage{position:sticky;top:0;height:var(--height);overflow:clip}
+.tour.on{--height:100dvh;--step:100svh;height:calc(var(--height) + 4 * var(--step))}
+.on .stage{overflow-anchor:none;position:sticky;top:0;height:var(--height);overflow:clip}
 .on .tour-stories,.on .journey-stop{position:absolute;inset:0;pointer-events:none}
 .on .journey-stop:not(.active),.on .opening.away,.on .tour-pins.away{visibility:hidden;opacity:0}
 .on .journey-stop .album{display:none}
 .on .story-letter{position:absolute;top:47%;left:var(--tour-pad);transform:translateY(-50%);width:min(37%,695px);border-radius:clamp(20px,2.1vw,42px);padding:clamp(23px,2.5vw,50px);background:#fffef9;box-shadow:0 .65em 0 var(--chip),0 16px 42px #0e3d652b;pointer-events:auto}
 .glass{position:absolute;left:var(--glass-x,70%);top:var(--glass-y,58%);transform:translate(-50%,-50%);width:min(25vw,45svh);aspect-ratio:1.82;pointer-events:auto;border-radius:14px}
-.glass span{display:grid;place-items:center;position:absolute;right:4%;bottom:7%;width:38px;height:38px;border-radius:50%;background:white;color:var(--tint);box-shadow:0 2px 7px #0003;transition:transform .2s}
+.glass span{display:grid;place-items:center;position:absolute;right:4%;top:6%;width:38px;height:38px;border-radius:50%;background:white;color:var(--tint);box-shadow:0 2px 7px #0003;transition:transform .2s}
 .glass:hover span{transform:scale(1.13)}
 .on:not(.is-3d) .glass{display:none}
 .on:not(.is-3d) .journey-stop{background:var(--wash);isolation:isolate}
@@ -218,4 +218,47 @@ html:has(.album-view[open]) .tour.on .stage{overflow:hidden}
 .landscape :is(picture,img,canvas){pointer-events:none}
 @media(max-width:940px){
  [data-route=""] .mast:not(.is-open):has(.menu-toggle[hidden]) .logo svg{color:var(--accent)}
+}
+
+/* Only the four stops belong to the document scroll. The itinerary opens on request. */
+html:has(.tour.on){overscroll-behavior-y:none;scrollbar-gutter:stable;background:#40c6e5}
+html:has(dialog[open]){overflow:hidden}
+.day-sheet:not(:target):not(:has(:target)){display:none}
+.trip-popup .day-sheet:not(:target):not(:has(:target)){display:block}
+body[data-route=""] .mast.is-open{max-height:100dvh;overflow:auto}
+.trip-popup{color:var(--depth);width:min(970px,94vw);padding:0;border:0;border-radius:25px;max-height:91svh;background:#fffef9;overscroll-behavior:contain}
+.trip-popup::backdrop{background:#072751b5;backdrop-filter:blur(6px)}
+.day-sheet{--pad:clamp(18px,3vw,36px);--accent:#ffcf43;--ink:var(--depth);font-size:16px}
+.sheet-head{display:flex;align-items:center;justify-content:space-between;gap:14px;position:sticky;top:0;z-index:2;background:#fffef9;padding:18px var(--pad)}
+.sheet-head h2{font-size:clamp(21px,3vw,32px)}
+.sheet-close{display:grid;place-items:center;width:44px;height:44px;flex:none;border-radius:50%;background:var(--pool)}
+.sheet-head .sheet-close:is(:hover,:focus-visible){background:#ffce52}
+.sheet-content{padding:0 var(--pad) 22px}
+.day-sheet .choices{margin-bottom:22px}
+.day-sheet .choices button{min-height:42px;font-size:clamp(14px,2vw,17px)}
+.day-sheet .journey{gap:24px}
+.day-sheet .journey h3{font-size:clamp(22px,2.3vw,30px)}
+.day-sheet .journey figure{min-height:230px}
+.day-sheet .journey+.journey{margin-top:0}
+.day-sheet .schedule{padding:0}
+.day-sheet .schedule ol{margin:11px 0}
+.day-sheet .schedule .actions{gap:6px 16px;margin-top:14px}
+.day-sheet .route-note{font-size:15px;margin:20px 0}
+.day-sheet .route-note a{font-weight:800;white-space:nowrap}
+.day-sheet .questions{width:100%;padding:0;display:block}
+.day-sheet .questions h2{font-size:20px;margin-bottom:10px}
+.day-sheet summary{font-size:16px}
+.day-sheet .contacts{margin-top:14px;font-size:13px;color:var(--quiet);line-height:1.7}
+.day-sheet .contacts a{font-size:14px;display:inline-flex;min-height:34px;align-items:center}
+.day-sheet .contacts p{margin-top:6px}
+@media(max-width:940px){
+ .day-sheet .journey{grid-template-columns:1fr;gap:16px}
+ .day-sheet .journey figure{aspect-ratio:2.35;min-height:0}
+ .trip-popup{max-width:575px}
+ .day-sheet{font-size:15px}
+ .day-sheet .schedule li{font-size:15px}
+ .sheet-head{padding-block:12px}
+}
+@media(max-width:940px) and (scripting:none){
+ [data-route=""] .mast:not(.is-open){position:relative}
 }

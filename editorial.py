@@ -51,7 +51,8 @@ def graph_entities(route,c,p,public):
                 {'@type':'ListItem','position':i,'name':stop} for i,stop in enumerate(item['stops'],1)]}}
         trips.append({'@type':'ListItem','position':index,'item':trip})
     entity={'@type':'ItemList','name':'우도 여행 코스','@id':base+'#day','itemListElement':trips}
-    return org,[entity,voyage.entities(base)],entity['@id']
+    tour=voyage.entities(base)
+    return org,[tour,entity],tour['@id']
 
 def prepare(source,route,public,picture):
     if route=='places/':
@@ -69,12 +70,11 @@ def prepare(source,route,public,picture):
             </article>'''
         return source.replace('{{PLACE_LINKS}}',links).replace('{{PLACE_SECTIONS}}',sections),[],[]
     if route: return source,[],[]
-    source=source.replace('{{map-story}}',(src/'map-story.html').read_text())
     source=voyage.render(source,picture)
     controls=panels=''
     for i,v in enumerate(public['routes']):
         key=v['key']
-        controls+=f'<button type="button" data-plan="{key}" aria-controls="{key}" aria-pressed="{str(i==0).lower()}" aria-label="{escape(v["tab"])} 코스, {v["time"]}">{escape(v["tab"])}</button>'
+        controls+=f'<button type="button" data-plan="{key}" aria-controls="{key}" aria-pressed="{str(i==0).lower()}" aria-label="{v["choice"]} {escape(v["tab"])} 코스">{escape(v["choice"])}</button>'
         stops=''.join('<li>'+escape(stop)+'</li>' for stop in v['stops'])
         panels+=f'''<article class="journey" id="{key}" data-journey="{key}">
         <figure>{picture(v["photo"],v["alt"])}<figcaption>[[icon:map-pin]] {v["caption"]}</figcaption></figure>
@@ -86,4 +86,4 @@ def prepare(source,route,public,picture):
     source=source.replace('{{CONTROLS}}',controls)
     data='<script type="application/json" id="trip-data">'+json.dumps(public,ensure_ascii=False).replace('<','\\u003c')+'</script>'
     source=source.replace('{{JOURNEYS}}',panels).replace('{{TRIP_DATA}}',data)
-    return source,['home-motion.css','tour.css'],['day.js','home-motion.js','tour.js']
+    return source,['tour.css'],['day.js','tour.js']

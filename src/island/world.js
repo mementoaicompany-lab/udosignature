@@ -2,14 +2,17 @@
    npm ci && npm run build in this directory. Three.js MIT. */
 import * as T from 'three';
 import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js';
+import {createFami} from './fami.js';
+import {createRider} from './rider.js';
+import {createDolphin} from './dolphin.js';
 const PI=Math.PI, TAU=PI*2, {sin,cos,pow,abs}=Math, mix=T.MathUtils.lerp, V=T.Vector3;
-const stops=[[-9,2.8],[-2.9,4.25],[3.8,3.65],[9.9,0.5]];
+const stops=[[-9,2.8],[-2.9,4.25],[3.8,3.26],[9.9,0.5]];
 const colors=['#ec5186','#fa962f','#eb5735','#3874dc'];
 let seed=8192;
 function rand(){seed=(1664525*seed+1013904223)>>>0;return seed/4294967296}
 const white='#fff9ed',blue='#175197',ink='#183955',leaf='#65b943',sand='#ffdfa0',sun='#ffb42b',red='#ef5942',pink='#fe72ab',mint='#32ccac';
 function diorama(canvas){
-const gl=new T.WebGLRenderer({canvas,antialias:true,alpha:false,powerPreference:'low-power'});
+const gl=new T.WebGLRenderer({canvas,antialias:true,alpha:false});
 gl.shadowMap.enabled=true;gl.shadowMap.type=T.PCFSoftShadowMap;
 gl.shadowMap.autoUpdate=false;gl.shadowMap.needsUpdate=true;
 const scene=new T.Scene(),camera=new T.PerspectiveCamera(38,1,.12,250);
@@ -206,34 +209,55 @@ function shop(i){
  }
  return g
 }
-function motor(g,x,y,z,s,a){
- let k=group(g,x,y,z,s,a);
- // A two-tone Fami, front to the right.
- box(k,0,.53,0,1.92,.67,1.02,pink,.25);
- box(k,-.065,.94,0,1.55,.82,.97,'#ffeafa',.36);
- box(k,-.05,.99,0,1.48,.68,1.01,'#235176',.28);
- box(k,.678,.984,0,.095,.44,.71,'#4489ae',.047).rotation.z=.22;
- box(k,.983,.447,0,.086,.135,.58,ink,.035);
- box(k,1.03,.44,0,.025,.072,.23,white);
- box(k,-.05,1.334,0,1.1,.11,.8,pink,.055);
- for(let side of [-1,1]){
-  box(k,-.1,.688,.486*side,1.24,.31,.1,'#ffbe37',.045);
-  box(k,-.34,.773,.545*side,.19,.052,.03,white);
-  box(k,.291,1.057,.493*side,.317,.049,.04,'#5c88a5').rotation.z=.58;
-  ball(k,.646,.768,.37*side,.101,.109,.118,white);
-  box(k,-.14,1.04,.49*side,.062,.56,.04,white);
-  ball(k,.765,.655,.305*side,.13,.105,.121,'#fffbcd');
-  for(let a of [-.59,.61]){
-   cyl(k,a,.262,.45*side,.265,.21,ink).rotation.x=PI/2;
-   cyl(k,a,.262,.561*side,.14,.05,white).rotation.x=PI/2;
-   cyl(k,a,.262,.593*side,.066,.024,'#89b4ce').rotation.x=PI/2;
-  }
+// Bake the surface colours and transforms of each rigid part together. Pivots
+// stay independent, so each wheel can spin without submitting all its spokes.
+const coat=new T.MeshStandardMaterial({roughness:.8,vertexColors:true});
+function pack(g){
+ g.updateWorldMatrix(true,true);
+ const inv=g.matrixWorld.clone().invert(), parts=[];
+ let size=0,count=0;
+ g.traverse(o=>{
+   if(!o.isMesh||!o.material.isMeshStandardMaterial||o.material.map||o.material.vertexColors)return;
+   parts.push(o);
+   const shape=o.geometry;
+   size+=shape.attributes.position.count;
+   count+=shape.index?.count??shape.attributes.position.count;
+ });
+ if(!parts.length)return;
+ const joined=new T.BufferGeometry();
+ const pos=new Float32Array(size*3), normals=new Float32Array(size*3), rgb=new Float32Array(size*3);
+ const idx=new (size>65535?Uint32Array:Uint16Array)(count);
+ let off=0,start=0;
+ for(const o of parts){
+   const {geometry:shape,material}=o;
+   const {position,normal}=shape.attributes;
+   const transform=new T.Matrix4().multiplyMatrices(inv,o.matrixWorld);
+   const nm=new T.Matrix3().getNormalMatrix(transform);
+   const v=new V();
+   for(let i=0;i<position.count;i++){
+     const j=(off+i)*3;
+     v.fromBufferAttribute(position,i).applyMatrix4(transform).toArray(pos,j);
+     v.fromBufferAttribute(normal,i).applyNormalMatrix(nm).toArray(normals,j);
+     material.color.toArray(rgb,j)
+   }
+   const n=shape.index?.count??position.count;
+   for(let i=0;i<n;i++)idx[start++]=off+(shape.index?shape.index.getX(i):i);
+   off+=position.count;
+   o.removeFromParent()
  }
- return k
+ joined.setAttribute('position',new T.BufferAttribute(pos,3));
+ joined.setAttribute('normal',new T.BufferAttribute(normals,3));
+ joined.setAttribute('color',new T.BufferAttribute(rgb,3));
+ joined.setIndex(new T.BufferAttribute(idx,1));
+ put(g,joined,coat,0,0,0)
 }
+const kit={T:{CircleGeometry:T.CircleGeometry,Shape:T.Shape,ExtrudeGeometry:T.ExtrudeGeometry,TorusGeometry:T.TorusGeometry,
+  BufferGeometry:T.BufferGeometry,Float32BufferAttribute:T.Float32BufferAttribute,
+  CatmullRomCurve3:T.CatmullRomCurve3,TubeGeometry:T.TubeGeometry,SphereGeometry:T.SphereGeometry,
+  Group:T.Group,Vector3:T.Vector3,MeshBasicMaterial:T.MeshBasicMaterial,MathUtils:T.MathUtils},
+  scene,group,put,ball,box,cyl,bar,torus,geo,mat,pack};
 const cshop=shop(0);
-motor(cshop,0,3.21,-.22,1.44,-.67);
-motor(cshop,-2.64,.07,1.43,.66,-.66);
+createFami(kit,cshop,0,3.23,-.22,1.42,-.66);
 const ice=shop(1);
 function sundae(g,x,y,z,s,tint){
  let u=group(g,x,y,z,s);
@@ -289,16 +313,22 @@ for(let j=0;j<105;j++){
 }
 for(let j=0;j<82;j++){
  let a=.22+j*.034;let [x,,z]=road(a,.891);
+ if(a>.39&&a<2.88)continue;
  if(Math.min(...stops.map(([sx,sz])=>Math.hypot(x-sx,z-sz)))<2.54)continue;
  ball(fixed,x,1,z,.272,.2,.229,'#596370',0)
 }
-for(let x of [-6,-.1,7]){
- let z=4.1;
+for(let x of [-6,-.1,6.55]){
+ let z=x>6?2.6:3.74;
  cyl(fixed,x,1.83,z,.054,2,ink);ball(fixed,x,2.91,z,.17,.197,.17,'#fffad3');
 }
 function pier(x,z){box(fixed,x,.4,z,1.78,.79,4.49,'#fee2b6');for(let i of [-1,1])for(let j=0;j<4;j++)cyl(fixed,x+i*.86,.5,z-1.4+j,.11,1.31,ink)}
 pier(-8.42,8.68);lighthouse(-9, .83,10.36,.52,red);
-const ferry=group(scene,0,0,0,1.02);
+// A tiny life ring and a cheery face for the Howmokdong boat.
+const dock=group(fixed,-8.03,1.36,10.61,1,.05);
+for(const x of [-.575,.575])cyl(dock,x,-.302,0,.041,.55,ink);
+box(dock,0,0,0,1.69,.476,.122,white,.053);
+sign(dock,0,0,.066,1.61,.392,'하우목동항','#195194');
+const ferry=group(scene,0,0,0,.87);
 cyl(ferry,0,.27,0,1.24,.64,blue,1.65,12).scale.z=.395;
 box(ferry,0,.64,0,2.92,.23,1.25,white,.09);box(ferry,-.22,.984,0,1.99,.61,1.05,white,.05);
 box(ferry,-.33,1.375,0,1.48,.31,.92,white,.068);
@@ -308,15 +338,55 @@ cyl(ferry,-.72,1.87,0,.23,.52,red);cyl(ferry,-.72,2.11,0,.238,.13,ink);
 cyl(ferry,.19,1.98,0,.029,.93,ink);
 box(ferry,.43,2.33,0,.49,.24,.047,'#ff6142');
 for(let i of [-1,1])torus(ferry,.67,.775,.651*i,.172,.046,red);
-for(let j=0;j<18;j++)ball(ferry,-1.13-j*.117,.07,(j%2?1:-1)*(.51+.023*j),.22,.075,.124,'#edffff',0);
-const buggy=motor(scene,0,.872,0,.56,0);
+for(let side of [-1,1]){
+ for(let x of [-.7,-.29]){
+   ball(ferry,x,.333,side*.568,.057,.067,.042,ink);
+   ball(ferry,x-.011,.355,side*.605,.017,.017,.011,white)
+ }
+ ball(ferry,-.84,.263,side*.555,.088,.043,.04,pink);
+ ball(ferry,-.148,.263,side*.561,.088,.043,.04,pink);
+ put(ferry,new T.TorusGeometry(.085,.02,5,12,PI*.84),ink,-.495,.316,side*.582).rotation.z=1.08*PI
+}
+pack(ferry);
+const wake=group(ferry);
+for(let j=0;j<22;j++)ball(wake,-1.23-j*.104,.062,(j%2?1:-1)*(.51+.023*j),.225,.075,.118,'#edffff',0);
+pack(wake);
+const dolphin=createDolphin(kit);
+dolphin.root.position.set(2.66,0,12.39);dolphin.root.scale.setScalar(1.16);
+const ttol=createRider(kit);
+const cars=Array.from({length:5},()=>createFami(kit,scene,0,.86,0,.62,0,true));
+// Travel at constant speed around the ellipse, spacing the cars by road distance.
+const roadCurve = new T.CatmullRomCurve3(Array.from({length:80},(_,i)=>new V(...road(-i*TAU/80,1.056))),true);
+roadCurve.arcLengthDivisions=600;
+const lap=roadCurve.getLength(),tangent=new V();
+const driveWay = new T.CatmullRomCurve3([
+ new V(-12.64,.865,2.30),new V(-9.77,.865,4.96),new V(-4.59,.865,6.43),
+ new V(1.63,.865,5.52),new V(7.67,.865,3.76)
+]);
+// A paved scooter path curves behind the lane used by passing Famis.
+function walk(a,offset,y){
+ const v=driveWay.getPoint(a),dir=driveWay.getTangent(a);
+ return [v.x-dir.z*offset,y,v.z+dir.x*offset]
+}
+ribbon(fixed,walk,[.56,.845],[-.56,.845],'#ffe7bb',86,0,1);
+ribbon(fixed,walk,[.44,.852],[-.44,.852],'#eedda9',86,0,1);
+const routeDistances=[0];
+for(let i=1;i<=4;i++){
+ let d=0,v=driveWay.getPoint((i-1)/4);
+ for(let j=1;j<=36;j++){
+   const u=driveWay.getPoint((i-1+j/36)/4);
+   d+=v.distanceTo(u);v=u
+ }
+ routeDistances.push(routeDistances[i-1]+d)
+}
 // A little contact shade follows the wheels and ferry instead of baking their shadows in place.
 function dynamicShade(parent,w,d,dy){
  parent.traverse(o=>{o.castShadow=false});
  let mesh=put(parent,new T.CircleGeometry(1,32),new T.MeshBasicMaterial({color:0x192639,transparent:true,opacity:.24,depthWrite:false}),0,dy,0,w,d,1);
  mesh.rotation.x=-PI/2;mesh.castShadow=false
 }
-dynamicShade(buggy,1.01,.59,-.002);
+for (const car of cars)dynamicShade(car.root,1.08,.586,.007);
+dynamicShade(ttol.root,.97,.357,.012);
 ferry.traverse(o=>{o.castShadow=false});
 // Steam curls from the bowl, as the sun sets the park lamps come on.
 const wisps=[],lights=[];
@@ -336,7 +406,7 @@ for(let i=0;i<38;i++){
  let a=TAU*i/38;
  let g=group(scene,52*cos(a),3.2+rand()*5.75,54*sin(a),.27+rand()*.58);
  for(let k=-2;k<=2;k++)ball(g,k*1.13,rand()*.42,0,1.48,1.74-.47*abs(k),1.17,'#fffefa',1);
- clouds.push([g,g.position.x,g.position.y,g.scale.x])
+ pack(g);clouds.push([g,g.position.x,g.position.y,g.scale.x])
 }
 const gulls=[];
 for(let i=0;i<5;i++){
@@ -348,7 +418,7 @@ for(let i=0;i<5;i++){
 // Collapse identical shapes across the scene into shared GPU buffers.
 fixed.updateMatrixWorld(true);
 const batches=new Map();
-fixed.traverse(o=>{if(!o.isMesh)return;let key=o.geometry.uuid;if(o.material.map)return;
+fixed.traverse(o=>{if(!o.isMesh)return;let key=o.geometry.uuid;if(o.material.map||o.material.vertexColors||!o.material.isMeshStandardMaterial)return;
  let arr=batches.get(key)||[];arr.push(o);batches.set(key,arr)});
 const common=new T.MeshStandardMaterial({roughness:.84});
 for(let arr of batches.values()){
@@ -358,6 +428,8 @@ for(let arr of batches.values()){
  m.castShadow=m.receiveShadow=true;scene.add(m)
 }
 
+// One batch for the road markings and remaining unique, static ornaments.
+pack(fixed);
 const imgs=['car','two','som-lift-900','park-blue-1580'];
 let ready=0,invalid=true;
 const loader=new T.TextureLoader();
@@ -393,29 +465,32 @@ let portrait;
 function size(){
  w=el.clientWidth;h=el.clientHeight;
  portrait=w/h<1.04;small=w<760&&h>510||portrait;
- gl.setPixelRatio(Math.min(window.devicePixelRatio||1,1.65,Math.sqrt(2450000/(w*h))));
+ gl.setPixelRatio(Math.min(window.devicePixelRatio||1,1.65,Math.sqrt(1910000/(w*h))));
  gl.setSize(w,h,false);
  camera.aspect=w/h;
  let ratio=w/h;
+ dolphin.root.position.z=small?14.04:13.14;
+ dolphin.root.scale.setScalar(small?1.39:1.16);
  centerY=small?.582:.58;
  fit=Math.max(35.9,(small?47.5:55)/ratio);
  configs[0]=[0,2.08,.35,fit,0,small?.605:.38,small?.5:.538,centerY];
  for(let [i,f] of fronts.entries()){
   boards[i].getWorldPosition(point);
-  const d=(small?Math.max(15.9,8.72/ratio):Math.max(10.7,15.5/ratio))*(i===3?1.16:1);
-  configs[i+1]=[point.x,point.y+.85,point.z-.66,d,[.36,-.045,-.27,-.355][i],.207,small?.5:.708,small?(h<660?.28:.327):(i===3?.567:.54)]
+  const d=(small?Math.max(19.75,10.2/ratio):Math.max(11.75,16.3/ratio))*(i===3?1.1:1);
+  configs[i+1]=[point.x,point.y+.75,point.z-.66,d,[.36,-.045,-.27,-.355][i],.207,small?.5:.692,small?(h<660?.263:.295):(i===3?.485:.50)]
  }
  invalid=true
 }
 let prev=-1,oldT=-1;
-function frame(p,t,px=0,py=0,force=false){
- if(!w||w!==el.clientWidth||h!==el.clientHeight)size();
+function frame(p,t,px=0,py=0,force=false,intent=p){
+ if(!w)size();
  if(!force&&!invalid&&p===prev&&t===oldT)return;
  prev=p;oldT=t;invalid=false;
  const n=Math.min(Math.floor(p),3),u=p-n;
- let f=T.MathUtils.smootherstep(u,.10,.89);
+ let f=u*u*(3-2*u);
  const [x,y,z,d,a,b,X,Y]=configs[n].map((v,k)=>mix(v,configs[n+1][k],f));
- const fly=4*f*(1-f),az=a+.036*px,ang=b+.14*fly+py*.019,range=d+(n>0?3.85:1.43)*fly;
+ const fly=4*f*(1-f),az=a+.031*px,ang=b+.074*fly+py*.016;
+ const range=(n>0?d+2.05*fly:Math.exp(mix(Math.log(configs[0][3]),Math.log(configs[1][3]),f))+.78*fly);
  camera.position.set(x+range*cos(ang)*sin(az),y+range*sin(ang),z+range*cos(ang)*cos(az));
  camera.lookAt(x,y,z);
  camera.setViewOffset(w,h,w*(.5-X),h*(.5-Y),w,h);
@@ -457,16 +532,45 @@ function frame(p,t,px=0,py=0,force=false){
   g.rotation.y=.46*sin(i*4+t*.42);g.rotation.z=.16*sin(i+t*2);
   g.children[0].rotation.z=sin(t*3.5+i)*.27;g.children[1].rotation.z=-g.children[0].rotation.z
  }
- ferry.position.set(9.3*sin(t*.086-.23),.075+.077*sin(t*1.78),11.22+1.3*cos(t*.086-.23));
- ferry.rotation.y=.18*sin(t*.086-.23)+(PI*(.5-.5*Math.tanh(8*cos(t*.086-.23))));ferry.rotation.z=.038*sin(t*1.5);
- const theta=1.89-t*.174;
- buggy.position.fromArray(road(theta));buggy.rotation.y=Math.atan2(7.6*cos(theta),13.65*sin(theta));
- if(p<.8)for(let [i,[x,z]]of stops.entries()){
-   point.set(x,[5.65,6.17,6.26,6.91][i],z).project(camera);
-   labels[i].style.left=(point.x*.5+.5)*100+'%';
-   labels[i].style.top=(.5-point.y*.5)*100+'%';
+ // The harbour is at the front-left lighthouse. Cruise in, slow to a
+ // stop just beside the pier, pivot, then sail back offshore with a wake.
+ const boatTime=(t+4.73)%21;
+ const incoming=boatTime<10;
+ const progress=incoming?T.MathUtils.smoothstep(boatTime,0,7.8):1-T.MathUtils.smoothstep(boatTime,10.2,18.6);
+ const turn=T.MathUtils.smootherstep(boatTime,8.05,9.94)-T.MathUtils.smootherstep(boatTime,18.87,20.92);
+ const speed=4*progress*(1-progress);
+ ferry.position.set(mix(-18.7,-10.97,progress),.057+.048*sin(t*2.21),8.9-.84*sin(progress*PI)+.69*progress);
+ ferry.rotation.y=-turn*PI+.196*cos(progress*PI)*(1-2*turn);
+ ferry.rotation.z=.035*sin(t*1.76);
+ wake.visible=speed>.07;
+ wake.scale.set(1,.88*speed,speed);wake.position.y=-.021+.043*sin(t*7);wake.position.x=0;
+ dolphin.root.visible=p<.82;
+ if(dolphin.root.visible){dolphin.root.scale.setScalar((small?1.46:1.2)*(1-T.MathUtils.smoothstep(p,.13,.82)));dolphin.jump(t)}
+ for(let j=0;j<cars.length;j++){
+   const car=cars[j],dist=t*2.28+j*lap/cars.length-.15*lap;
+   const pct=T.MathUtils.euclideanModulo(dist/lap,1);
+   roadCurve.getPointAt(pct,car.root.position);
+   roadCurve.getTangentAt(pct,tangent);
+   car.root.rotation.y=Math.atan2(-tangent.z,tangent.x);
+   car.drive(dist/.62)
  }
- if(p>.35){
+ const stop=Math.round(p), delta=Math.abs(p-stop);
+ const ride=T.MathUtils.smoothstep(u,n>1?.249:.035,n>0?.751:.965);
+ const moving=4*ride*(1-ride);
+ const parked=1-T.MathUtils.smoothstep(moving,.003,.58);
+ const riderScale=mix(.81,.94,T.MathUtils.smoothstep(p,0,1));
+ driveWay.getPoint((n+ride)/4,ttol.root.position);
+ driveWay.getTangent((n+ride)/4,tangent);
+ ttol.root.scale.setScalar(riderScale);
+ ttol.root.rotation.y=mix(Math.atan2(-tangent.z,tangent.x),a-.23,parked);
+ ttol.animate(t,Math.sqrt(moving),parked,mix(routeDistances[n],routeDistances[n+1],ride)/riderScale,
+    stop,delta,Math.abs(intent-stop));
+ if(p<.5)for(let [i,[x,z]]of stops.entries()){
+   point.set(x,[5.65,6.17,6.26,6.91][i],z).project(camera);
+   labels[i].style.left=((point.x*.5+.5)*100).toFixed(3)+'%';
+   labels[i].style.top=((.5-point.y*.5)*100).toFixed(3)+'%';
+ }
+ if(p>.5){
   const index=Math.max(0,Math.round(p)-1);
   boards[index].getWorldPosition(point).project(camera);
   (el.closest('.stage')||el).style.setProperty('--glass-x',(point.x*.5+.5)*100+'%');

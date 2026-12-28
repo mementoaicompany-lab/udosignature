@@ -7,6 +7,49 @@
   const link = key => url + '#' + key;
   const fromLink = () => routes.find(item => '#' + item.key === location.hash);
   let version = 0;
+  const sheet = document.getElementById('day');
+  const popup = document.createElement('dialog');
+  popup.className = 'trip-popup';
+  popup.setAttribute('aria-labelledby','day-heading');
+  const modal = typeof popup.showModal === 'function';
+  let restore = '', previous;
+  if (modal) {
+    document.body.append(popup);
+    popup.append(sheet);
+  }
+  function display(key, remember=false) {
+    if (!modal) return;
+    if (!popup.open) {
+      previous=document.activeElement;
+      restore=remember ? location.hash : '';
+      popup.showModal();
+      popup.scrollTop=0;
+      document.dispatchEvent(new Event('tour:overlay'));
+    }
+    if (key && key!=='day') select(key);
+  }
+  if (modal) {
+    document.addEventListener('click',event=>{
+      const a=event.target.closest('a');
+      if (!a || event.defaultPrevented || event.button!==0 || event.ctrlKey || event.metaKey ||
+          event.shiftKey || event.altKey || a.origin!==location.origin || a.pathname!==location.pathname) return;
+      if (a.hash!=='#day' && !routes.some(r=>'#'+r.key===a.hash)) return;
+      event.preventDefault();
+      display(a.hash.slice(1),true);
+      history.replaceState(history.state,'',a.hash);
+    });
+    sheet.querySelector('.sheet-close').onclick = e=>{e.preventDefault();popup.close()};
+    popup.addEventListener('click',e=>{
+      if(e.target!==popup)return;
+      const r=popup.getBoundingClientRect();
+      if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)popup.close();
+    });
+    popup.addEventListener('close',()=>{
+      if(fromLink() || location.hash==='#day')history.replaceState(history.state,'',location.pathname+location.search+restore);
+      if(previous?.isConnected && !previous.hidden)previous.focus({preventScroll:true});
+      document.dispatchEvent(new Event('tour:overlay'));
+    });
+  }
   function select(key, updateLink = false) {
     const route = routes.find(item => item.key === key);
     if (!route) throw new Error('Choose east, biyang or coast.');
@@ -23,25 +66,14 @@
   }
   controls.hidden = false;
   select((fromLink() || routes[0]).key);
-  const jump = key => {
-    select(key);
-    document.getElementById('day').focus({preventScroll:true});
-    controls.scrollIntoView({block:'start'});
-    window.islandReveal?.(document.getElementById(key));
-  };
-  for (const link of document.querySelectorAll('.time-links a')) {
-    link.addEventListener('click', e => {
-      if (e.defaultPrevented || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
-      e.preventDefault();
-      if (location.hash !== link.hash) history.pushState(null,'',link.hash);
-      jump(link.hash.slice(1));
-    });
-  }
-  // Keep the route controls above the photo when a hidden itinerary is targeted.
+  if (location.hash==='#day'||fromLink()) display(fromLink()?.key);
   window.addEventListener('hashchange', () => {
     const route = fromLink();
-    if (!route) return;
-    jump(route.key);
+    if (route || location.hash==='#day') {
+      display(route?.key);
+      if (route) select(route.key);
+      controls.scrollIntoView({block:'nearest'});
+    } else if (popup.open) popup.close();
   });
   buttons.forEach(b => b.addEventListener('click', () => select(b.dataset.plan, true)));
 
@@ -79,8 +111,10 @@
     inputSchema:{type:'object',properties:{route:{type:'string',enum:routes.map(r=>r.key),description:'east: 2-3 hours. biyang: half day. coast: 5-6 hours.'}},required:['route'],additionalProperties:false},
     async execute(args) {
       if (!args || Object.keys(args).some(k=>k!=='route')) throw new Error('Unexpected fields');
-      const {key,title,time,stops,description}=select(args.route, true);
-      controls.scrollIntoView({block:'start'});
+      if (!routes.some(r=>r.key===args.route))throw new Error('Unknown itinerary');
+      display(args.route,true);
+      const {key,title,time,stops,description}=select(args.route,true);
+      controls.scrollIntoView({block:'nearest'});
       return {title,time,stops,description,timing,locations,ferry,map,link:link(key)};
     }
   });

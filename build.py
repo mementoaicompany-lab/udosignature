@@ -97,9 +97,15 @@ def render(route,page):
         current=' aria-current="page"' if '/'+route==href else ''
         nav+=f'<a href="{e(href)}"{current}>{e(label)}</a>'
     body,styles,scripts=prepare(html(page['file']),route,PUBLIC,picture)
-    if not page.get('noindex'):
+    if not route:
+        body=body.replace('{{HOME_FAQ}}',faq)
+    elif not page.get('noindex'):
         body+=faq+f'<p class="wrap signature-date">{C["name"]} · <time datetime="{date}">{date}</time> 수정</p>'
-    content=html('layout.html').replace('{{BODY}}',body)
+    layout=html('layout.html')
+    if not route:
+        # The tour fills the final viewport. Operator links live in the trip dialog.
+        layout=layout.split('<footer>',1)[0]
+    content=layout.replace('{{BODY}}',body)
     for key,value in [('ROOT','/'),('NAV',nav),('LOGO',logo),('VISITS',widget(C['visitorCounter']['site'],'/',route=='404.html')),
                       ('TALK',C['talkUrl']),('FERRY',C['ferryUrl']),('MAP',C.get('map',''))]:
         content=content.replace('{{'+key+'}}',value)

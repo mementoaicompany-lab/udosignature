@@ -1,69 +1,102 @@
-// The hero must stay readable without a player, without cookies and under data or motion restrictions.
+// Exercise the published island, including its no-JS markup and media contracts.
 'use strict';
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const vm = require('node:vm');
-const code = fs.readFileSync('assets/home-motion.js','utf8');
-const html = fs.readFileSync('docs/index.html','utf8');
-assert(!/<iframe|youtube\.com\/embed|iframe_api|<audio/i.test(html));
-assert.match(html, /<video[^>]*muted playsinline loop preload="none"[^>]*>/);
-assert(!/<video[^>]*\ssrc=/i.test(html));
-for (const name of ['wide','tall']) {
-  const src='assets/udo-'+name;
-  const movie=fs.readFileSync(src+'.mp4');
-  assert(movie.length < (name==='wide'?1670000:965000));
-  assert(movie.indexOf('moov') > 0 && movie.indexOf('moov') < movie.indexOf('mdat'));
-  assert(!movie.includes(Buffer.from('soun')),'silent background only');
-  assert(fs.statSync(src+'.webp').size<110000);
+const read = path => fs.readFileSync('docs/'+path, 'utf8');
+const html = read('index.html');
+const code = read('assets/tour.js');
+const keys = ['coconara','dalkom','seomsonai','hundertwasser'];
+const links = [
+  JSON.parse(fs.readFileSync('site.config.json','utf8')).bookingUrl,
+  'https://dalkom-aje.udosignature.com/',
+  'https://map.naver.com/p/search/우도 섬소나이',
+  'https://map.naver.com/p/search/우도 훈데르트바서파크'
+];
+
+// The optional itinerary is separate from the scrolling scenes, even before JS.
+assert.doesNotMatch(html,/<iframe|youtube\.com\/embed|iframe_api|<audio|<footer|data-signature-film|home-motion\.js|id="(?:coast-film|crossing|brands)"/i);
+const sections = [...html.matchAll(/<section\b[^>]*\bid="([^"]+)"/g)].map(m=>m[1]);
+assert.deepEqual(sections,['island','day','questions']);
+assert.match(read('assets/tour.css'),/\.day-sheet:not\(:target\):not\(:has\(:target\)\)\s*\{\s*display:\s*none/);
+const panels = [...html.matchAll(/<article\b[^>]*data-stop="([^"]+)"[^>]*>([\s\S]*?)<\/article>/g)];
+assert.deepEqual(panels.map(m=>m[1]),keys);
+for (const [i,key] of keys.entries()) {
+  for (const name of ['tour-pins','tour-progress']) {
+    const nav=html.split('<nav class="'+name+'"')[1].split('</nav>')[0];
+    assert(nav.includes('href="#'+key+'"'),name+' missing '+key);
+  }
+  const cta=panels[i][2].match(/<a\b[^>]*\bclass="action\b[^>]*>/)[0];
+  const dest=cta.match(/href="([^"]+)"/)[1].split('?')[0];
+  assert.equal(decodeURI(dest),links[i],key+' destination');
 }
-function test(o={}) {
-  const node=()=>({events:{},attrs:{},dataset:{},paused:true,hidden:true,
-    setAttribute(k,v){this.attrs[k]=v},getAttribute(k){return k==='src'?this.src:this.attrs[k]},
-    addEventListener(k,cb){this.events[k]=cb},send(k,e){this.events[k]?.(e)},
-    play(){if(o.blocked)return Promise.reject(Error('blocked'));this.paused=false;this.send('playing');return Promise.resolve()},
-    pause(){this.paused=true;this.send('pause')},canPlayType(){return o.unsupported?'':'probably'},
-    focus(){this.focused=true}});
-  const hero=node(),film=node(),btn=node(),listen=node(),status=node(),pref=node(),network=node(),document=node(),window=node();
-  const audio=[];let observer;
-  Object.assign(pref,{matches:!!o.reduced});Object.assign(network,{saveData:o.data,effectiveType:o.connection});
-  document.hidden=false;document.querySelector=()=>hero;
-  film.dataset={tall:'small.mp4',wide:'large.mp4'};
-  hero.querySelector=k=>({video:film,'[data-film-toggle]':btn,'[data-waves-toggle]':listen,'[data-film-status]':status})[k];
-  hero.classList={add(){hero.ready=true},remove(){hero.ready=false}};
-  hero.getBoundingClientRect=()=>({top:0,bottom:520}); window.innerHeight=690;
-  window.IntersectionObserver=class{constructor(callback){observer=callback}observe(el){assert.equal(el,hero)}};
-  function Audio(src){assert.equal(src,'/assets/udo-waves.mp3');const sound=node();audio.push(sound);return sound}
-  vm.runInNewContext(code,{matchMedia:q=>q.includes('width')?{matches:!!o.narrow}:pref,
-    navigator:{connection:network},window,document,Audio,IntersectionObserver:window.IntersectionObserver});
-  return {hero,film,btn,listen,status,pref,network,document,window,audio,view(value){observer([{isIntersecting:value}])}};
+
+function poster(name,limit) {
+  const path='/assets/ride/'+name+'.webp';
+  assert(html.includes(path),path+' missing in fallback');
+  const file=fs.readFileSync('docs'+path);
+  assert.equal(file.toString('ascii',8,12),'WEBP');
+  assert(file.length<limit,path+' size');
+}
+for(const name of ['mobile','square','wide']) poster(name,380000);
+assert.equal((html.match(/<video\b/g)||[]).length,2);
+for (const [i,name] of ['car','cafe'].entries()) {
+  const src='/assets/ride/'+name+'.mp4';
+  const video=panels[i][2].match(/<video\b[^>]*>/)[0];
+  for(const attr of ['muted','playsinline','loop','preload="none"','data-film="'+src+'"']) {
+    assert(video.includes(' '+attr),src+' missing '+attr);
+  }
+  assert.doesNotMatch(video,/\s(?:src=|autoplay\b)/);
+  const movie=fs.readFileSync('docs'+src);
+  assert(movie.length<650000,src+' size');
+  assert(movie.indexOf('moov')>0 && movie.indexOf('moov')<movie.indexOf('mdat'),src+' fast start');
+  assert(movie.includes('vide') && !movie.includes('soun'),src+' silent video');
+  poster(name,110000);
+}
+
+// Small DOM stand-ins for opt-in audio, visibility, play/pause and low-data fallback.
+// No renderer, timers or requests are needed to exercise these decisions.
+function test({reduced=false,saveData=false,effectiveType='4g'}={}) {
+  function node() {
+    const events={},attrs={},children={};
+    return {events,attrs,children,style:{},dataset:{},paused:true,
+      setAttribute(k,v){attrs[k]=v},removeAttribute(k){delete attrs[k]},
+      addEventListener(k,cb){events[k]=cb},querySelector(k){return children[k]??=node()},
+      querySelectorAll(k){return children[k]||[]},contains(){return false},
+      classList:{add(){},toggle(){},remove(){}},getBoundingClientRect:()=>({top:0}),
+      play(){this.paused=false;return Promise.resolve()},pause(){this.paused=true}};
+  }
+  const document=node(),window=node(),pref=node(),network=node(),audio=[],scripts=[];
+  pref.matches=reduced;Object.assign(network,{saveData,effectiveType});
+  window.HTMLDialogElement=window.ResizeObserver=class{};
+  document.createElement=node;document.head={appendChild(el){scripts.push(el)}};
+  const tour=document.querySelector('.tour');
+  tour.children['.tour-mark']=keys.map((key,i)=>({dataset:{key},offsetTop:720*(i+1)}));
+  tour.children['.journey-stop']=keys.map(node);
+  tour.querySelector('.tour-progress').children.a=Array.from({length:6},node);
+  tour.querySelector('canvas').dataset.engine='engine.js';
+  document.querySelector('.album-view').children.button=[node(),node(),node()];
+  function Audio(path){const sound=node();sound.src=path;audio.push(sound);return sound}
+  vm.runInNewContext(code,{document,window,HTMLElement:{prototype:{inert:false}},scrollY:0,
+    location:{hash:''},Audio,matchMedia:()=>pref,navigator:{connection:network},
+    requestAnimationFrame:()=>1,setTimeout:()=>1,clearTimeout(){}});
+  return {document,window,audio,scripts,motion:tour.children['.motion'],listen:tour.children['.listen']};
 }
 (async()=>{
-  for(const flag of [{reduced:true},{data:true},{connection:'2g'},{connection:'slow-2g'}]){
-    const f=test(flag);f.view(true);
-    assert(!f.film.src && f.film.paused);assert(!f.audio.length);
-    f.btn.send('click');await Promise.resolve();
-    assert.equal(f.film.src,'large.mp4');assert.equal(f.film.muted,true);
-    assert.equal(f.btn.attrs['aria-pressed'],'true');
-    f.btn.send('click');f.view(false);f.view(true);
-    assert(f.film.paused);assert.equal(f.btn.attrs['aria-pressed'],'false');
+  for(const flag of [{reduced:true},{saveData:true},{effectiveType:'2g'},{effectiveType:'slow-2g'}]){
+    const f=test(flag);
+    assert.equal(f.scripts.length,0);assert.equal(f.audio.length,0);
+    assert.equal(f.motion.attrs['aria-pressed'],'false');
+    f.motion.onclick();assert.equal(f.scripts[0].src,'engine.js');
+    f.motion.onclick();assert.equal(f.motion.attrs['aria-pressed'],'false');
   }
-  const f=test({narrow:true});assert(!f.film.src);f.view(true);
-  assert(f.hero.ready);assert.equal(f.film.src,'small.mp4');
-  assert.equal(f.audio.length,0);f.listen.send('click');await Promise.resolve();
-  assert(f.audio[0].loop);assert(!f.audio[0].paused);
-  f.document.hidden=true;f.document.send('visibilitychange');assert(f.film.paused && f.audio[0].paused);
-  f.document.hidden=false;f.document.send('visibilitychange');
-  assert(!f.film.paused && f.audio[0].paused);
-  f.view(false);assert(f.film.paused);f.view(true);assert(!f.film.paused);
-  f.pref.matches=true;f.pref.send('change');assert(f.film.paused);
-  f.btn.send('click');f.network.saveData=true;f.network.send('change');assert(f.film.paused);
-  f.btn.send('click');f.window.send('pagehide');assert(f.film.paused);
-  f.window.send('pageshow',{persisted:true});assert(!f.film.paused);
-  f.document.activeElement=f.btn;f.film.send('error');assert(!f.hero.ready && f.btn.hidden && f.listen.focused);
-  f.listen.send('click');f.audio[0].send('error');assert.equal(f.listen.attrs['aria-pressed'],'false');
-  const blocked=test({blocked:true});blocked.view(true);await Promise.resolve();
-  assert.equal(blocked.btn.attrs['aria-pressed'],'false');assert(!blocked.hero.ready);
-  blocked.btn.send('click');await Promise.resolve();assert(blocked.status.textContent.includes('사진'));
-  const unsupported=test({unsupported:true});unsupported.view(true);assert(unsupported.btn.hidden && !unsupported.film.src);
-  console.log('PASS: stream budgets, silent video, both layouts, low data, reduced motion, consent for audio, play/pause, scroll, bfcache, visibility, errors.');
+  const f=test();
+  assert.equal(f.scripts.length,1);assert.equal(f.audio.length,0);
+  await f.listen.onclick();assert(f.audio[0].loop && !f.audio[0].paused);
+  f.document.hidden=true;f.document.events.visibilitychange();assert(f.audio[0].paused);
+  f.document.hidden=false;f.document.events.visibilitychange();assert(f.audio[0].paused);
+  await f.listen.onclick();f.window.events.pagehide();assert(f.audio[0].paused);
+  f.window.events.pageshow();assert.equal(f.scripts.length,1);
+  f.scripts[0].onerror();assert(f.motion.hidden);
+  console.log('PASS: island only, 4 stops and links, 2 silent fast-start videos, 5 posters, low data, reduced motion, opt-in audio, bfcache and fallback.');
 })().catch(e=>{console.error(e);process.exitCode=1});
