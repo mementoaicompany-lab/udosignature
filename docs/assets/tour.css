@@ -19,7 +19,6 @@
 .opening h1{margin:0}
 .sky-type{position:absolute;left:var(--tour-pad);top:max(12%,88px);font:700 min(7.5vw,12svh)/.84 Fredoka,Manrope,sans-serif;letter-spacing:-.028em;transform:rotate(-5deg);transform-origin:0 40%;color:white;-webkit-text-stroke:.043em #0b49a0;paint-order:stroke fill;text-shadow:0 .047em 0 #0b49a0,0 .061em 0 #0b49a0,0 .11em .16em #155ea44d;white-space:nowrap}
 .sky-type svg{display:inline-block;width:.78em;height:.78em;vertical-align:top;margin-left:.11em;transform:rotate(12deg)}
-.opening p{position:absolute;top:calc(max(12%,88px) + min(14.9vw,23.8svh));left:calc(var(--tour-pad) + .28em);font-size:clamp(16px,1.42vw,26px);letter-spacing:-.05em;font-weight:800;transform:rotate(-4deg);transform-origin:0 0}
 .tour-pins{position:absolute;inset:0 0 auto;height:var(--height);pointer-events:none}
 .port-1{--tint:#bb1f5b;--wash:#ffe8f0;--chip:#ff91bc}
 .port-2{--tint:#924307;--wash:#fff3d8;--chip:#ffbf40}
@@ -70,15 +69,15 @@
 .tour:not(.on) .frames video{display:none}
 .tour:not(.on) .tour-mark{position:static}
 .tour.on{--height:100dvh;--step:100svh;height:calc(var(--height) + 4 * var(--step))}
-.on .stage{overflow-anchor:none;position:sticky;top:0;height:var(--height);overflow:clip}
+.on .stage{overflow-anchor:none;position:sticky;top:0;height:var(--height);overflow:hidden;overflow:clip}
 .on .tour-stories,.on .journey-stop{position:absolute;inset:0;pointer-events:none}
 .on .journey-stop:not(.active),.on .opening.away,.on .tour-pins.away{visibility:hidden;opacity:0}
 .on .journey-stop .album{display:none}
 .on .story-letter{position:absolute;top:47%;left:var(--tour-pad);transform:translateY(-50%);width:min(37%,695px);border-radius:clamp(20px,2.1vw,42px);padding:clamp(23px,2.5vw,50px);background:#fffef9;box-shadow:0 .65em 0 var(--chip),0 16px 42px #0e3d652b;pointer-events:auto}
-.glass{position:absolute;left:var(--glass-x,70%);top:var(--glass-y,58%);transform:translate(-50%,-50%);width:min(25vw,45svh);aspect-ratio:1.82;pointer-events:auto;border-radius:14px}
+.glass{position:absolute;left:70%;top:58%;transform:translate(-50%,-50%);width:min(25vw,45svh);aspect-ratio:1.82;pointer-events:auto;border-radius:14px}
 .glass span{display:grid;place-items:center;position:absolute;right:4%;top:6%;width:38px;height:38px;border-radius:50%;background:white;color:var(--tint);box-shadow:0 2px 7px #0003;transition:transform .2s}
 .glass:hover span{transform:scale(1.13)}
-.on:not(.is-3d) .glass{display:none}
+.tour:not(.is-3d) .glass{display:none}
 .on:not(.is-3d) .journey-stop{background:var(--wash);isolation:isolate}
 .on:not(.is-3d) .journey-stop>.album{display:block;position:absolute;inset:0 0 0 45%}
 .on:not(.is-3d) .album .album-text,.on:not(.is-3d) .album figure~figure,.on:not(.is-3d) .album figcaption{display:none}
@@ -111,7 +110,6 @@ html:has(.album-view[open]){overflow:hidden}
 }
 @media(max-width:759px),(max-aspect-ratio:1.04/1){
  .sky-type{left:50%;top:max(11svh,77px);transform:translateX(-50%) rotate(-5deg);transform-origin:center;font-size:min(15vw,10.4svh);text-align:center}
- .opening p{top:calc(max(11svh,77px) + min(30vw,21svh));left:0;width:100%;text-align:center;transform:none;font-size:clamp(15px,3.9vw,21px)}
  .port-link{margin:0!important;font-size:14px;--drop:2.5svh}
  .port-link span{font-size:clamp(12px,2.97vw,18px);padding:.55em .74em}
  .port-link svg{display:none}
@@ -131,7 +129,7 @@ html:has(.album-view[open]){overflow:hidden}
  .story-letter .blurb{font-size:clamp(15px,3.6vw,18px);line-height:1.52}
  .story-links{margin-top:12px}
  .story-links a.action,.story-links .see{font-size:14px}
- .glass{width:min(65vw,37svh);left:var(--glass-x,50%);top:var(--glass-y,37%)}
+ .glass{width:min(65vw,37svh);left:50%;top:37%}
  .glass span{width:34px;height:34px}
  .on:not(.is-3d) .journey-stop>.album{inset:0 0 41%;z-index:-1}
  .album-head{padding:10px 18px}
@@ -162,8 +160,7 @@ html:has(.album-view[open]){overflow:hidden}
 @media (max-height:510px) and (orientation:landscape){
  [data-route=""] .mast-bar{min-height:50px}
  [data-route=""] .mast:not(.is-open) .mast-bar{min-height:54px}
- .sky-type{top:16svh;font-size:11svh;left:4vw;transform:rotate(-5deg);text-align:left}
- .opening p{display:none}
+ .sky-type{top:16svh;font-size:min(9.1svh,4.95vw);left:4vw;transform:rotate(-5deg);text-align:left}
  .port-link span{font-size:12px;padding:.36em .61em}
  .port-link svg{display:none}
  .on .story-letter{top:43%;left:3vw;bottom:auto;width:43%;transform:translateY(-50%);padding:14px 17px;box-shadow:0 .3em var(--chip)}
@@ -189,10 +186,6 @@ html:has(.album-view[open]){overflow:hidden}
  .on .journey-stop,.on .story-letter{position:static!important;opacity:1!important;visibility:visible!important;transform:none!important;width:auto;background:none;box-shadow:none}
  .tour .tour-stories{position:static}
 }
-.on .stage{overflow:hidden}
-@media(max-aspect-ratio:1/1){
- .opening p{top:calc(max(11svh,77px) + min(32vw,22svh))}
-}
 @media(min-aspect-ratio:2/1){
  .port-link span{font-size:min(1vw,2.05svh)}
  .port-link.port-4{margin-left:3vw}
@@ -214,7 +207,6 @@ html:has(.album-view[open]){overflow:hidden}
  .album-body .frames{align-self:center}
 }
 .story-links .action:focus-visible,.tour-tools button:focus-visible,.tour-progress a:focus-visible{outline-color:#004688}
-html:has(.album-view[open]) .tour.on .stage{overflow:hidden}
 .landscape :is(picture,img,canvas){pointer-events:none}
 @media(max-width:940px){
  [data-route=""] .mast:not(.is-open):has(.menu-toggle[hidden]) .logo svg{color:var(--accent)}
@@ -262,3 +254,42 @@ body[data-route=""] .mast.is-open{max-height:100dvh;overflow:auto}
 @media(max-width:940px) and (scripting:none){
  [data-route=""] .mast:not(.is-open){position:relative}
 }
+
+/* The sun and ferry remain ordinary links if animation is unavailable. */
+.sun-link{display:inline-block;position:relative;pointer-events:auto;text-decoration:none;vertical-align:top;min-height:44px;min-width:44px;border-radius:50%;transition:scale .25s}
+.sun-link:hover,.sun-link:focus-visible{scale:1.09}
+.sun-link span{position:absolute;left:93%;top:39%;transform:translateY(-50%) rotate(5deg);letter-spacing:-.03em;font:800 clamp(12px,1vw,17px)/1.2 IslandText,sans-serif;color:#073875;background:#ffdc5a;padding:.37em .69em;border-radius:2em;text-shadow:none;-webkit-text-stroke:0;box-shadow:0 3px 9px #14457c16}
+.store-hit,.boat-hit,.ferry-link{position:absolute;pointer-events:auto;text-decoration:none;transform:translate(-50%,-50%)}
+.store-hit,.boat-hit{left:0;top:0;cursor:pointer;border-radius:8px}
+.tour:not(.is-3d) :is(.store-hit,.boat-hit){display:none}
+.port-link,.ferry-link{z-index:1}
+.ferry-link{top:64%;left:10.5%;display:inline-flex;align-items:center;gap:.3em;white-space:nowrap;min-height:40px;border-radius:30px;font-size:clamp(13px,1.08vw,20px);letter-spacing:-.04em;font-weight:800;background:#fff;padding:.52em .94em;color:var(--ocean);box-shadow:0 3px 12px #0b539033;transition:background .2s,color .2s}
+.ferry-link:hover,.ferry-link:focus-visible{background:var(--ocean);color:white}
+.ferry-link svg{width:1em;height:1em}
+.story-letter h2 a{text-decoration:none}
+.story-letter h2 a:hover{text-decoration:underline;text-decoration-thickness:.06em;text-underline-offset:.1em}
+.sun-card{padding:0;max-height:90svh;width:min(91vw,460px);color:var(--depth);background:#fffef9;border:0;border-radius:26px;overscroll-behavior:contain}
+.sun-card::backdrop{background:#063262a1;backdrop-filter:blur(6px)}
+.sun-card img{width:100%;height:clamp(115px,22svh,200px);object-fit:cover}
+.sun-card button{display:grid;place-items:center;position:absolute;right:14px;top:14px;width:44px;height:44px;border-radius:50%;background:#fff;color:var(--depth);box-shadow:0 3px 12px #0b53902b}
+.sun-card>div{padding:clamp(20px,5vw,32px)}
+.sun-card h2{font-size:clamp(26px,5vw,34px);letter-spacing:-.06em}
+.sun-card p{margin:12px 0;word-break:keep-all;line-height:1.65}
+.sun-card nav{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:20px}
+.sun-card nav a{text-decoration:none;display:grid;place-items:center;border-radius:24px;min-height:44px;background:#d8f5fc;font-size:15px;font-weight:800}
+.sun-card nav a:first-child{background:#ffd24a}
+.sun-card nav a:is(:hover,:focus-visible){color:white;background:var(--ocean)}
+@media(max-aspect-ratio:104/100),(max-width:759px) and (min-height:511px){
+ .ferry-link{left:21%;top:77%;min-height:36px}
+ .sun-link span{font-size:12px}
+}
+@media(max-height:510px) and (orientation:landscape){
+ .ferry-link{font-size:12px;min-height:30px;top:57%}
+ .sun-link{min-height:0;min-width:0}
+ .sun-link:before{content:"";position:absolute;inset:-5px -15px}
+ .sun-link span{font-size:11px}
+ .port-link.port-1{margin-left:0!important}
+ .start-tour{padding:0 12px 0 0;font-size:12px;gap:6px}
+ .start-tour span{width:34px;height:34px}
+}
+@media(prefers-reduced-motion:no-preference){.sun-card[open]{animation:album-in .28s ease-out}}

@@ -79,6 +79,8 @@ def render(route,page):
     if not route:
         webpage['about']=[{'@type':'Place','name':'우도','containedInPlace':{'@type':'Place','name':'제주특별자치도'}},
                           {'@id':BASE+'#brand'}]
+    elif page.get('file')=='partner.html':
+        webpage['about']={'@id':main}
     if main: webpage['mainEntity']={'@id':main}
     if route and not page.get('noindex'):
         entities.append({'@type':'BreadcrumbList','@id':canonical+'#navigation','itemListElement':[

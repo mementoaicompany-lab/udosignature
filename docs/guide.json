@@ -132,18 +132,22 @@
     {
       "name": "섬소나이",
       "address": "제주시 우도면 우도해안길 814",
-      "url": "https://www.visitjeju.net/kr/detail/view?contentsid=CNTS_000000000018630",
+      "url": "https://udosignature.com/seomsonai/",
       "description": "달콤아재에서 해안길을 따라 조금만 걸으면 섬소나이예요. 톳을 넣어 반죽한 면에 해물이 듬뿍 올라가요.",
       "anchor": "seomsonai",
-      "image": "ride/som-lift-900.webp"
+      "image": "ride/som-lift-900.webp",
+      "map": "https://map.naver.com/p/entry/place/34754552",
+      "source": "https://www.visitjeju.net/kr/detail/view?contentsid=CNTS_000000000018630"
     },
     {
       "name": "훈데르트바서파크",
       "address": "제주시 우도면 우도해안길 32-12",
-      "url": "https://www.visitjeju.net/kr/detail/view?contentsid=CNTS_200000000013150",
+      "url": "https://udosignature.com/hundertwasser/",
       "description": "파란 돔과 금빛 돔 사이로 길이 굽이쳐요. 색색의 건물을 따라 걷다가 담장 너머 우도 바다도 찾아보세요.",
       "anchor": "hundertwasser",
-      "image": "ride/park-blue-1580.webp"
+      "image": "ride/park-blue-1580.webp",
+      "map": "https://map.naver.com/p/entry/place/1349894872",
+      "source": "https://www.visitjeju.net/kr/detail/view?contentsid=CNTS_200000000013150"
     }
   ],
   "locations": [

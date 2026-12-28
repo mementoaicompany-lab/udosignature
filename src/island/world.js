@@ -6,12 +6,12 @@ import {createFami} from './fami.js';
 import {createRider} from './rider.js';
 import {createDolphin} from './dolphin.js';
 const PI=Math.PI, TAU=PI*2, {sin,cos,pow,abs}=Math, mix=T.MathUtils.lerp, V=T.Vector3;
-const stops=[[-9,2.8],[-2.9,4.25],[3.8,3.26],[9.9,0.5]];
+const stops=[[-8.74,.59],[-2.9,2.78],[3.8,1.59],[9.9,.1]];
 const colors=['#ec5186','#fa962f','#eb5735','#3874dc'];
 let seed=8192;
 function rand(){seed=(1664525*seed+1013904223)>>>0;return seed/4294967296}
 const white='#fff9ed',blue='#175197',ink='#183955',leaf='#65b943',sand='#ffdfa0',sun='#ffb42b',red='#ef5942',pink='#fe72ab',mint='#32ccac';
-function diorama(canvas){
+function diorama(canvas,redraw){
 const gl=new T.WebGLRenderer({canvas,antialias:true,alpha:false});
 gl.shadowMap.enabled=true;gl.shadowMap.type=T.PCFSoftShadowMap;
 gl.shadowMap.autoUpdate=false;gl.shadowMap.needsUpdate=true;
@@ -41,9 +41,9 @@ function box(g,x,y,z,w,h,d,c,r=0){
  return put(g,geo([w,h,d,r].join(':'),()=>new RoundedBoxGeometry(w,h,d,1,r)),c,x,y,z)
 }
 function ball(g,x,y,z,r,h,d,c,s=1){
- return put(g,geo('ball'+s,()=>new T.DodecahedronGeometry(1,s)),c,x,y,z,r,h,d)
+ return put(g,geo('ball'+s,()=>s===0?new T.IcosahedronGeometry(1,0):new T.DodecahedronGeometry(1,s)),c,x,y,z,r,h,d)
 }
-function cyl(g,x,y,z,r,h,c,top=r,n=18){return put(g,geo('c'+[top/r,n],()=>new T.CylinderGeometry(top/r,1,1,n)),c,x,y,z,r,h,r)}
+function cyl(g,x,y,z,r,h,c,top=r,n=12){return put(g,geo('c'+[top/r,n],()=>new T.CylinderGeometry(top/r,1,1,n)),c,x,y,z,r,h,r)}
 function bar(g,a,b,r,c,n=8){
  let from=new V(...a),to=new V(...b),v=to.clone().sub(from);
  let ob=cyl(g,...from.lerp(to,.5).toArray(),r,v.length(),c,r,n);ob.quaternion.setFromUnitVectors(new V(0,1,0),v.normalize());return ob
@@ -88,6 +88,9 @@ const water=put(scene,new T.PlaneGeometry(610,610),new T.ShaderMaterial({
  #include <colorspace_fragment>
  }`
 }),0,0,0);water.rotation.x=-PI/2;water.castShadow=water.receiveShadow=false;
+// Draw the opaque island first. Depth rejection then spares the hidden ocean
+// and sky fragments their full shader work, especially in close-ups.
+water.renderOrder=5;sky.renderOrder=6;
 // A continuous shore with stepped sandbars, cliff, turf and two-tone path.
 function coast(a){return 1+.046*sin(a*5+.1)+.027*cos(7*a)+.021*sin(12*a+2)}
 function land(a,r,y){let k=r*coast(a);return [16*k*cos(a),y,9.35*k*sin(a)]}
@@ -102,7 +105,7 @@ ribbon(fixed,land,[.966,.82],[.995,.39],'#6aae51');
 ribbon(fixed,land,[.99,.4],[1.065,.04],'#ffe6ac');
 ribbon(fixed,land,[1.064,.04],[1.095,.013],'#f4ffef').castShadow=false;
 let foam=[];
-for(let i=0;i<2;i++){const o=ribbon(scene,land,[1.112,.018],[1.12,.018],new T.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:.65}));o.receiveShadow=o.castShadow=false;foam.push(o)}
+for(let i=0;i<2;i++){const o=ribbon(scene,land,[1.112,.018],[1.12,.018],new T.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:.65}));o.material.forceSinglePass=true;o.receiveShadow=o.castShadow=false;foam.push(o)}
 const rf=(a,r,y)=>[road(a,r)[0],y,road(a,r)[2]];
 ribbon(fixed,rf,[.90,.836],[1.11,.836],'#fff1cd');
 ribbon(fixed,rf,[.925,.846],[1.085,.846],'#a8afaf');
@@ -181,7 +184,7 @@ function sign(g,x,y,z,w,h,text,color,fg=white){
 }
 function shop(i){
  const [x,z]=stops[i],c=colors[i];
- const g=group(fixed,x,.84,z,1,[.24,.065,-.15,-.37][i]);fronts.push(g);
+ const g=group(fixed,x,.84,z,1,[.076,.065,-.10,-.37][i]);fronts.push(g);
  box(g,0,.067,0,5.14,.135,3.04,'#ffefc5',.065);
  box(g,0,1.45,0,4.52,2.71,2.24,white,.12);
  box(g,0,.44,0,4.6,.49,2.33,c,.06);
@@ -251,7 +254,8 @@ function pack(g){
  joined.setIndex(new T.BufferAttribute(idx,1));
  put(g,joined,coat,0,0,0)
 }
-const kit={T:{CircleGeometry:T.CircleGeometry,Shape:T.Shape,ExtrudeGeometry:T.ExtrudeGeometry,TorusGeometry:T.TorusGeometry,
+const kit={T:{Color:T.Color,MeshStandardMaterial:T.MeshStandardMaterial,
+  CircleGeometry:T.CircleGeometry,Shape:T.Shape,ExtrudeGeometry:T.ExtrudeGeometry,TorusGeometry:T.TorusGeometry,
   BufferGeometry:T.BufferGeometry,Float32BufferAttribute:T.Float32BufferAttribute,
   CatmullRomCurve3:T.CatmullRomCurve3,TubeGeometry:T.TubeGeometry,SphereGeometry:T.SphereGeometry,
   Group:T.Group,Vector3:T.Vector3,MeshBasicMaterial:T.MeshBasicMaterial,MathUtils:T.MathUtils},
@@ -293,8 +297,8 @@ dome(art,.58,3,-.3,1.09,'#2984f8');dome(art,-1.09,3,.06,.72,'#ffbf18');
 for(let i=0;i<15;i++)box(art,(i-7)*.29,2.905,1.315,.241,.177,.08,[red,mint,blue,white,sun][i%5]);
 // Beach tables, basalt gates, canola gardens.
 for(let i of [-5.92,.54,6.94,-12.42,12.8]){
- for(let j=0;j<6;j++)tree(fixed,i+rand()*.86-.46,.82,1.4-j*.48,.7+rand()*.7);
- bush(fixed,i,.82,2.04,.66);
+ for(let j=0;j<6;j++)tree(fixed,i+rand()*.86-.46,.82,(i<-12?.55:1.4)-j*.48,.7+rand()*.7);
+ bush(fixed,i,.82,i<-12?.91:2.04,.66);
 }
 for(let j=0;j<21;j++){
  const a=.33+j*.049;
@@ -318,7 +322,7 @@ for(let j=0;j<82;j++){
  ball(fixed,x,1,z,.272,.2,.229,'#596370',0)
 }
 for(let x of [-6,-.1,6.55]){
- let z=x>6?2.6:3.74;
+ let z=x>6?1.96:2.85;
  cyl(fixed,x,1.83,z,.054,2,ink);ball(fixed,x,2.91,z,.17,.197,.17,'#fffad3');
 }
 function pier(x,z){box(fixed,x,.4,z,1.78,.79,4.49,'#fee2b6');for(let i of [-1,1])for(let j=0;j<4;j++)cyl(fixed,x+i*.86,.5,z-1.4+j,.11,1.31,ink)}
@@ -354,14 +358,14 @@ pack(wake);
 const dolphin=createDolphin(kit);
 dolphin.root.position.set(2.66,0,12.39);dolphin.root.scale.setScalar(1.16);
 const ttol=createRider(kit);
-const cars=Array.from({length:5},()=>createFami(kit,scene,0,.86,0,.62,0,true));
+const cars=Array.from({length:5},()=>createFami(kit,scene,0,.86,0,.51,0,true));
 // Travel at constant speed around the ellipse, spacing the cars by road distance.
 const roadCurve = new T.CatmullRomCurve3(Array.from({length:80},(_,i)=>new V(...road(-i*TAU/80,1.056))),true);
 roadCurve.arcLengthDivisions=600;
 const lap=roadCurve.getLength(),tangent=new V();
 const driveWay = new T.CatmullRomCurve3([
- new V(-12.64,.865,2.30),new V(-9.77,.865,4.96),new V(-4.59,.865,6.43),
- new V(1.63,.865,5.52),new V(7.67,.865,3.76)
+ new V(-12.31,.865,2.55),new V(-9.55,.865,4.88),new V(-4.34,.865,6.02),
+ new V(1.92,.865,5.65),new V(7.87,.865,4.04)
 ]);
 // A paved scooter path curves behind the lane used by passing Famis.
 function walk(a,offset,y){
@@ -392,7 +396,7 @@ ferry.traverse(o=>{o.castShadow=false});
 const wisps=[],lights=[];
 for(let j=0;j<3;j++){
  const path=new T.CatmullRomCurve3(Array.from({length:12},(_,n)=>new V(.08*sin(n*.6),n*.115,0)));
- let steam=put(scene,new T.TubeGeometry(path,14,.031,5,false),new T.MeshBasicMaterial({transparent:true,color:0xffffff,opacity:.55,depthWrite:false}),3.25+.46*j,4.84,4.09);
+ let steam=put(scene,new T.TubeGeometry(path,14,.031,5,false),new T.MeshBasicMaterial({transparent:true,color:0xffffff,opacity:.55,depthWrite:false}),3.25+.46*j,4.84,2.42);
  steam.castShadow=false;wisps.push(steam)
 }
 for(let i=-6;i<=6;i++){
@@ -415,6 +419,8 @@ for(let i=0;i<5;i++){
  let wing=group(g);bar(wing,[0,0,0],[side*.71,.25,0],.068,white);bar(wing,[side*.71,.25,0],[side*1.16,.1,.09],.054,white)
  }gulls.push(g)
 }
+wind.forEach(pack);
+gulls.forEach(g=>g.children.forEach(pack));
 // Collapse identical shapes across the scene into shared GPU buffers.
 fixed.updateMatrixWorld(true);
 const batches=new Map();
@@ -422,7 +428,8 @@ fixed.traverse(o=>{if(!o.isMesh)return;let key=o.geometry.uuid;if(o.material.map
  let arr=batches.get(key)||[];arr.push(o);batches.set(key,arr)});
 const common=new T.MeshStandardMaterial({roughness:.84});
 for(let arr of batches.values()){
- if(arr.length<2)continue;
+ // The final static batch below covers the less common shapes together.
+ if(arr.length<10)continue;
  const m=new T.InstancedMesh(arr[0].geometry,common,arr.length);
  arr.forEach((o,i)=>{m.setMatrixAt(i,o.matrixWorld);m.setColorAt(i,o.material.color);o.removeFromParent()});
  m.castShadow=m.receiveShadow=true;scene.add(m)
@@ -458,36 +465,67 @@ for(let [i,g] of boards.entries()){
 }
 let w=0,h=0,small,fit,centerY;
 const el=canvas.parentElement;
-const labels=Array.from((el.closest('.stage')||el).querySelectorAll('.port-link'));
+const stage=el.closest('.stage')||el;
+const labels=stage.querySelectorAll('.port-link');
+const windows=stage.querySelectorAll('.glass');
+const hits=stage.querySelectorAll('.store-hit'),boat=stage.querySelectorAll('.boat-hit')[0];
 const point=new V();
+// Project a local cuboid into stage coordinates. The bounds follow the
+// camera, including device rotation, without reading DOM layout each frame.
+function placeHit(anchor,mesh,x0,y0,z0,x1,y1,z1){
+ if(!anchor)return;
+ mesh.updateWorldMatrix(true,false);
+ let l=Infinity,r=-Infinity,t=Infinity,b=-Infinity;
+ for(let i=0;i<8;i++){
+   point.set(i&1?x1:x0,i&2?y1:y0,i&4?z1:z0).applyMatrix4(mesh.matrixWorld).project(camera);
+   const x=(.5+point.x*.5)*w,y=(.5-point.y*.5)*h;
+   l=Math.min(l,x);r=Math.max(r,x);t=Math.min(t,y);b=Math.max(b,y)
+ }
+ const style=anchor.style;
+ const width=Math.max(44,Math.ceil(r-l))+'px',height=Math.max(44,Math.ceil(b-t))+'px';
+ if(style.width!==width)style.width=width;
+ if(style.height!==height)style.height=height;
+ const x=((l+r)*.5).toFixed(2),y=((t+b)*.5).toFixed(2);
+ if(anchor===boat){
+   const position='translate3d('+x+'px,'+y+'px,0) translate(-50%,-50%)';
+   if(style.transform!==position)style.transform=position;
+ }else{
+   style.left=x+'px';style.top=y+'px';
+ }
+}
 const configs=[];
 let portrait;
 function size(){
  w=el.clientWidth;h=el.clientHeight;
  portrait=w/h<1.04;small=w<760&&h>510||portrait;
- gl.setPixelRatio(Math.min(window.devicePixelRatio||1,1.65,Math.sqrt(1910000/(w*h))));
+ gl.setPixelRatio(Math.min(window.devicePixelRatio||1,1.55,Math.sqrt(1620000/(w*h))));
  gl.setSize(w,h,false);
  camera.aspect=w/h;
  let ratio=w/h;
  dolphin.root.position.z=small?14.04:13.14;
  dolphin.root.scale.setScalar(small?1.39:1.16);
- centerY=small?.582:.58;
+ centerY=small?.582:h<511?.538:.58;
  fit=Math.max(35.9,(small?47.5:55)/ratio);
  configs[0]=[0,2.08,.35,fit,0,small?.605:.38,small?.5:.538,centerY];
  for(let [i,f] of fronts.entries()){
   boards[i].getWorldPosition(point);
-  const d=(small?Math.max(19.75,10.2/ratio):Math.max(11.75,16.3/ratio))*(i===3?1.1:1);
-  configs[i+1]=[point.x,point.y+.75,point.z-.66,d,[.36,-.045,-.27,-.355][i],.207,small?.5:.692,small?(h<660?.263:.295):(i===3?.485:.50)]
+  const d=(small?Math.max(19.6,9.76/ratio):Math.max(12.85,16.8/ratio))*(i===3?1.1:1);
+  configs[i+1]=[point.x,point.y+.67,point.z+(i===0?1.18:.68),d,[.16,-.03,-.17,-.355][i],.302,small?.5:.692,small?(h<660?.263:.295):(i===3?.485:.50)]
  }
  invalid=true
 }
-let prev=-1,oldT=-1;
+let prev=-1,oldT=-1,lastPX=0,lastPY=0;
 function frame(p,t,px=0,py=0,force=false,intent=p){
  if(!w)size();
- if(!force&&!invalid&&p===prev&&t===oldT)return;
+ const project=force||invalid||p!==prev||Math.abs(px-lastPX)+Math.abs(py-lastPY)>.0002;
+ if(!project&&t===oldT)return;
+ if(project){lastPX=px;lastPY=py}
  prev=p;oldT=t;invalid=false;
  const n=Math.min(Math.floor(p),3),u=p-n;
- let f=u*u*(3-2*u);
+ // Follow the scooter's lane while keeping the storefront in the upper
+ // part of the frame. Ease in and out, including when scrolling in reverse.
+ const ride=T.MathUtils.smootherstep(u,n>1?.225:.035,n>0?.775:.96);
+ const f=mix(u*u*(3-2*u),ride,n===0?0:.22);
  const [x,y,z,d,a,b,X,Y]=configs[n].map((v,k)=>mix(v,configs[n+1][k],f));
  const fly=4*f*(1-f),az=a+.031*px,ang=b+.074*fly+py*.016;
  const range=(n>0?d+2.05*fly:Math.exp(mix(Math.log(configs[0][3]),Math.log(configs[1][3]),f))+.78*fly);
@@ -552,33 +590,36 @@ function frame(p,t,px=0,py=0,force=false,intent=p){
    roadCurve.getPointAt(pct,car.root.position);
    roadCurve.getTangentAt(pct,tangent);
    car.root.rotation.y=Math.atan2(-tangent.z,tangent.x);
-   car.drive(dist/.62)
+   car.drive(dist/.51)
  }
  const stop=Math.round(p), delta=Math.abs(p-stop);
- const ride=T.MathUtils.smoothstep(u,n>1?.249:.035,n>0?.751:.965);
  const moving=4*ride*(1-ride);
  const parked=1-T.MathUtils.smoothstep(moving,.003,.58);
- const riderScale=mix(.81,.94,T.MathUtils.smoothstep(p,0,1));
+ const riderScale=mix(.62,small?.85:.79,T.MathUtils.smoothstep(p,0,1))-.086*moving;
  driveWay.getPoint((n+ride)/4,ttol.root.position);
  driveWay.getTangent((n+ride)/4,tangent);
  ttol.root.scale.setScalar(riderScale);
- ttol.root.rotation.y=mix(Math.atan2(-tangent.z,tangent.x),a-.23,parked);
- ttol.animate(t,Math.sqrt(moving),parked,mix(routeDistances[n],routeDistances[n+1],ride)/riderScale,
+ ttol.root.rotation.y=mix(Math.atan2(-tangent.z,tangent.x),a-.12,parked);
+ ttol.animate(t,Math.sqrt(moving),parked,mix(routeDistances[n],routeDistances[n+1],ride)/(small?.79:.73),
     stop,delta,Math.abs(intent-stop));
- if(p<.5)for(let [i,[x,z]]of stops.entries()){
+ if(p<.5)placeHit(boat,ferry,-1.66,-.05,-.64,1.66,2.34,.64);
+ if(project&&p<.5)for(let [i,[x,z]]of stops.entries()){
+   placeHit(hits[i],fronts[i],-2.29,.07,1.12,2.29,3.47,1.76);
    point.set(x,[5.65,6.17,6.26,6.91][i],z).project(camera);
    labels[i].style.left=((point.x*.5+.5)*100).toFixed(3)+'%';
    labels[i].style.top=((.5-point.y*.5)*100).toFixed(3)+'%';
  }
- if(p>.5){
+ if(project&&p>=.5){
   const index=Math.max(0,Math.round(p)-1);
-  boards[index].getWorldPosition(point).project(camera);
-  (el.closest('.stage')||el).style.setProperty('--glass-x',(point.x*.5+.5)*100+'%');
-  (el.closest('.stage')||el).style.setProperty('--glass-y',(.5-point.y*.5)*100+'%')
+  placeHit(windows[index],fronts[index],-2.25,.14,1.18,2.25,3.36,1.45);
  }
  gl.render(scene,camera)
 }
-const ro=new ResizeObserver(()=>{if(el.clientWidth&&el.clientHeight)size()});ro.observe(el);
+// Resizing the drawing buffer clears it, including while animation is paused.
+const ro=new ResizeObserver(()=>{
+ if(!el.clientWidth||!el.clientHeight||(el.clientWidth===w&&el.clientHeight===h))return;
+ size();redraw?.()
+});ro.observe(el);
 size();
 return {frame,get ready(){return ready===4},dispose(){ro.disconnect();gl.dispose()}}
 }

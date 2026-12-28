@@ -35,13 +35,13 @@ function model({T,put,ball,box,cyl,bar,pack}){
     draw(shape);
     shape.closePath();
     const skin=new T.ExtrudeGeometry(shape,{
-      depth,curveSegments:5,bevelEnabled:edge>0,bevelSegments:2,
+      depth,curveSegments:4,bevelEnabled:edge>0,bevelSegments:1,
       bevelSize:edge,bevelThickness:edge
     });
     return put(shell,skin,color,0,0,z-depth/2);
   }
   function wheelDisc(radius,width,z,color){
-    cyl(tire,0,0,z,radius,width,color,radius,20).rotation.x=Math.PI/2;
+    cyl(tire,0,0,z,radius,width,color,radius,16).rotation.x=Math.PI/2;
   }
   wheelDisc(axleHeight,.156,0,rubber);
   wheelDisc(.159,.164,0,cream);

@@ -1,0 +1,47 @@
+<article class="stop-guide stop-{{ID}}" aria-labelledby="stop-name">
+  <div class="stop-cover">
+    <div class="wrap stop-layout">
+      <header class="stop-heading">
+        <p class="stop-issuer"><a href="/">우도 시그니처</a> <span>제휴 장소 안내</span></p>
+        <h1 id="stop-name">{{NAME}}</h1>
+        <p class="stop-subject">{{SUBJECT}}</p>
+      </header>
+      <figure class="stop-scene">
+        {{HERO}}
+        <svg class="stop-stamp" viewBox="0 0 100 100" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="50" cy="50" r="47" fill="var(--stamp)" stroke="var(--paper)" stroke-width="5"/>
+          {{DRAWING}}
+          <path d="M23 36v10m-5-5h10m47-11v8m-4-4h8"/>
+        </svg>
+      </figure>
+      <div class="stop-copy">
+        <p class="stop-intro">{{ABOUT}}</p>
+        <p class="stop-address">[[icon:map-pin]] {{ADDRESS}}</p>
+        <a class="action stop-map" href="{{PLACE}}">네이버 지도에서 보기 [[icon:arrow-up-right]]</a>
+      </div>
+    </div>
+  </div>
+  <div class="wrap stop-journal">
+    <section>
+      {{PHOTO_A}}
+      <h2>{{FIRST}}</h2>
+      <p>{{DETAIL}}</p>
+    </section>
+    <section>
+      {{PHOTO_B}}
+      <h2>{{SECOND}}</h2>
+      <p>{{TIP}}</p>
+    </section>
+  </div>
+  <div class="wrap stop-end">
+    <div>
+      <h2>방문 전 확인해 주세요</h2>
+      <p>{{BEFORE}}</p>
+    </div>
+    <a class="stop-source" href="{{SOURCE}}">비짓제주에서 {{NAME}} 보기 [[icon:arrow-up-right]]</a>
+  </div>
+  <div class="wrap stop-links">
+    <a href="/#{{ID}}">[[icon:arrow-left]] 섬 한 바퀴로 돌아가기</a>
+    <small>사진 제공 · 코코나라 협력업체</small>
+  </div>
+</article>

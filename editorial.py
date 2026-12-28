@@ -3,9 +3,11 @@ from pathlib import Path
 from html import escape
 import json
 import voyage
+import partner
 from channel import product_link
 
-nav_items=[('/#day','여행 코스'),('/places/','가볼 만한 곳'),('https://ferry.udosignature.com/','배시간'),('/#coconara','섬 한 바퀴')]
+nav_items=[(voyage.dest(s), s.get('nav',s['name'])) for s in voyage.stops]
+partners={s['page'].lstrip('/'):s for s in voyage.stops if 'page' in s}
 logo='<svg viewBox="0 0 54 49" fill="none" stroke="currentColor" stroke-linecap="round" aria-hidden="true" width="50" height="45"><path d="M4 20C8 48 41 50 48 20M43 15q4 6 9 5" stroke-width="4"/><path d="M16 8l-1 5m18-8-1 5" stroke-width="6"/></svg><span>우도 시그니처</span>'
 src=Path(__file__).parent/'src'
 
@@ -14,7 +16,7 @@ def public_data(c,p,editorial):
         'places':json.loads(src.with_name('places.json').read_text()),
         'routes':json.loads(src.with_name('routes.json').read_text()),
         'timing':'차량 이용 시간별 예시입니다. 승선 대기와 대여 절차는 별도입니다. 마지막 배 1시간 전까지 매장에 반납하고 당일 항구와 매장 안내를 확인하세요.',
-        'ferry':c['ferryUrl'],'islandTour':voyage.guide(),'locations':[
+        'ferry':c['ferryUrl'],'islandTour':voyage.guide(c['baseUrl']),'locations':[
         {'name':'코코나라','url':'https://coconara.udosignature.com/','address':'제주시 우도면 우목길 105','postalCode':'63365','phone':'0507-1373-2359','port':'하우목동항',
          'bookingNote':'네이버에서 하우목동항행 배 탑승시각을 먼저 입력한 뒤 이용일과 차종, 대수를 선택하세요. 배표는 별도입니다.', 'vehicleBooking':product_link(c['bookingUrl'],c['bookingSource'],'guide')},
         {'name':'달콤아재','url':'https://dalkom-aje.udosignature.com/','address':'제주시 우도면 우도해안길 810','postalCode':'63365','phone':'0507-1322-3829'}],
@@ -32,6 +34,10 @@ def graph_entities(route,c,p,public):
          'brand':{'@type':'Brand','@id':base+'#brand','name':c['name'],'alternateName':c['alternateName'],
                   'url':base,'logo':base+'assets/signature-logo.png',
                   'description':'우도의 해안 여행과 코코나라, 달콤아재 등 지역 브랜드를 소개합니다.'}}
+    if route in partners:
+        entry=next(s for s in public['islandTour'] if s['anchor']==partners[route]['id'])
+        place=voyage.place(base,entry)
+        return org,[place],place['@id']
     if route=='places/':
         url=base+route
         listing={'@type':'ItemList','@id':url+'#sights','name':'우도 가볼 만한 곳','itemListElement':[]}
@@ -55,6 +61,8 @@ def graph_entities(route,c,p,public):
     return org,[tour,entity],tour['@id']
 
 def prepare(source,route,public,picture):
+    if route in partners:
+        return partner.render(source,partners[route],picture),['partner.css'],[]
     if route=='places/':
         source=source.replace('{{map-story}}',(src/'map-story.html').read_text())
         links=sections=''

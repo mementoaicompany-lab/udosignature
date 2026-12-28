@@ -2,7 +2,8 @@
 from pathlib import Path
 import json
 import re
-from urllib.parse import urlsplit
+from html.parser import HTMLParser
+from urllib.parse import urljoin, urlsplit
 
 repo = Path(__file__).resolve().parents[1]
 docs = repo / 'docs'
@@ -12,8 +13,43 @@ graph = json.loads(re.search(r'<script type="application/ld\+json">(.*?)</script
 items = next(node['itemListElement'] for node in graph if node.get('@id') == guide['url'] + '#island')
 stops = json.loads((repo / 'src/island/stops.json').read_text())
 
+class TourLinks(HTMLParser):
+    """Read the published anchors with JS disabled, regardless of attribute order."""
+    def __init__(self):
+        super().__init__()
+        self.hrefs = {}
+        self.progress = []
+        self.in_progress = False
+
+    def handle_starttag(self, tag, pairs):
+        attrs = dict(pairs)
+        classes = attrs.get('class', '').split()
+        if tag == 'nav':
+            self.in_progress = 'tour-progress' in classes
+        if tag == 'a':
+            if self.in_progress:
+                self.progress.append(attrs.get('href'))
+            for name in classes:
+                self.hrefs.setdefault(name, []).append(attrs.get('href'))
+
+    def handle_endtag(self, tag):
+        if tag == 'nav':
+            self.in_progress = False
+
+
+links = TourLinks()
+links.feed(html)
+links.close()
+destinations = [s.get('page') or s['url'] for s in stops]
+for name in ('port-link', 'store-hit', 'glass'):
+    assert links.hrefs[name] == destinations, name
+for name in ('boat-hit', 'ferry-link'):
+    assert links.hrefs[name] == ['https://ferry.udosignature.com/?lang=ko'], name
+assert links.hrefs['sun-link'] == ['/about/']
 assert len(stops) == len(items) == len(guide['islandTour']) == 4
 anchors = [stop['id'] for stop in stops]
+fragments = ['#' + key for key in anchors]
+assert [href for href in links.progress if href in fragments] == fragments
 assert anchors == re.findall(r'<article id="([^"]+)" class="journey-stop', html)
 assert anchors == re.findall(r'class="tour-mark" data-key="([^"]+)"', html)
 assert 'data-placement="island" href="https://smartstore.naver.com/' in html
@@ -24,11 +60,16 @@ for i, (stop, entry, info) in enumerate(zip(stops, items, guide['islandTour']), 
     assert stop['about'] == info['description'] == item['description']
     assert item['address'] == info['address'] and item['address'] in html
     assert item['image'] == guide['url'] + 'assets/' + info['image']
-    assert html.count('href="#' + stop['id'] + '"') >= 2
+    assert info['anchor'] == stop['id']
+    assert item['url'] == info['url'] == urljoin(guide['url'], destinations[i - 1])
+    if stop.get('page'):
+        assert (docs / stop['page'].lstrip('/') / 'index.html').is_file()
+        assert item['hasMap'] == info['map'] == stop['place']
+        assert item['sameAs'] == info['source'] == stop['url']
     for key, alt in stop['photos']:
         assert (docs / 'assets/ride' / (key + '.webp')).is_file() and alt in html
 for path in re.findall(r'data-(?:engine|film)="([^"]+)"', html):
     assert (docs / urlsplit(path).path.lstrip('/')).is_file(), path
 for asset in ('ride/island.js', 'tour.js', 'tour.css', 'ride/udo-foam.mp3'):
     assert (repo / 'assets' / asset).read_bytes() == (docs / 'assets' / asset).read_bytes()
-print('Island tour: 4 stops, 12 photos, booking, HTML, JSON-LD and guide.json agree.')
+print('Island tour: 4 stops, 12 photos, partner guides, ferry, about, booking, HTML, JSON-LD and guide.json agree.')

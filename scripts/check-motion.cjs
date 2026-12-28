@@ -7,12 +7,20 @@ const read = path => fs.readFileSync('docs/'+path, 'utf8');
 const html = read('index.html');
 const code = read('assets/tour.js');
 const keys = ['coconara','dalkom','seomsonai','hundertwasser'];
-const links = [
-  JSON.parse(fs.readFileSync('site.config.json','utf8')).bookingUrl,
-  'https://dalkom-aje.udosignature.com/',
-  'https://map.naver.com/p/search/우도 섬소나이',
-  'https://map.naver.com/p/search/우도 훈데르트바서파크'
-];
+const config = JSON.parse(fs.readFileSync('site.config.json','utf8'));
+const stops = JSON.parse(fs.readFileSync('src/island/stops.json','utf8'));
+const destinations = stops.map(s=>s.page||s.url);
+assert.deepEqual(destinations,[
+  'https://coconara.udosignature.com/', 'https://dalkom-aje.udosignature.com/',
+  '/seomsonai/', '/hundertwasser/'
+]);
+const ferry = 'https://ferry.udosignature.com/?lang=ko';
+
+function anchors(markup, name) {
+  return [...markup.matchAll(/<a\b[^>]*>/g)].map(([tag])=>tag)
+    .filter(tag=>(tag.match(/\sclass="([^"]*)"/)?.[1]||'').split(/\s+/).includes(name))
+    .map(tag=>tag.match(/\shref="([^"]+)"/)?.[1]);
+}
 
 // The optional itinerary is separate from the scrolling scenes, even before JS.
 assert.doesNotMatch(html,/<iframe|youtube\.com\/embed|iframe_api|<audio|<footer|data-signature-film|home-motion\.js|id="(?:coast-film|crossing|brands)"/i);
@@ -21,14 +29,15 @@ assert.deepEqual(sections,['island','day','questions']);
 assert.match(read('assets/tour.css'),/\.day-sheet:not\(:target\):not\(:has\(:target\)\)\s*\{\s*display:\s*none/);
 const panels = [...html.matchAll(/<article\b[^>]*data-stop="([^"]+)"[^>]*>([\s\S]*?)<\/article>/g)];
 assert.deepEqual(panels.map(m=>m[1]),keys);
+const progress=html.split('<nav class="tour-progress"')[1].split('</nav>')[0];
+for(const name of ['store-hit','port-link']) assert.deepEqual(anchors(html,name),destinations,name);
+for(const name of ['boat-hit','ferry-link']) assert.deepEqual(anchors(html,name),[ferry],name);
+assert.deepEqual(anchors(html,'sun-link'),['/about/']);
 for (const [i,key] of keys.entries()) {
-  for (const name of ['tour-pins','tour-progress']) {
-    const nav=html.split('<nav class="'+name+'"')[1].split('</nav>')[0];
-    assert(nav.includes('href="#'+key+'"'),name+' missing '+key);
-  }
-  const cta=panels[i][2].match(/<a\b[^>]*\bclass="action\b[^>]*>/)[0];
-  const dest=cta.match(/href="([^"]+)"/)[1].split('?')[0];
-  assert.equal(decodeURI(dest),links[i],key+' destination');
+  assert(progress.includes('href="#'+key+'"'),'tour progress missing '+key);
+  assert.deepEqual(anchors(panels[i][2],'glass'),[destinations[i]],key+' storefront');
+  const [cta]=anchors(panels[i][2],'action');
+  assert.equal(i ? cta : cta.split('?')[0],i ? destinations[i] : config.bookingUrl,key+' primary link');
 }
 
 function poster(name,limit) {
@@ -58,12 +67,18 @@ for (const [i,name] of ['car','cafe'].entries()) {
 // No renderer, timers or requests are needed to exercise these decisions.
 function test({reduced=false,saveData=false,effectiveType='4g'}={}) {
   function node() {
-    const events={},attrs={},children={};
+    const events={},attrs={},children={},classes=new Set();
     return {events,attrs,children,style:{},dataset:{},paused:true,
-      setAttribute(k,v){attrs[k]=v},removeAttribute(k){delete attrs[k]},
+      showModal(){this.open=true},close(){this.open=false;events.close?.()},focus(){},
+      setAttribute(k,v){attrs[k]=v},getAttribute(k){return attrs[k]??null},removeAttribute(k){delete attrs[k]},
       addEventListener(k,cb){events[k]=cb},querySelector(k){return children[k]??=node()},
-      querySelectorAll(k){return children[k]||[]},contains(){return false},
-      classList:{add(){},toggle(){},remove(){}},getBoundingClientRect:()=>({top:0}),
+      querySelectorAll(k){
+        return k.split(',').flatMap(selector=>children[selector.trim()]||[]);
+      },contains(){return false},
+      classList:{
+        add(k){classes.add(k)},remove(k){classes.delete(k)},contains(k){return classes.has(k)},
+        toggle(k,on=!classes.has(k)){if(on) classes.add(k);else classes.delete(k);return on}
+      },getBoundingClientRect:()=>({top:0}),
       play(){this.paused=false;return Promise.resolve()},pause(){this.paused=true}};
   }
   const document=node(),window=node(),pref=node(),network=node(),audio=[],scripts=[];
@@ -72,16 +87,90 @@ function test({reduced=false,saveData=false,effectiveType='4g'}={}) {
   document.createElement=node;document.head={appendChild(el){scripts.push(el)}};
   const tour=document.querySelector('.tour');
   tour.children['.tour-mark']=keys.map((key,i)=>({dataset:{key},offsetTop:720*(i+1)}));
-  tour.children['.journey-stop']=keys.map(node);
+  tour.children['.journey-stop']=keys.map((key,i)=>{
+    const place=node();
+    place.querySelector('.glass').href=destinations[i];
+    place.children['.see']=[node()];
+    if(i<2)place.querySelector('video').dataset.film='/assets/ride/'+['car','cafe'][i]+'.mp4';
+    return place;
+  });
+  const pins=tour.querySelector('.tour-pins');
+  for(const name of ['.port-link','.store-hit']){
+    pins.children[name]=destinations.map(href=>Object.assign(node(),{href}));
+    tour.children[name]=pins.children[name];
+  }
+  for(const name of ['.boat-hit','.ferry-link']){
+    const link=pins.querySelector(name);
+    link.href=ferry;
+    tour.children[name]=link;
+  }
+  const sun=tour.querySelector('.opening').querySelector('.sun-link');
+  sun.href='/about/';
+  tour.children['.sun-link']=sun;
   tour.querySelector('.tour-progress').children.a=Array.from({length:6},node);
   tour.querySelector('canvas').dataset.engine='engine.js';
   document.querySelector('.album-view').children.button=[node(),node(),node()];
   function Audio(path){const sound=node();sound.src=path;audio.push(sound);return sound}
-  vm.runInNewContext(code,{document,window,HTMLElement:{prototype:{inert:false}},scrollY:0,
+  const frames=[], pending=[];
+  let stamp=0, id=0;
+  window.udoBuild=canvas=>{
+    assert.equal(canvas,tour.children.canvas);
+    return {
+      ready:true,dispose(){},
+      frame(position,time){frames.push({position,time})}
+    };
+  };
+  const scope={document,window,HTMLElement:{prototype:{inert:false}},scrollY:0,
     location:{hash:''},Audio,matchMedia:()=>pref,navigator:{connection:network},
-    requestAnimationFrame:()=>1,setTimeout:()=>1,clearTimeout(){}});
-  return {document,window,audio,scripts,motion:tour.children['.motion'],listen:tour.children['.listen']};
+    requestAnimationFrame(fn){pending.push(fn);return ++id},
+    performance:{now:()=>stamp},setTimeout:()=>1,clearTimeout(){}};
+  vm.runInNewContext(code,scope);
+  function tick(count){
+    const before=frames.length;
+    for(let i=0;i<count;i++){
+      stamp+=1000/120;
+      for(const fn of pending.splice(0))fn(stamp);
+    }
+    return frames.slice(before);
+  }
+  function scroll(page){
+    scope.scrollY=page*720;
+    window.events.scroll();
+  }
+  return {document,window,audio,scripts,tick,scroll,frames,tour,motion:tour.children['.motion'],listen:tour.children['.listen']};
 }
+
+// Count calls to the actual scheduler. This checks the dispatch rate, not GPU throughput.
+function checkResponse(){
+  const f=test();
+  for(const panel of f.tour.children['.journey-stop']){
+    assert.equal(panel.querySelector('.glass').onclick,undefined,'storefront must follow the link');
+    assert.equal(typeof panel.children['.see'][0].onclick,'function','album button opens the photos');
+  }
+  f.scripts[0].onload();
+  f.tick(2);
+  const idle=f.tick(120);
+  assert.equal(idle.length,120,'a 120 Hz display should receive every animation callback');
+  assert(idle.every(({position})=>position===0));
+  assert(idle.every(({time},i)=>!i||time>idle[i-1].time));
+  for(const end of [1,2,3,4,0]){
+    const start=f.frames.at(-1).position, direction=Math.sign(end-start);
+    f.scroll(end);
+    const path=f.tick(360).map(frame=>frame.position);
+    assert.equal(path.length,360,'a scroll should keep rendering at 120 Hz');
+    assert(path.every((p,i)=>p>=0&&p<=4&&direction*(p-(i?path[i-1]:start))>=-1e-7),'unexpected reversal');
+    assert(path.filter(p=>p!==start&&p!==end).length>15,'should interpolate across intermediate positions');
+    assert(Math.abs(path.at(-1)-end)<.001,'failed to settle on stop '+end);
+  }
+  f.motion.onclick();
+  f.tick(2);
+  assert.equal(f.tick(12).length,0,'pause should stop animation callbacks');
+  f.scroll(2);
+  assert.equal(f.tick(1)[0].position,2,'paused tour can navigate without moving');
+  f.motion.onclick();
+  assert.equal(f.tick(24).length,24,'resume should restart animation');
+}
+
 (async()=>{
   for(const flag of [{reduced:true},{saveData:true},{effectiveType:'2g'},{effectiveType:'slow-2g'}]){
     const f=test(flag);
@@ -90,6 +179,7 @@ function test({reduced=false,saveData=false,effectiveType='4g'}={}) {
     f.motion.onclick();assert.equal(f.scripts[0].src,'engine.js');
     f.motion.onclick();assert.equal(f.motion.attrs['aria-pressed'],'false');
   }
+  checkResponse();
   const f=test();
   assert.equal(f.scripts.length,1);assert.equal(f.audio.length,0);
   await f.listen.onclick();assert(f.audio[0].loop && !f.audio[0].paused);
@@ -98,5 +188,5 @@ function test({reduced=false,saveData=false,effectiveType='4g'}={}) {
   await f.listen.onclick();f.window.events.pagehide();assert(f.audio[0].paused);
   f.window.events.pageshow();assert.equal(f.scripts.length,1);
   f.scripts[0].onerror();assert(f.motion.hidden);
-  console.log('PASS: island only, 4 stops and links, 2 silent fast-start videos, 5 posters, low data, reduced motion, opt-in audio, bfcache and fallback.');
+  console.log('PASS: island only, 4 stops, partner, ferry and about links, simulated 120 Hz scroll and pause, 2 silent fast-start videos, 5 posters, low data, reduced motion, opt-in audio, bfcache and fallback.');
 })().catch(e=>{console.error(e);process.exitCode=1});

@@ -6,7 +6,7 @@
   const all=(q,root=tour)=>Array.from(root.querySelectorAll(q)), get=(q,root=tour)=>root.querySelector(q);
   const stage=get('.stage'), title=get('.opening'), pins=get('.tour-pins'), places=all('.journey-stop');
   const marks=all('.tour-mark'), canvas=get('canvas'), first=get('.start-tour'), nav=get('.tour-progress');
-  const trips=document.querySelector('.trip-popup');
+  const trips=document.querySelector('.trip-popup'), about=document.querySelector('.sun-card'), sun=get('.sun-link');
   const view=document.querySelector('.album-view'), body=get('.album-body',view), slider=get('.gallery-control',view);
   const reduced=matchMedia('(prefers-reduced-motion: reduce)'), conn=navigator.connection;
   const eco=()=>conn?.saveData || /^(slow-)?2g$/.test(conn?.effectiveType||'');
@@ -14,7 +14,7 @@
   const clamp=(a,l=0,h=1)=>Math.max(l,Math.min(h,a));
   let dwell=0, current=-1, pos=0, target=0, active=true, world, requested=false, failed=false;
   let px=0,py=0,dx=0,dy=0, time=1,last=0, raf=0, visible=true, busy=false;
-  let step=1,origin=0, smooth=0, shown=-1;
+  let step=1,origin=0, velocity=0, shown=-1;
   let moving=!reduced.matches&&!eco(), waves=null, foam=null, lastCue=-4000, selectedVideo;
   // Real readable anchors stay on articles without JS. Enhance them to scroll positions.
   marks.forEach((m,i)=>{places[i].removeAttribute('id');m.id=m.dataset.key});
@@ -45,7 +45,7 @@
     }catch{status.textContent='파도 소리를 재생할 수 없어요.'}
   };
   function movie(){
-    const play=visible&&!trips?.open&&moving&&!busy&&current>0&&(world||view.open)?get('video',view.open?view:places[current-1]):null;
+    const play=visible&&!about.open&&!trips?.open&&moving&&!busy&&current>0&&(world||view.open)?get('video',view.open?view:places[current-1]):null;
     if(play===selectedVideo)return;
     selectedVideo?.pause();selectedVideo=play;
     if(!play)return;
@@ -58,14 +58,14 @@
     clearTimeout(dwell);
     selectedVideo?.pause();selectedVideo=null;
     dwell=setTimeout(()=>{
-      if(!visible||view.open||trips?.open)return;
+      if(!visible||view.open||about.open||trips?.open)return;
       if(was>=0&&waves&&!waves.paused&&performance.now()-lastCue>2600&&moving){
         foam.currentTime=0;foam.play().catch(()=>{});lastCue=performance.now()
       }
       movie();
     },210);
     const focus=document.activeElement;
-    const refocus=focus===first||pins.contains(focus)||places.some(p=>p.contains(focus))||(!i&&nav.contains(focus));
+    const refocus=focus===first||focus===sun||pins.contains(focus)||places.some(p=>p.contains(focus))||(!i&&nav.contains(focus));
     first.hidden=i!==0;nav.hidden=i===0;
     [pins,title].forEach(el=>{el.classList.toggle('away',!!i);el.inert=!!i});
     places.forEach((item,n)=>{
@@ -83,7 +83,7 @@
     const opacity=1-f*f*(3-2*f);
     if(!i){
       title.style.opacity=pins.style.opacity=opacity;
-      pins.inert=opacity<.2;
+      title.inert=pins.inert=opacity<.2;
       title.style.transform='translateY('+(-f*28)+'px)';
     }else{
       const panel=places[i-1];
@@ -100,25 +100,24 @@
   }
   function frame(stamp){
     raf=0;if(!visible)return;
-    const dt=clamp((stamp-last)/1000,.001,.068);
-    if(trips?.open||view.open)return;
-    const cruising=Math.abs(target-pos)<.0001&&Math.abs(dx-px)+Math.abs(dy-py)<.004;
-    if(moving&&cruising&&dt<.014)return queue();
+    if(trips?.open||about.open||view.open)return;
+    // Consume every display callback, including 120/144 Hz. Only the initial
+    // frame after a suspended tab uses a nominal time step.
+    const dt=last?clamp((stamp-last)/1000,0,.06):1/120;
     last=stamp;
-    if(moving&&!busy&&!view.open)time+=dt;
-    // Two cascaded low-pass filters suppress wheel notches. Integrating the
-    // response over real frame time avoids any frame-count dependent snapping.
-    const decay=Math.exp(-15*dt);
-    const next=target+((pos-target)+(smooth-target)*15*dt)*decay;
-    // Fast flicks and keyboard jumps need enough intermediate frames for
-    // remounting. Longer jumps may cross multiple stores without stopping.
-    const stride=dt*(1.30+1.94*Math.abs(target-pos));
-    pos+=clamp(next-pos,-stride,stride);
-    smooth=pos+clamp(target+(smooth-target)*decay-pos,-.22,.22);
+    if(moving&&!busy)time+=dt;
+    // Analytic critically damped spring. Bound the velocity, not the target,
+    // so rapid wheel events can be reversed without jumping to another stop.
+    const error=pos-target, rate=12.5, decay=Math.exp(-rate*dt);
+    const impulse=velocity+rate*error;
+    const next=target+(error+impulse*dt)*decay;
+    const limit=1.25+Math.min(1.7,Math.abs(error)*.67);
+    velocity=clamp((velocity-impulse*rate*dt)*decay,-limit,limit);
+    pos=clamp(pos+clamp(next-pos,-limit*dt,limit*dt),0,4);
     const speed=1-Math.exp(-8*dt);
     px+=speed*(dx-px);py+=speed*(dy-py);
-    if(Math.abs(pos-target)<.0001&&Math.abs(smooth-target)<.0001)pos=smooth=target;
-    if(!moving||reduced.matches){pos=smooth=Math.round(target);px=py=0}
+    if(Math.abs(pos-target)<.00005&&Math.abs(velocity)<.001){pos=target;velocity=0}
+    if(!moving||reduced.matches){pos=Math.round(target);velocity=px=py=0}
     show(pos);
     if(world){
       try{
@@ -138,7 +137,7 @@
     const fraction=raw-n, inset=n===0?.02:.103;
     target=n+clamp((fraction-inset)/(1-inset-.103));
     if(!was||force||!moving){
-      pos=smooth=moving&&!reduced.matches?target:Math.round(target);
+      velocity=last=0;pos=moving&&!reduced.matches?target:Math.round(target);
       show(pos);movie()
     }
     if(moving&&!world&&!failed&&!requested)requestWorld();
@@ -156,7 +155,7 @@
     script.src=canvas.dataset.engine;
     script.onload=()=>{
       try{
-        world=window.udoBuild(canvas);
+        world=window.udoBuild(canvas,queue);
         movie();queue()
       }catch{stopGraphics()}
     };
@@ -178,6 +177,19 @@
     dx=(e.clientX/innerWidth-.5)*.93;dy=(e.clientY/innerHeight-.5)*.85;queue()
   });
   stage.addEventListener('pointerleave',()=>{dx=dy=0;queue()});
+  sun.setAttribute('aria-haspopup','dialog');
+  sun.addEventListener('click',e=>{
+    if(e.metaKey||e.ctrlKey||e.shiftKey||e.altKey||e.button!==0)return;
+    e.preventDefault();about.showModal();about.scrollTop=0;movie();
+  });
+  get('button',about).onclick=()=>about.close();
+  about.addEventListener('click',e=>{
+    if(e.target.closest('a')){about.close();return}
+    if(e.target!==about)return;
+    const r=about.getBoundingClientRect();
+    if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)about.close();
+  });
+  about.addEventListener('close',()=>{last=0;movie();queue()});
   let album,owner,page=0;
   function slide(index){
     const frames=all('figure',album);
@@ -195,7 +207,7 @@
     body.append(slider);owner.append(album);busy=false;last=0;all('figure',album).forEach(f=>f.hidden=false);movie();measure(true);queue()
   });
   places.forEach(item=>{
-    for(const b of all('.see,.glass',item)){
+    for(const b of all('.see',item)){
       b.hidden=false;
       b.onclick=()=>{
         owner=item;album=get('.album',item);
