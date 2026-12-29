@@ -425,8 +425,11 @@ const cars=Array.from({length:5},()=>createFami(kit,scene,0,.86,0,.51,0,true));
 const roadCurve = new T.CatmullRomCurve3(Array.from({length:80},(_,i)=>new V(...road(-i*TAU/80,1.056))),true);
 roadCurve.arcLengthDivisions=600;
 const lap=roadCurve.getLength(),tangent=new V();
+// Camera depth and the four poses differ. Keep the whole character and
+// scooter close to 22% of the usable landscape shot at each shop.
+const stopScale=[.48,.48,.40,.39,.38];
 const driveWay = new T.CatmullRomCurve3([
- new V(-12.31,.865,2.55),new V(-8.93,.865,5.16),new V(-3.16,.865,6.12),
+ new V(-12.31,.865,2.55),new V(-8.93,.865,5.16),new V(-3.16,.865,6.91),
  new V(2.81,.865,5.72),new V(7.83,.865,4.04)
 ]);
 // A paved scooter path curves behind the lane used by passing Famis.
@@ -699,7 +702,8 @@ function frame(p,t,px=0,py=0,force=false,intent=p,shade=T.MathUtils.smootherstep
  // In the close-up the rider waits in the lane below the display. Grow
  // gently between stops to keep the scooter legible when the lens pulls out.
  const close=T.MathUtils.smootherstep(p,.08,.85);
- const riderScale=mix(.62,.242+.065*moving,close);
+ const waiting=mix(stopScale[n],stopScale[n+1],f);
+ const riderScale=mix(.62,waiting+.065*moving,close);
  driveWay.getPoint((n+ride)/4,ttol.root.position);
  driveWay.getTangent((n+ride)/4,tangent);
  ttol.root.scale.setScalar(riderScale);

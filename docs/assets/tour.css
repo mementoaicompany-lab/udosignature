@@ -200,6 +200,19 @@ html:has(.album-view[open]){overflow:hidden}
 .frames{touch-action:pan-y pinch-zoom}
 
 .on:not(.is-3d) .journey-stop>.album video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+/* Keep the host in the storefront if a low-power device uses the 2D view.
+   The full photo viewer has no character overlay. */
+.port-1{--host:url(udo/coco-still.webp)}
+.port-2{--host:url(udo/cafe-still.webp)}
+.port-3{--host:url(udo/seomsonai-still.webp)}
+.port-4{--host:url(udo/hundertwasser-still.webp)}
+.on:not(.is-3d) .journey-stop>.album::after{
+ content:"";position:absolute;bottom:14svh;right:5%;height:25svh;
+ aspect-ratio:336/300;background:var(--host) center/contain no-repeat;pointer-events:none
+}
+@media(max-aspect-ratio:1.04/1),(max-width:759px) and (orientation:portrait){
+ .on:not(.is-3d) .journey-stop>.album::after{height:min(16svh,34vw);bottom:12%}
+}
 .frames .film-note{display:none}
 .frames video.loaded+figcaption .film-note{display:inline}
 @media(min-width:760px) and (max-aspect-ratio:1.04/1){
