@@ -17,7 +17,7 @@
   let dwell=0, current=-1, pos=0, target=0, active=true, world, requested=false, failed=false;
   let px=0,py=0,dx=0,dy=0, time=1,last=0, raf=0, visible=true, busy=false;
   let step=1,origin=0, velocity=0, shown=-1;
-  let moving=!reduced.matches&&!eco(), waves=null, foam=null, lastCue=-4000, selectedVideo;
+  let moving=!reduced.matches&&!eco(), waves=null, foam=null, lastCue=-4000;
   let leg=null, shade=0, chosen=null, sunset=false;
   // Drive the actual scroll position. A wheel, swipe or key can take over
   // where the camera is without toggling scroll snap or locking the body.
@@ -173,19 +173,50 @@
   window.addEventListener('touchend',unlock,{capture:true,passive:true});
   window.addEventListener('keydown',unlock,true);
   startSound();
+  // The island and the gallery share a single decoder per store. Load after
+  // the posters, stagger the overview, and pause everything off camera.
+  const films=places.map(place=>get('video',place));
+  const pending=new Map();
+  function halt(film){
+    clearTimeout(pending.get(film));
+    pending.delete(film);
+    if(!film.paused)film.pause();
+  }
+  function startFilm(film){
+    pending.delete(film);
+    if(!film.paused||film.error)return;
+    film.muted=true;
+    if(!film.getAttribute('src'))film.src=film.dataset.film;
+    film.play().then(()=>film.classList.add('loaded')).catch(()=>{
+      if(film.paused)film.classList.remove('loaded');
+    });
+  }
   function movie(){
-    const play=visible&&!about.open&&!inquiry.open&&!trips?.open&&moving&&!busy&&current>0&&(world||view.open)?get('video',view.open?view:places[current-1]):null;
-    if(play===selectedVideo)return;
-    selectedVideo?.pause();selectedVideo=play;
-    if(!play)return;
-    if(!play.getAttribute('src'))play.src=play.dataset.film;
-    play.muted=true;
-    play.play().then(()=>play.classList.add('loaded')).catch(()=>play.classList.remove('loaded'));
+    const active=visible&&!about.open&&!inquiry.open&&!trips?.open&&moving&&!busy&&
+      (world?.ready||view.open);
+    // Limit parallel 1440px decodes on constrained devices. Each stop still
+    // gets the original full-resolution clip when it comes into focus.
+    const wide=active&&!view.open&&current===0&&!eco()&&
+      !/3g/.test(conn?.effectiveType||'')&&!(navigator.deviceMemory<=4)&&
+      !(navigator.hardwareConcurrency<=4);
+    films.forEach((film,i)=>{
+      if(!film)return;
+      if(!active||(!wide&&i!==current-1))return halt(film);
+      if(wide){
+        if(!pending.has(film)&&film.paused)
+          pending.set(film,setTimeout(()=>startFilm(film),350+i*325));
+      }else{
+        clearTimeout(pending.get(film));
+        startFilm(film);
+      }
+    });
   }
   function switchTo(i){
     const was=current;current=i;
     clearTimeout(dwell);
-    selectedVideo?.pause();selectedVideo=null;
+    films.forEach((film,index)=>{
+      if(film&&index!==i-1)halt(film);
+    });
     dwell=setTimeout(()=>{
       if(!visible||view.open||about.open||inquiry.open||trips?.open)return;
       if(was>=0&&waves&&!waves.paused&&performance.now()-lastCue>2600&&moving){
@@ -257,7 +288,7 @@
         world.frame(pos,time,px,py,false,target,shade);
         if(world.ready&&!tour.classList.contains('is-3d')){
           tour.classList.add('is-3d');
-          golden.hidden=false;golden.title=lightLabel.textContent;rideState()
+          golden.hidden=false;golden.title=lightLabel.textContent;rideState();movie()
         }
       }catch(e){console.warn('Using the island postcards.',e);stopGraphics();return}
     }
@@ -293,7 +324,7 @@
     script.onload=()=>{
       try{
         world=window.udoBuild(canvas,queue);
-        movie();queue()
+        queue()
       }catch{stopGraphics()}
     };
     script.onerror=stopGraphics;
@@ -303,7 +334,7 @@
   function change(on){
     cancel();moving=on;rideState();tour.classList.toggle('running',on);press(motion,on);
     motion.title=on?'애니메이션 멈추기':'애니메이션 시작';
-    if(!on){selectedVideo?.pause();selectedVideo=null;foam?.pause()}
+    if(!on)foam?.pause();
     measure(true);movie();
   }
   motion.hidden=false;motion.onclick=()=>change(!moving);

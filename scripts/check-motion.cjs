@@ -51,8 +51,9 @@ function poster(name,limit) {
   assert(file.length<limit,path+' size');
 }
 for(const name of ['mobile','square','wide']) poster(name,380000);
-assert.equal((html.match(/<video\b/g)||[]).length,2);
-for (const [i,name] of ['car','cafe'].entries()) {
+assert.equal((html.match(/<video\b/g)||[]).length,4);
+assert.equal(new Set(stops.map(s=>s.movie)).size,4);
+for (const [i,{movie:name,photos}] of stops.entries()) {
   const src='/assets/ride/'+name+'.mp4';
   const video=panels[i][2].match(/<video\b[^>]*>/)[0];
   for(const attr of ['muted','playsinline','loop','preload="none"','data-film="'+src+'"']) {
@@ -60,10 +61,10 @@ for (const [i,name] of ['car','cafe'].entries()) {
   }
   assert.doesNotMatch(video,/\s(?:src=|autoplay\b)/);
   const movie=fs.readFileSync('docs'+src);
-  assert(movie.length<650000,src+' size');
+  assert(movie.length<3*1024*1024,src+' size');
   assert(movie.indexOf('moov')>0 && movie.indexOf('moov')<movie.indexOf('mdat'),src+' fast start');
   assert(movie.includes('vide') && !movie.includes('soun'),src+' silent video');
-  poster(name,110000);
+  poster(photos[0][0],i<2?110000:315000);
 }
 
 // Small DOM stand-ins for independent piano and surf, autoplay and gesture recovery, visibility, play/pause and low-data fallback.
@@ -94,7 +95,7 @@ function test({reduced=false,saveData=false,effectiveType='4g',blocked=false,mut
     const place=node();
     place.querySelector('.glass').href=destinations[i];
     place.children['.see']=[node()];
-    if(i<2)place.querySelector('video').dataset.film='/assets/ride/'+['car','cafe'][i]+'.mp4';
+    place.querySelector('video').dataset.film='/assets/ride/'+stops[i].movie+'.mp4';
     return place;
   });
   const pins=tour.querySelector('.tour-pins');
@@ -122,7 +123,7 @@ function test({reduced=false,saveData=false,effectiveType='4g',blocked=false,mut
     if(blocked){const play=sound.play;sound.play=function(){this.play=play;return Promise.reject({name:'NotAllowedError'})}}
     return sound;
   }
-  const frames=[], pending=[];
+  const frames=[], pending=[], timers=new Map();
   let stamp=0, id=0;
   window.udoBuild=canvas=>{
     assert.equal(canvas,tour.children.canvas);
@@ -134,13 +135,15 @@ function test({reduced=false,saveData=false,effectiveType='4g',blocked=false,mut
   const scope={document,window,HTMLElement:{prototype:{inert:false}},scrollY:0,
     location:{hash:''},Audio,matchMedia:()=>pref,navigator:{connection:network},
     requestAnimationFrame(fn){pending.push(fn);return ++id},
-    performance:{now:()=>stamp},setTimeout:()=>1,clearTimeout(){}};
+    performance:{now:()=>stamp},setTimeout(fn,ms){timers.set(++id,{fn,due:stamp+ms});return id},
+    clearTimeout(key){timers.delete(key)}};
   window.scrollTo=({top})=>{scope.scrollY=top;window.events.scroll()};
   vm.runInNewContext(code,scope);
   function tick(count){
     const before=frames.length;
     for(let i=0;i<count;i++){
       stamp+=1000/120;
+      for(const [key,timer] of timers)if(timer.due<=stamp){timers.delete(key);timer.fn()}
       for(const fn of pending.splice(0))fn(stamp);
     }
     return frames.slice(before);
@@ -215,6 +218,27 @@ function checkResponse(){
     f.motion.onclick();assert.equal(f.motion.attrs['aria-pressed'],'false');
   }
   checkResponse();
+  const screens=test();
+  const films=screens.tour.children['.journey-stop'].map(place=>place.querySelector('video'));
+  const playing=()=>films.map(f=>!f.paused);
+  assert(films.every(f=>!f.src));
+  screens.scripts[0].onload();
+  screens.tick(16);
+  assert(films.every(f=>!f.src),'poster first');
+  screens.tick(180);
+  assert(playing().every(Boolean),'overview has four films');
+  for(const [i,stop] of stops.entries()){
+    screens.scroll(i+1);screens.tick(250);
+    assert.deepEqual(playing(),films.map((_,j)=>j===i),'only focused film '+i);
+    assert.equal(films[i].src,'/assets/ride/'+stop.movie+'.mp4');
+    assert(films[i].muted);
+  }
+  screens.motion.onclick();assert(films.every(f=>f.paused));
+  screens.motion.onclick();assert(!films[3].paused);
+  screens.window.events.pagehide();assert(films.every(f=>f.paused));
+  const slower=test({effectiveType:'3g'});
+  slower.scripts[0].onload();slower.tick(200);
+  assert(slower.tour.children['.journey-stop'].every(place=>!place.querySelector('video').src));
   const f=test();
   await new Promise(setImmediate);
   assert.equal(f.scripts.length,1);
@@ -245,5 +269,5 @@ function checkResponse(){
   await quiet.listen.onclick();assert(!quiet.audio[0].paused);
   quiet.window.events.pagehide();assert(quiet.audio[0].paused);
   f.scripts[0].onerror();assert(f.motion.hidden);
-  console.log('PASS: island only, 4 stops, partner, ferry and about links, simulated 120 Hz scroll and pause, 2 silent fast-start videos, 5 posters, low data, reduced motion, independent piano and surf, autoplay and gesture recovery, bfcache and fallback.');
+  console.log('PASS: island only, 4 stops, partner, ferry and about links, simulated 120 Hz scroll and pause, 4 silent fast-start videos, 7 posters, low data, reduced motion, independent piano and surf, autoplay and gesture recovery, bfcache and fallback.');
 })().catch(e=>{console.error(e);process.exitCode=1});

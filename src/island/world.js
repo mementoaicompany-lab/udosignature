@@ -206,6 +206,8 @@ for(let i=0;i<3;i++){
 }
 // Tourist kiosks are miniature open-air cinemas. Their front faces hold the actual stories.
 const boards=[],fronts=[];
+// Use the exact encoded film aspect. Keep the awning outside the image.
+const screenW=3.68, screenH=screenW*9/16;
 function sign(g,x,y,z,w,h,text,color,fg=white){
  const can=document.createElement('canvas');can.width=660;can.height=146;
  let ctx=can.getContext('2d');ctx.fillStyle=color;ctx.fillRect(0,0,660,146);
@@ -227,12 +229,12 @@ function shop(i){
  box(g,0,2.86,0,4.86,.29,2.6,c,.1);
  for(let j=-6;j<=6;j++){
   const cc=j%2?white:c;
-  box(g,j*.37,2.74,1.348,.372,.13,.84,cc).rotation.x=.26;
-  cyl(g,j*.37,2.62,1.76,.185,.071,cc).rotation.x=PI/2
+  box(g,j*.37,2.785,1.314,.372,.13,.76,cc).rotation.x=.26;
+  cyl(g,j*.37,2.724,1.69,.185,.071,cc).rotation.x=PI/2
  }
- box(g,0,1.42,1.20,3.93,2.185,.18,ink,.108);
+ box(g,0,1.44,1.29,3.93,2.22,.28,ink,.108);
  box(g,0,.338,1.33,4.14,.14,.31,'#ffd687',.05);
- const b=group(g,0,1.42,1.303);boards.push(b);
+ const b=group(g,0,1.44,1.441);boards.push(b);
  box(g,0,3.12,.915,3.28,.72,.29,white,.11);
  box(g,0,3.12,1.07,3.11,.59,.085,c,.042);
  sign(g,0,3.12,1.116,2.85,.545,['코코나라','달콤아재','섬소나이','훈데르트바서'][i],c,i===1?'#472914':white);
@@ -424,8 +426,8 @@ const roadCurve = new T.CatmullRomCurve3(Array.from({length:80},(_,i)=>new V(...
 roadCurve.arcLengthDivisions=600;
 const lap=roadCurve.getLength(),tangent=new V();
 const driveWay = new T.CatmullRomCurve3([
- new V(-12.31,.865,2.55),new V(-9.55,.865,4.88),new V(-4.34,.865,6.02),
- new V(1.92,.865,5.65),new V(7.87,.865,4.04)
+ new V(-12.31,.865,2.55),new V(-8.93,.865,5.16),new V(-3.16,.865,6.12),
+ new V(2.81,.865,5.72),new V(7.83,.865,4.04)
 ]);
 // A paved scooter path curves behind the lane used by passing Famis.
 function walk(a,offset,y){
@@ -500,28 +502,50 @@ pack(fixed);
 const imgs=['car','two','som-lift-900','park-blue-1580'];
 let ready=0,invalid=true;
 const loader=new T.TextureLoader();
-const features=[];
-function cover(texture,aspect=1.818){
- const pic=texture.image;let a=(pic.videoWidth||pic.width)/(pic.videoHeight||pic.height);
- texture.colorSpace=T.SRGBColorSpace;texture.repeat.set(Math.min(1,aspect/a),Math.min(1,a/aspect));
- texture.offset.set((1-texture.repeat.x)/2,(1-texture.repeat.y)*.46);
- texture.anisotropy=4;return texture
+const films=[...document.querySelectorAll('.journey-stop')].map(place=>place.querySelector('video[data-film]'));
+const mediaEvents=new AbortController(),textures=[];
+function cover(texture){
+ const pic=texture.image;
+ const scale=(pic.videoWidth||pic.width)/(pic.videoHeight||pic.height)/(screenW/screenH);
+ texture.colorSpace=T.SRGBColorSpace;
+ texture.repeat.set(Math.min(1,1/scale),Math.min(1,scale));
+ texture.offset.set((1-texture.repeat.x)/2,(1-texture.repeat.y)/2);
+ if(!texture.isVideoTexture)texture.anisotropy=4;
+ return texture;
 }
-for(let [i,g] of boards.entries()){
- const m=new T.MeshBasicMaterial({color:0xffffff});
- const face=put(g,new T.PlaneGeometry(3.76,2.04),m,0,0,0);face.castShadow=face.receiveShadow=false;
- let pic=loader.load('/assets/ride/'+imgs[i]+'.webp',t=>{cover(t);ready++;invalid=true},undefined,()=>{ready++;invalid=true});
- m.map=pic;
- if(i>1){
-   // Project a silent, slow second shot onto the restaurant and the park.
-   const layer=new T.MeshBasicMaterial({transparent:true,opacity:0,depthWrite:false});
-   const alt=put(g,face.geometry,layer,0,0,.006);alt.castShadow=alt.receiveShadow=false;alt.visible=false;
-   features.push({i,alt,layer,started:-1,path:i===2?'som-pizza-900':'park-dusk-1580'})
+for(const [i,g] of boards.entries()){
+ const material=new T.MeshBasicMaterial({fog:false,toneMapped:false});
+ const face=put(g,new T.PlaneGeometry(screenW,screenH),material,0,0,0);
+ face.castShadow=face.receiveShadow=false;
+ const still=loader.load('/assets/ride/'+imgs[i]+'.webp',t=>{cover(t);ready++;invalid=true},undefined,()=>{ready++;invalid=true});
+ material.map=still;
+ textures.push(still);
+ const film=films[i];
+ if(!film)continue;
+ // A paused video keeps the exact frame. A missing, denied or failed film
+ // leaves the local poster visible. Three tracks decoded frames via rVFC.
+ let texture;
+ function bind(){
+   if(!film.videoWidth||!film.videoHeight||film.readyState<2)return;
+   if(!texture){
+     texture=cover(new T.VideoTexture(film));
+     textures.push(texture);
+   }
+   texture.needsUpdate=true;
+   if(material.map!==texture){
+     material.map=texture;
+     material.needsUpdate=true;
+   }
+   invalid=true;
  }
- const movie=i<2&&document.querySelector('video[data-film="/assets/ride/'+['car','cafe'][i]+'.mp4"]');
- let video;
- if(movie){movie.addEventListener('playing',()=>{if(!video)video=cover(new T.VideoTexture(movie));if(i===1)video.offset.y=.05;m.map=video;invalid=true})}
-
+ const options={signal:mediaEvents.signal};
+ film.addEventListener('playing',bind,options);
+ film.addEventListener('error',()=>{
+   material.map=still;
+   material.needsUpdate=invalid=true;
+   redraw?.();
+ },options);
+ if(!film.paused)bind();
 }
 let w=0,h=0,small,fit,centerY;
 const el=canvas.parentElement;
@@ -554,11 +578,13 @@ function placeHit(anchor,mesh,x0,y0,z0,x1,y1,z1){
  }
 }
 const configs=[];
+const letters=[...stage.querySelectorAll('.story-letter')];
+const pad=(v,a,b)=>Math.min(b,Math.max(a,v));
 let portrait;
 function size(){
  w=el.clientWidth;h=el.clientHeight;
- portrait=w/h<1.04;small=w<760&&h>510||portrait;
- gl.setPixelRatio(Math.min(window.devicePixelRatio||1,1.55,Math.sqrt(1620000/(w*h))));
+ portrait=w/h<=1.04;small=(w<760||portrait)&&!(h<=510&&w>h);
+ gl.setPixelRatio(Math.min(window.devicePixelRatio||1,small?2:1.8,Math.sqrt(2450000/(w*h))));
  gl.setSize(w,h,false);
  camera.aspect=aspect.value=w/h;
  let ratio=w/h;
@@ -567,10 +593,23 @@ function size(){
  centerY=small?.582:h<511?.538:.58;
  fit=Math.max(35.9,(small?47.5:55)/ratio);
  configs[0]=[0,2.08,.35,fit,0,small?.605:.38,small?.5:.538,centerY];
- for(let [i,f] of fronts.entries()){
-  boards[i].getWorldPosition(point);
-  const d=(small?Math.max(19.6,9.76/ratio):Math.max(12.85,16.8/ratio))*(i===3?1.1:1);
-  configs[i+1]=[point.x,point.y+.67,point.z+(i===0?1.18:.68),d,[.16,-.03,-.17,-.355][i],.302,small?.5:.692,small?(h<660?.263:.295):(i===3?.485:.50)]
+ // Letter heights vary with Korean line wrapping, browser zoom and font
+ // availability. Fit to the real space, on resize only. Leave room for
+ // the shop sign above and the scooter path below the video.
+ for(const [i,front] of fronts.entries()){
+   boards[i].getWorldPosition(point);
+   const letter=letters[i];
+   const top=small?Math.max(56,h*.064):Math.max(20,h*.043);
+   const bottom=small ? (letter.offsetTop-15) : Math.min(h*.884,h-68);
+   const free=Math.max(125,bottom-top);
+   const maxWidth=small?w*.806:Math.min(w*.426,(w-letter.offsetLeft-letter.offsetWidth)*.78);
+   const scale=Math.max(1,Math.min(maxWidth/screenW,free/5.03));
+   const yaw=front.rotation.y;
+   const center=small?.5:pad((w+letter.offsetLeft+letter.offsetWidth)/2/w,.69,.733);
+   const height=small?(top+free*.495)/h:(top+free*.499)/h;
+   // A longer lens reduces perspective expansion on the road. Both the
+   // shop and its small foreground host can now fit a portrait viewport.
+   configs[i+1]=[point.x,point.y,point.z,h/(2*scale*Math.tan(12*PI/180)),yaw,.213,center,height]
  }
  invalid=true
 }
@@ -589,6 +628,7 @@ function frame(p,t,px=0,py=0,force=false,intent=p,shade=T.MathUtils.smootherstep
  const [x,y,z,d,a,b,X,Y]=configs[n].map((v,k)=>mix(v,configs[n+1][k],f));
  const fly=4*f*(1-f),az=a+.031*px,ang=b+.074*fly+py*.016;
  const range=(n>0?d+2.05*fly:Math.exp(mix(Math.log(configs[0][3]),Math.log(configs[1][3]),f))+.78*fly);
+ camera.fov=mix(38,24,n===0?f:1);
  camera.position.set(x+range*cos(ang)*sin(az),y+range*sin(ang),z+range*cos(ang)*cos(az));
  camera.lookAt(x,y,z);
  camera.setViewOffset(w,h,w*(.5-X),h*(.5-Y),w,h);
@@ -607,18 +647,6 @@ function frame(p,t,px=0,py=0,force=false,intent=p,shade=T.MathUtils.smootherstep
    aerostat.quaternion.copy(camera.quaternion);
    aerostat.rotateZ(.085*sin(.73*t)-.082);
    aerostat.rotateY(.24*sin(.48*t));
- }
- for(const shot of features){
-   const {i,alt,layer}=shot;
-   if(Math.abs(p-i-1)>.34){alt.visible=false;shot.started=-1;continue}
-   if(shot.started<0)shot.started=t;
-   const u=(t-shot.started)%10;
-   if(u>1.25&&!shot.loading&&!shot.unavailable){
-     shot.loading=true;
-     loader.load('/assets/ride/'+shot.path+'.webp',map=>{layer.map=cover(map);layer.needsUpdate=true;invalid=true},undefined,()=>{shot.loading=false;shot.unavailable=true})
-   }
-   layer.opacity=T.MathUtils.smootherstep(u,3.4,4.55)*(1-T.MathUtils.smootherstep(u,8,9.15));
-   alt.visible=!!layer.map&&layer.opacity>.002;
  }
  for(const [i,m] of lights.entries()){
    m.visible=evening.value>.32;
@@ -668,12 +696,15 @@ function frame(p,t,px=0,py=0,force=false,intent=p,shade=T.MathUtils.smootherstep
  const stop=Math.round(p), delta=Math.abs(p-stop);
  const moving=4*ride*(1-ride);
  const parked=1-T.MathUtils.smoothstep(moving,.003,.58);
- const riderScale=mix(.62,small?.85:.79,T.MathUtils.smoothstep(p,0,1))-.086*moving;
+ // In the close-up the rider waits in the lane below the display. Grow
+ // gently between stops to keep the scooter legible when the lens pulls out.
+ const close=T.MathUtils.smootherstep(p,.08,.85);
+ const riderScale=mix(.62,.242+.065*moving,close);
  driveWay.getPoint((n+ride)/4,ttol.root.position);
  driveWay.getTangent((n+ride)/4,tangent);
  ttol.root.scale.setScalar(riderScale);
  ttol.root.rotation.y=mix(Math.atan2(-tangent.z,tangent.x),a-.12,parked);
- ttol.animate(t,Math.sqrt(moving),parked,mix(routeDistances[n],routeDistances[n+1],ride)/(small?.79:.73),
+ ttol.animate(t,Math.sqrt(moving),parked,mix(routeDistances[n],routeDistances[n+1],ride)/.265,
     stop,delta,Math.abs(intent-stop));
  if(p<.5)placeHit(boat,ferry,-1.66,-.05,-.64,1.66,2.34,.64);
  if(project&&p<.5)for(let [i,[x,z]]of stops.entries()){
@@ -684,16 +715,16 @@ function frame(p,t,px=0,py=0,force=false,intent=p,shade=T.MathUtils.smootherstep
  }
  if(project&&p>=.5){
   const index=Math.max(0,Math.round(p)-1);
-  placeHit(windows[index],fronts[index],-2.25,.14,1.18,2.25,3.36,1.45);
+  placeHit(windows[index],boards[index],-screenW/2,-screenH/2,0,screenW/2,screenH/2,0);
  }
  gl.render(scene,camera)
 }
 // Resizing the drawing buffer clears it, including while animation is paused.
 const ro=new ResizeObserver(()=>{
- if(!el.clientWidth||!el.clientHeight||(el.clientWidth===w&&el.clientHeight===h))return;
+ if(!el.clientWidth||!el.clientHeight)return;
  size();redraw?.()
-});ro.observe(el);
+});ro.observe(el);letters.forEach(letter=>ro.observe(letter));
 size();
-return {frame,get ready(){return ready===4},dispose(){ro.disconnect();gl.dispose()}}
+return {frame,get ready(){return ready===4},dispose(){ro.disconnect();mediaEvents.abort();textures.forEach(t=>t.dispose());gl.dispose()}}
 }
 window.udoBuild= diorama;

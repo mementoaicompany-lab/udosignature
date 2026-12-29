@@ -4,7 +4,7 @@
     "tag":"전기차·스쿠터 대여","about":"하우목동항에서 걸어서 1분. 앞뒤로 타는 파미와 나란히 앉는 오픈카, 혼자 타는 코코 중에 골라보세요.",
     "detail":"앞뒤로 앉는 2인승은 파미예요. 운전자는 만 21~64세로 2종 보통 이상 면허가 필요해요. 차종별 이용 조건을 확인하고 매장에서 조작법을 익힌 뒤 출발하세요.",
     "note":"하우목동항에서 내려 매장까지 걸어서 약 1분이에요. 출발 전 차량 조작법과 반납 시간을 확인해 주세요.",
-    "link":"요금과 이용 조건","movie":"car",
+    "link":"요금과 이용 조건","movie":"car-v2",
     "photos":[["car","해안길을 따라 달리는 분홍 파미 · AI 연출"],["fami-white-front-side","앞뒤로 앉는 파미"],["open-pink-front-side","나란히 타는 오픈카"]]
   },
   {
@@ -12,7 +12,7 @@
     "tag":"우도땅콩 아이스크림","about":"하고수동 바다 앞에서 맛보는 우도땅콩 아이스크림. 직접 기르고 볶은 땅콩을 듬뿍 올려요.",
     "detail":"우도 모양 쿠키를 먼저 한 입 베어 물고, 남은 반쪽으로 아이스크림을 떠 드셔 보세요. 땅콩빵을 크림에 찍어 먹는 우도땅콩라떼는 겨울에만 만날 수 있어요.",
     "note":"고소한 우도땅콩과 상큼한 한라봉 중에 골라 보세요. 아이스크림은 한 컵에 6,500원이에요.",
-    "link":"메뉴와 가격","movie":"cafe",
+    "link":"메뉴와 가격","movie":"cafe-v2",
     "photos":[["cafe","바다 앞 우도땅콩과 한라봉 아이스크림 · AI 연출"],["two","두 가지 맛과 안녕 우도 쿠키 · 브랜드 화보"],["latte","겨울 한정 땅콩크림 라떼 · 브랜드 화보"]]
   },
   {
@@ -20,15 +20,15 @@
     "tag":"톳 짬뽕과 소섬피자","about":"하고수동 바다 앞, 톳을 넣어 반죽한 면 위에 새우와 홍합을 듬뿍 올려 짬뽕 한 그릇을 내요.",
     "detail":"따끈한 국물이 생각나면 해물짬뽕을 드셔 보세요. 매콤한 국물부터 맑은 국물, 부드러운 크림까지 취향에 따라 고를 수 있어요.",
     "note":"둘이 함께라면 우도땅콩을 넣은 소섬피자를 곁들여 나눠 먹어도 좋아요. 방문 전 영업시간과 주문 마감 시간을 확인해 주세요.",
-    "link":"섬소나이 안내","page":"https://seomsonai.udosignature.com/","place":"https://map.naver.com/p/entry/place/34754552",
-    "photos":[["som-lift-900","톳을 넣어 반죽한 짬뽕 면"],["som-pizza-900","짬뽕과 피자 한 상"],["som-bowl-900","해산물이 가득 담긴 짬뽕"]]
+    "movie":"seom-v2","link":"섬소나이 안내","page":"https://seomsonai.udosignature.com/","place":"https://map.naver.com/p/entry/place/34754552",
+    "photos":[["som-lift-900","톳을 넣어 반죽한 짬뽕 면 · 매장 사진으로 만든 영상"],["som-pizza-900","짬뽕과 피자 한 상"],["som-bowl-900","해산물이 가득 담긴 짬뽕"]]
   },
   {
     "id":"hundertwasser","name":"훈데르트바서파크","area":"우도 남쪽 해안","address":"우도해안길 32-12","url":"https://www.visitjeju.net/kr/detail/view?contentsid=CNTS_200000000013150",
     "tag":"미술관과 산책길","about":"파란 돔과 금빛 돔 사이로 길이 굽이쳐요. 색색의 건물을 따라 걷다가 담장 너머 우도 바다도 찾아보세요.",
     "detail":"훈데르트바서뮤지엄과 우도갤러리에서 전시를 둘러보세요. 창문 모양도, 기둥의 색도 제각각이라 걸음을 옮길 때마다 새로운 풍경이 보여요.",
     "note":"관람일의 입장 마감 시간을 확인하고, 전시를 본 뒤 바닷가 산책길을 걷는 시간도 남겨 두세요.",
-    "link":"파크 안내","nav":"훈데르트","page":"https://hundertwasser.udosignature.com/","place":"https://map.naver.com/p/entry/place/1349894872",
-    "photos":[["park-blue-1580","파란 돔 너머 우도 풍경"],["park-gold-1580","두 돔을 잇는 곡선 산책길"],["park-dusk-1580","해 질 무렵의 훈데르트바서파크"]]
+    "movie":"park-v2","link":"파크 안내","nav":"훈데르트","page":"https://hundertwasser.udosignature.com/","place":"https://map.naver.com/p/entry/place/1349894872",
+    "photos":[["park-blue-1580","파란 돔 너머 우도 풍경 · AI 연출 영상"],["park-gold-1580","두 돔을 잇는 곡선 산책길"],["park-dusk-1580","해 질 무렵의 훈데르트바서파크"]]
   }
 ]

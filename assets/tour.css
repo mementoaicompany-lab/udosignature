@@ -434,3 +434,26 @@ body[data-route=""] .mast.is-open{max-height:100dvh;overflow:auto}
  .tour-bottom{--dock:max(10px,env(safe-area-inset-bottom))}
  .tour-tools button,.tour-tools .listen,.tour-tools .golden,.tour-tools .piano{height:36px;width:36px}
 }
+
+/* The storefront link follows the projected screen. Leave the film unobstructed. */
+.on.is-3d .glass span{top:auto;bottom:calc(100% + 9px);right:-4%;width:clamp(28px,4.5svh,40px);height:auto;aspect-ratio:1}
+@media(max-width:759px),(max-aspect-ratio:1.04/1){
+ .on.is-3d .story-letter{padding:clamp(14px,2svh,23px) clamp(16px,4.6vw,27px)}
+ .on.is-3d .story-letter .where{margin-bottom:5px;padding-bottom:4px}
+ .on.is-3d .story-links{margin-top:9px}
+}
+@media(max-height:640px) and (orientation:portrait),(max-height:760px) and (max-aspect-ratio:1.04/1) and (min-width:511px){
+ .on .story-letter .where{display:none}
+ .on .story-letter .blurb{font-size:14px;line-height:1.4}
+ .on .story-letter{bottom:74px}
+ .on .story-links{gap:5px 10px}
+ .on .story-links .action{padding:8px 10px}
+ .on .story-letter .story-links>*{font-size:13px}
+}
+@media(max-height:510px) and (orientation:landscape){
+ .on.is-3d .story-letter{padding:12px 14px}
+ .on .story-letter .where{display:none}
+ .on .story-letter .story-links{margin-top:5px;gap:5px 9px}
+ .on .story-letter .story-links>*{font-size:13px;min-height:36px}
+ .on .story-letter .story-links .action{padding:7px 10px}
+}
