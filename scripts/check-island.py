@@ -83,7 +83,13 @@ for i, (stop, entry, info) in enumerate(zip(stops, items, guide['islandTour']), 
         assert '<button type="button" disabled>' in standalone and '판매 준비 중' in standalone
         assert '<form' not in standalone and 'smartstore' not in standalone
         feed=json.loads((home/'guide.json').read_text())
-        assert not feed['onlineSales']['enabled'] and feed['visitTip'] in standalone
+        body, directions = standalone.split('<section class="directions" id="visit"',1)
+        directions = directions.split('</section>',1)[0]
+        assert not feed['onlineSales']['enabled'] and feed['visitTip'] in body
+        assert f'id="directions-address">{info["address"]}</span>' in directions
+        assert re.findall(r'href="([^"]+)"',directions) == [stop['place']]
+        assert 'data-copy="directions-address"' in directions and 'id="directions-status"' in directions
+        assert 'google.com/maps' not in standalone and '비짓제주 소개' not in standalone
         assert len(feed['photos'])==3 and all((home/urlsplit(v['url']).path.lstrip('/')).is_file() for v in feed['photos'])
         structured=json.loads(re.search(r'<script type="application/ld\+json">(.*?)</script>',standalone,re.S).group(1))
         store=next(node for node in structured['@graph'] if node['@id']==stop['page']+'#place')

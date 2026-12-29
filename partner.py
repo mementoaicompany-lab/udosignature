@@ -1,10 +1,10 @@
 """Build each store from its own photos, on-site visitor guide and local menu."""
 from html import escape
-from urllib.parse import quote
 
 CONTENT = {
     'seomsonai': {
         'order': (0, 2, 1),
+        'logo_viewbox': '23 20 54 58',
         'captions': ('톳을 넣어 반죽한 면과 새우, 홍합, 전복', '매콤한 국물에 해물을 담은 우짬', '여럿이 나누기 좋은 소섬피자와 짬뽕'),
         'lead': ('바다를 담은', '톳 해물짬뽕'),
         'about': '톳을 넣고 반죽한 면에 새우와 홍합을 듬뿍 올려요. 매콤한 우짬 옆에 우도땅콩을 올린 소섬피자 한 판은 어때요?',
@@ -12,12 +12,13 @@ CONTENT = {
         'notice': '매장 메뉴로 미리 꾸민 밀키트 예시예요. 좋아하는 맛을 담아 보세요. 출시할 맛과 구성, 가격은 아직 정해지지 않았어요.',
         'journal': '짬뽕 세 가지와 소섬피자',
         'detail': '소섬피자에는 토마토와 파인애플, 우도땅콩을 올려요.',
-        'before': '하고수동해수욕장 정류장 앞에 있어요. 점심에는 대기가 길어질 수 있으니 출발 전에 캐치테이블에서 ‘섬소나이 우도본점’을 검색해 대기 현황을 확인해 보세요.',
+        'before': '하고수동해수욕장 정류장 앞에 있어요. 점심 대기는 캐치테이블에서 ‘섬소나이 우도본점’을 검색해 확인하세요.',
         'drawing': """<path d="M25 51h50c-2 14-12 22-25 22S27 65 25 51ZM40 76h20" fill="#fff9ef"/>
         <path d="M37 44c-8-9 6-10 0-17m10 17c-8-9 6-10 0-17M56 51l10-29m-3 29 8-21M40 58v2m20-2v2m-15 3q5 6 10 0"/>""",
     },
     'hundertwasser': {
         'order': (0, 1, 2),
+        'logo_viewbox': '22 16 56 62.5',
         'captions': ('파란 돔 너머로 펼쳐진 우도', '금빛 돔과 파란 돔 사이를 잇는 산책길', '해 질 무렵, 불이 들어온 파크의 전경'),
         'lead': ('그림 속을', '걷는 시간'),
         'about': '오스트리아 예술가 훈데르트바서의 그림 속 곡선을 따라 걸어 보세요. 파란 돔과 금빛 돔 사이, 나무 곁으로 담장이 휘어져요.',
@@ -25,7 +26,7 @@ CONTENT = {
         'notice': '방문 날짜는 천천히 정하세요. 유효기간 안에 원하는 날 쓸 수 있는 티켓을 준비하고 있어요.',
         'journal': '전시부터 바닷가 카페까지',
         'detail': '해 질 무렵, 우도 남쪽 해안에서 바라본 두 돔.',
-        'before': '공원은 오전 9시 30분부터 오후 6시까지, 매표는 오후 5시까지예요. 관람일의 운영 시간과 전시 일정을 먼저 확인해 주세요.',
+        'before': '방문 전 운영 시간과 전시 일정을 확인해 주세요.',
         'drawing': """<path d="M50 18v8m-17 31h34v15H33Z"/>
         <path d="M50 25c-2 8-22 9-22 21 0 6 4 10 11 11h22c7-1 11-5 11-11 0-12-20-13-22-21Z" fill="#ffe56d"/>
         <path d="M50 25c-9 12-16 18-9 32m9-32c9 12 16 18 9 32M45 72v-5a5 5 0 0 1 10 0v5M24 74q14-5 26 0t26 0"/>""",
@@ -292,8 +293,7 @@ def render(source, stop, picture):
     address = '제주시 우도면 ' + stop['address']
     values = {
         'ID': stop['id'], 'NAME': stop['name'], 'AREA': stop['area'], 'ADDRESS': address,
-        'ABOUT': guide['about'], 'PLACE': stop['place'], 'SOURCE': stop['url'],
-        'GOOGLE': 'https://www.google.com/maps/search/?api=1&query=' + quote(stop['name']+' '+address),
+        'ABOUT': guide['about'], 'MAP': stop['place'], 'LOGO_VIEWBOX': guide['logo_viewbox'],
         'JOURNAL': guide['journal'], 'BEFORE': guide['before'],
         'BROWSE': guide['browse'], 'ITEM': guide['item'],
         'SHOP_NAME': guide['shop'], 'SHOP_NOTE': guide['notice'],

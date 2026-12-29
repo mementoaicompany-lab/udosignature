@@ -290,23 +290,23 @@ const stopMotion = (() => {
 })();
 
 (() => {
-  const button = document.querySelector('.copy-address');
-  if (!button || !navigator.clipboard?.writeText) return;
-  const address = document.querySelector('.store-address > span');
-  const title = button.querySelector('span');
-  let timer;
+  const button = document.querySelector('[data-copy="directions-address"]');
+  const address = document.getElementById(button?.dataset.copy);
+  const status = document.getElementById('directions-status');
+  if (!button || !address || !status) return;
   button.hidden = false;
+  let timer;
   button.addEventListener('click', async () => {
+    clearTimeout(timer);
+    status.textContent = '';
     try {
       await navigator.clipboard.writeText(address.textContent.trim());
-      title.textContent = '복사 완료';
+      status.textContent = '주소를 복사했어요.';
     } catch {
-      const selected = window.getSelection();
-      selected?.selectAllChildren(address);
-      title.textContent = '직접 복사해 주세요';
+      window.getSelection()?.selectAllChildren(address);
+      status.textContent = '주소를 직접 복사해 주세요.';
     }
-    clearTimeout(timer);
-    timer = setTimeout(() => { title.textContent = '주소 복사'; }, 2400);
+    timer = setTimeout(() => { status.textContent = ''; }, 3200);
   });
 })();
 
