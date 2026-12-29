@@ -199,7 +199,9 @@ html:has(.album-view[open]){overflow:hidden}
 .tour-mark{scroll-margin-top:-22px}
 .frames{touch-action:pan-y pinch-zoom}
 
-.on:not(.is-3d) .album video{display:none}
+.on:not(.is-3d) .journey-stop>.album video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.frames .film-note{display:none}
+.frames video.loaded+figcaption .film-note{display:inline}
 @media(min-width:760px) and (max-aspect-ratio:1.04/1){
  .album-view{max-width:615px}
 }

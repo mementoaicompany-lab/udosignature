@@ -193,7 +193,7 @@
   }
   function movie(){
     const active=visible&&!about.open&&!inquiry.open&&!trips?.open&&moving&&!busy&&
-      (world?.ready||view.open);
+      (world?.ready||view.open||(failed&&current>0));
     // Limit parallel 1440px decodes on constrained devices. Each stop still
     // gets the original full-resolution clip when it comes into focus.
     const wide=active&&!view.open&&current===0&&!eco()&&
@@ -258,7 +258,8 @@
   function queue(){if(!raf&&visible)raf=requestAnimationFrame(frame)}
   function stopGraphics(){
     failed=true;tour.classList.remove('is-3d');world?.dispose();world=undefined;
-    cancel();ride.hidden=golden.hidden=motion.hidden=true;moving=false;tour.classList.remove('running');movie();measure(true)
+    // A WebGL failure still leaves a usable video player at each stop.
+    cancel();ride.hidden=golden.hidden=true;measure(true)
   }
   function frame(stamp){
     raf=0;if(!visible)return;
@@ -280,7 +281,7 @@
     const speed=1-Math.exp(-8*dt);
     px+=speed*(dx-px);py+=speed*(dy-py);
     if(Math.abs(pos-target)<.00005&&Math.abs(velocity)<.001){pos=target;velocity=0}
-    if(!moving||reduced.matches){pos=Math.round(target);velocity=px=py=0}
+    if(failed||!moving||reduced.matches){pos=Math.round(target);velocity=px=py=0}
     show(pos);
     if(world){
       try{
@@ -292,7 +293,7 @@
         }
       }catch(e){console.warn('Using the island postcards.',e);stopGraphics();return}
     }
-    if((moving&&!busy&&!view.open&&(world||pos!==target))||(world&&!world.ready))queue()
+    if(world&&((moving&&!busy&&!view.open)||!world.ready))queue()
   }
   function measure(force=false){
     const was=visible;
@@ -304,8 +305,8 @@
     const raw=clamp((scrollY-origin)/step,0,4), n=Math.floor(raw);
     const fraction=raw-n, inset=n===0?.02:.103;
     target=n+clamp((fraction-inset)/(1-inset-.103));
-    if(!was||force||!moving){
-      velocity=last=0;pos=moving&&!reduced.matches?target:Math.round(target);
+    if(!was||force||!moving||failed){
+      velocity=last=0;pos=moving&&!reduced.matches&&!failed?target:Math.round(target);
       show(pos);movie()
     }
     if(moving&&!world&&!failed&&!requested)requestWorld();

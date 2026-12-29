@@ -268,6 +268,18 @@ function checkResponse(){
   const quiet=test({muted:true});assert.equal(quiet.audio.length,0);
   await quiet.listen.onclick();assert(!quiet.audio[0].paused);
   quiet.window.events.pagehide();assert(quiet.audio[0].paused);
-  f.scripts[0].onerror();assert(f.motion.hidden);
+  const fallback=test();
+  fallback.scripts[0].onerror();
+  const play2d=()=>fallback.tour.children['.journey-stop'].map(item=>!item.querySelector('video').paused);
+  assert(!fallback.motion.hidden);
+  assert(!play2d().some(Boolean));
+  for(let i=1;i<=4;i++){
+    fallback.scroll(i);fallback.tick(60);
+    assert.deepEqual(play2d(),stops.map((_,j)=>i===j+1),'flat view plays selected film');
+  }
+  fallback.motion.onclick();assert(!play2d().some(Boolean));
+  fallback.scroll(2);fallback.tick(60);assert(!play2d().some(Boolean));
+  fallback.motion.onclick();assert.deepEqual(play2d(),[false,true,false,false]);
+  fallback.window.events.pagehide();assert(!play2d().some(Boolean));
   console.log('PASS: island only, 4 stops, partner, ferry and about links, simulated 120 Hz scroll and pause, 4 silent fast-start videos, 7 posters, low data, reduced motion, independent piano and surf, autoplay and gesture recovery, bfcache and fallback.');
 })().catch(e=>{console.error(e);process.exitCode=1});
