@@ -116,7 +116,7 @@ export function createRider(kit) {
   const hearts=[0,1].map(i=>put(guest,new T.ExtrudeGeometry(heart,{depth:.023,bevelThickness:.01,bevelSize:.011,bevelSegments:2,curveSegments:8}),i?'#ff769d':'#ff254f',0,0,0));
 
   let last, previousStop=-1, arrival=0, clock=0, resting=false, welcome=0;
-  function animate(t, speed, parked, distance, stop, delta, intent=delta){
+  function animate(t, speed, parked, distance, stop, delta, intent, turn, gaze){
     const dt=clamp(t-(last??t),0,.085);
     // Still renders may seek straight to a different scene at a fixed time.
     // Holding time on the same scene must not restart a bite or a wave.
@@ -134,7 +134,8 @@ export function createRider(kit) {
     // Hysteresis avoids repeated hops if the wheel hovers at a boundary.
     // Travel is reversible, including halfway through sitting down.
     const near=Math.max(delta,intent);
-    if(near<.147)resting=true;
+    if(turn>0)resting=false;
+    else if(near<.147)resting=true;
     else if(near>.185)resting=false;
     const onFoot=stop>=2&&resting;
     if(seek){
@@ -175,10 +176,10 @@ export function createRider(kit) {
     shade.scale.set(.55*walk+.34*sitting,.323*walk+.14*sitting,1);
 
     const lean=(seated?.102:stop===2?.045:-.056)*lift;
-    const look=ride*(1.07-.845*parked)+sitting*.102+.035*sin(t*2.1)+hello*.069*sin(2.56*t);
-    const tilt=-.06*speed+.048*sin(t*3.4)+hello*.084-.115*joy+.094*arc;
+    const look=ride*gaze+sitting*.102+.035*sin(t*2.1)+hello*.069*sin(2.56*t);
+    const tilt=-.06*speed*(1-2*turn)+.048*sin(t*3.4)+hello*.084-.115*joy+.094*arc;
     ttol.expression(t,ride,look,tilt,lean,Math.max(taste,chatter,.72*joy),
-      Math.max(.98*joy,.86*taste),bounce);
+      Math.max(.98*joy,.86*taste),bounce,turn);
     mouth.copy(ttol.mouth.position);
     mouth.applyQuaternion(ttol.head.quaternion).add(ttol.head.position);
 
@@ -266,5 +267,5 @@ export function createRider(kit) {
       h.scale.setScalar(size*(i?.71:1.08)*(1+.07*sin(PI*k*3)));
     });
   }
-  return {root,animate};
+  return {root,animate,get mounted(){return arrival===0 && welcome===0}};
 }

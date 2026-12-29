@@ -17,6 +17,7 @@
   let dwell=0, current=-1, pos=0, target=0, active=true, world, requested=false, failed=false;
   let px=0,py=0,dx=0,dy=0, time=1,last=0, raf=0, visible=true, busy=false;
   let step=1,origin=0, velocity=0, shown=-1;
+  let turn=0, reverse=false;
   let moving=!reduced.matches&&!eco(), waves=null, foam=null, lastCue=-4000;
   let leg=null, shade=0, chosen=null, sunset=false;
   // Drive the actual scroll position. A wheel, swipe or key can take over
@@ -276,8 +277,34 @@
     const impulse=velocity+rate*error;
     const next=target+(error+impulse*dt)*decay;
     const limit=1.25+Math.min(1.7,Math.abs(error)*.67);
-    velocity=clamp((velocity-impulse*rate*dt)*decay,-limit,limit);
-    pos=clamp(pos+clamp(next-pos,-limit*dt,limit*dt),0,4);
+    const stride=clamp(next-pos,-limit*dt,limit*dt);
+    // Decide from the spring, not from individual wheel events. A small
+    // correction while settling mustn't send the scooter into another U-turn.
+    const stop=Math.round(pos), delta=Math.abs(pos-stop), intent=Math.abs(target-stop);
+    const parking=delta<.147 && intent<.147;
+    const onFoot=world?.mounted===false;
+    const approaching=delta<.035 && intent<.035;
+    const correction=Math.abs(error)<.009;
+    if(!world||!moving||reduced.matches){
+      turn=0;reverse=false;
+    }else if(!onFoot){
+      if(parking && (approaching||correction)) reverse=false;
+      else if(!correction && stride*error<0) reverse=stride<0;
+      // Turn through the camera-facing side of the path. Reversing the
+      // request mid-pivot retraces the same arc without snapping the pose.
+      turn=clamp(turn+(reverse?1:-1)*dt/.34);
+    }
+    // Let the camera finish settling over the flat end of the path while
+    // parking. Never rotate the furniture or drag a diner away from a table.
+    const boarding=onFoot && intent>.185;
+    const turning=turn>0 && turn<1 && !approaching;
+    const jitter=!onFoot && !parking && correction && (reverse?stride>0:stride<0);
+    if(boarding || turning || jitter){
+      velocity=0;
+    }else{
+      velocity=clamp((velocity-impulse*rate*dt)*decay,-limit,limit);
+      pos=clamp(pos+stride,0,4);
+    }
     const speed=1-Math.exp(-8*dt);
     px+=speed*(dx-px);py+=speed*(dy-py);
     if(Math.abs(pos-target)<.00005&&Math.abs(velocity)<.001){pos=target;velocity=0}
@@ -286,7 +313,7 @@
     if(world){
       try{
         updateLight(dt);
-        world.frame(pos,time,px,py,false,target,shade);
+        world.frame(pos,time,px,py,false,target,shade,turn*turn*(3-2*turn));
         if(world.ready&&!tour.classList.contains('is-3d')){
           tour.classList.add('is-3d');
           golden.hidden=false;golden.title=lightLabel.textContent;rideState();movie()
@@ -306,6 +333,7 @@
     const fraction=raw-n, inset=n===0?.02:.103;
     target=n+clamp((fraction-inset)/(1-inset-.103));
     if(!was||force||!moving||failed){
+      turn=0;reverse=false;
       velocity=last=0;pos=moving&&!reduced.matches&&!failed?target:Math.round(target);
       show(pos);movie()
     }

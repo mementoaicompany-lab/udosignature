@@ -125,11 +125,13 @@ function test({reduced=false,saveData=false,effectiveType='4g',blocked=false,mut
   }
   const frames=[], pending=[], timers=new Map();
   let stamp=0, id=0;
+  const rider={mounted:true};
   window.udoBuild=canvas=>{
     assert.equal(canvas,tour.children.canvas);
     return {
       ready:true,dispose(){},
-      frame(position,time,x,y,force,intent,shade){frames.push({position,time,shade})}
+      get mounted(){return rider.mounted},
+      frame(position,time,x,y,force,intent,shade,turn){frames.push({position,time,shade,turn})}
     };
   };
   const scope={document,window,HTMLElement:{prototype:{inert:false}},scrollY:0,
@@ -152,7 +154,35 @@ function test({reduced=false,saveData=false,effectiveType='4g',blocked=false,mut
     scope.scrollY=page*720;
     window.events.scroll();
   }
-  return {document,window,audio,scripts,tick,scroll,frames,tour,motion:tour.children['.motion'],listen:tour.children['.listen']};
+  return {document,window,audio,scripts,tick,scroll,frames,rider,tour,motion:tour.children['.motion'],listen:tour.children['.listen']};
+}
+
+// A 3D turn passes through a front view before travelling the other way.
+// Test the real scheduler with the rider temporarily off the scooter.
+{
+  const f=test();f.scripts[0].onload();f.tick(2);
+  f.scroll(2);f.tick(240);
+  f.rider.mounted=false;
+  f.scroll(1.5);
+  assert(f.tick(40).every(v=>v.position===2&&v.turn===0),'board before turning');
+  f.rider.mounted=true;
+  const path=f.tick(250), pivot=path.filter(v=>v.turn>0&&v.turn<1);
+  assert(pivot.length>=30&&pivot.every((v,i)=>v.position===2&&(!i||v.turn>pivot[i-1].turn)),'smooth turn in place');
+  assert(path.every(v=>v.position===2||v.turn===1),'leftward travel must face left');
+  assert.equal(path.at(-1).position,1.5);
+  for(const j of [1.502,1.499,1.503,1.499]){
+    f.scroll(j);assert(f.tick(20).every(v=>v.turn===1),'ignore tiny corrections');
+  }
+  f.scroll(2);
+  const partial=f.tick(18).at(-1);
+  assert(partial.turn>0&&partial.turn<1);
+  f.scroll(1);
+  const recovery=f.tick(240);
+  assert(recovery[0].turn>partial.turn&&recovery[0].position===partial.position,'reverse a turn in place');
+  assert(recovery.some(v=>v.turn===1&&v.position<1.45));
+  assert(recovery.at(-1).turn===0&&recovery.at(-1).position===1,'park facing the original way');
+  f.scroll(2);
+  assert(f.tick(200).every(v=>v.turn===0),'rightward travel must face right');
 }
 
 // Direct manipulation cancels the guided trip. The last stop catches sunset.

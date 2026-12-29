@@ -97,7 +97,7 @@ export function makeTtol({T,group,put,ball,bar,box,cyl,torus,pack},parent) {
   oval(fruit,-.078,.174,.145,.026,.042,.012,'#ffe096').rotation.z=-.51;
   pack(fruit);
 
-  function expression(t,ride,look,tilt,lean,bite,smile,stepPhase) {
+  function expression(t,ride,look,tilt,lean,bite,smile,stepPhase,turn) {
     const blink=step(Math.abs((t+.52)%3.62-1.81),.005,.092);
     // Ease the dark eyes into smiling arcs, even during a blink.
     const joy=step(smile,.39,.83);
@@ -115,7 +115,8 @@ export function makeTtol({T,group,put,ball,bar,box,cyl,torus,pack},parent) {
     ears.forEach((ear,i)=>{ear.rotation.z=(i?1:-1)*(-.32+.092*sin(t*3.27+i)+.28*smile+stepPhase*1.5)});
     fruit.rotation.z=.087*sin(t*3.1)-tilt*.39;
     fruit.position.y=.42+.008*sin(t*4.17)+stepPhase*.63;
-    body.rotation.y=ride*1.27;
+    // Turn the shoulders with the gaze without letting go of the bars.
+    body.rotation.y=ride*(PI/2+.30*(2*turn-1));
     body.scale.y=1+.012*sin(t*3.11)+stepPhase*.6;
     body.position.y=stepPhase*.49;
     tail.rotation.y=.87*sin(t*3.8);

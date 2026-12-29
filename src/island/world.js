@@ -439,15 +439,8 @@ function walk(a,offset,y){
 }
 ribbon(fixed,walk,[.56,.845],[-.56,.845],'#ffe7bb',86,0,1);
 ribbon(fixed,walk,[.44,.852],[-.44,.852],'#eedda9',86,0,1);
-const routeDistances=[0];
-for(let i=1;i<=4;i++){
- let d=0,v=driveWay.getPoint((i-1)/4);
- for(let j=1;j<=36;j++){
-   const u=driveWay.getPoint((i-1+j/36)/4);
-   d+=v.distanceTo(u);v=u
- }
- routeDistances.push(routeDistances[i-1]+d)
-}
+const previousPoint=new V();
+let odometer=0;
 // A little contact shade follows the wheels and ferry instead of baking their shadows in place.
 function dynamicShade(parent,w,d,dy){
  parent.traverse(o=>{o.castShadow=false});
@@ -617,11 +610,12 @@ function size(){
  invalid=true
 }
 let prev=-1,oldT=-1,lastPX=0,lastPY=0;
-function frame(p,t,px=0,py=0,force=false,intent=p,shade=T.MathUtils.smootherstep(p,3.28,4)){
+function frame(p,t,px=0,py=0,force=false,intent=p,shade=T.MathUtils.smootherstep(p,3.28,4),turn=0){
  if(!w)size();
  const project=force||invalid||p!==prev||Math.abs(px-lastPX)+Math.abs(py-lastPY)>.0002;
  if(!project&&t===oldT&&evening.value===shade)return;
  if(project){lastPX=px;lastPY=py}
+ const rolling=prev>=0 && t>oldT && p!==prev;
  prev=p;oldT=t;invalid=false;
  const n=Math.min(Math.floor(p),3),u=p-n;
  // Follow the scooter's lane while keeping the storefront in the upper
@@ -679,10 +673,10 @@ function frame(p,t,px=0,py=0,force=false,intent=p,shade=T.MathUtils.smootherstep
  const boatTime=(t+4.73)%21;
  const incoming=boatTime<10;
  const progress=incoming?T.MathUtils.smoothstep(boatTime,0,7.8):1-T.MathUtils.smoothstep(boatTime,10.2,18.6);
- const turn=T.MathUtils.smootherstep(boatTime,8.05,9.94)-T.MathUtils.smootherstep(boatTime,18.87,20.92);
+ const boatTurn=T.MathUtils.smootherstep(boatTime,8.05,9.94)-T.MathUtils.smootherstep(boatTime,18.87,20.92);
  const speed=4*progress*(1-progress);
  ferry.position.set(mix(-18.7,-10.97,progress),.057+.048*sin(t*2.21),8.9-.84*sin(progress*PI)+.69*progress);
- ferry.rotation.y=-turn*PI+.196*cos(progress*PI)*(1-2*turn);
+ ferry.rotation.y=-boatTurn*PI+.196*cos(progress*PI)*(1-2*boatTurn);
  ferry.rotation.z=.035*sin(t*1.76);
  wake.visible=speed>.07;
  wake.scale.set(1,.88*speed,speed);wake.position.y=-.021+.043*sin(t*7);wake.position.x=0;
@@ -704,12 +698,19 @@ function frame(p,t,px=0,py=0,force=false,intent=p,shade=T.MathUtils.smootherstep
  const close=T.MathUtils.smootherstep(p,.08,.85);
  const waiting=mix(stopScale[n],stopScale[n+1],f);
  const riderScale=mix(.62,waiting+.065*moving,close);
+ previousPoint.copy(ttol.root.position);
  driveWay.getPoint((n+ride)/4,ttol.root.position);
  driveWay.getTangent((n+ride)/4,tangent);
+ // The wheel radius is in model space. Accumulate unsigned ground travel
+ // at the current scale, excluding fixed-time seeks and in-place pivots.
+ if(rolling) odometer+=previousPoint.distanceTo(ttol.root.position)/((riderScale+ttol.root.scale.x)*.5);
  ttol.root.scale.setScalar(riderScale);
- ttol.root.rotation.y=mix(Math.atan2(-tangent.z,tangent.x),a-.12,parked);
- ttol.animate(t,Math.sqrt(moving),parked,mix(routeDistances[n],routeDistances[n+1],ride)/.265,
-    stop,delta,Math.abs(intent-stop));
+ const heading=mix(Math.atan2(-tangent.z,tangent.x),a,parked);
+ ttol.root.rotation.y=heading-.12*parked*(1-2*turn)-PI*turn;
+ // Ease the gaze towards the viewer on both sides of the road.
+ const gaze=a-ttol.root.rotation.y+mix(.74,.105,parked)*(1-2*turn);
+ ttol.animate(t,rolling?Math.sqrt(moving):0,parked,odometer,
+    stop,delta,Math.abs(intent-stop),turn,gaze);
  if(p<.5)placeHit(boat,ferry,-1.66,-.05,-.64,1.66,2.34,.64);
  if(project&&p<.5)for(let [i,[x,z]]of stops.entries()){
    placeHit(hits[i],fronts[i],-2.29,.07,1.12,2.29,3.47,1.76);
@@ -729,6 +730,6 @@ const ro=new ResizeObserver(()=>{
  size();redraw?.()
 });ro.observe(el);letters.forEach(letter=>ro.observe(letter));
 size();
-return {frame,get ready(){return ready===4},dispose(){ro.disconnect();mediaEvents.abort();textures.forEach(t=>t.dispose());gl.dispose()}}
+return {frame,get ready(){return ready===4},get mounted(){return ttol.mounted},dispose(){ro.disconnect();mediaEvents.abort();textures.forEach(t=>t.dispose());gl.dispose()}}
 }
 window.udoBuild= diorama;
