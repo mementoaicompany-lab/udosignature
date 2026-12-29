@@ -20,8 +20,75 @@ function page(store,contents,mode='normal') {
   window.eval(fs.readFileSync(folder+'/assets/partner.js','utf-8'));
   return {window,d,q,qa,key,raw:()=>window.localStorage.getItem(key),total:()=>Number(q('.basket-open [data-count]').textContent)};
 }
+// Exercise the animated layers through the same controls as the real visitor.
+// Nothing in the gallery, walk, or dine-in estimate may alter the preview cart.
+async function checkShowcase(store) {
+ const {window:w,d,q,qa,raw}=page(store);
+ const frame=()=>new Promise(resolve=>setImmediate(resolve));
+ const toggle=q('.udo-motion');
+ const event=key=>new w.KeyboardEvent('keydown',{key,bubbles:true});
+ const next=q('[data-shift="1"]'), strip=q('.stop-gallery');
+ assert.equal(q('.stop-count').textContent,'1 / 3');
+ toggle.classList.add('udo-start');
+ await frame();
+ assert.equal(q('.stop-guide').dataset.motion,'off');
+ if(store==='seomsonai'){
+   assert.equal(qa('.som-strand').length,6);
+   assert.equal(q('.som-sticks').getAttribute('transform'),'translate(0 0)');
+   next.click();
+   await frame();
+   assert.equal(q('.lead-line:last-child').textContent,'해물 우짬');
+   strip.dispatchEvent(event('ArrowRight'));
+   await frame();
+   assert.equal(strip.dataset.serving,'2');
+   assert.equal(q('.lead-line:last-child').textContent,'소섬피자');
+   const tastes=qa('.som-taster');
+   assert.equal(tastes.length,4);
+   for (const button of tastes){
+     button.click();
+     assert.equal(qa('.som-note:not([hidden])').length,1);
+     assert(!d.getElementById(button.getAttribute('aria-controls')).hidden);
+   }
+   q('[data-by="1"]').click();
+   tastes[3].click();
+   assert.equal(qa('.som-note:not([hidden])').length,0);
+   assert.equal(q('.meal-total output').textContent,'16,000원');
+ }else{
+   const lens=q('.park-lens'), note=q('.park-observation');
+   assert(!lens.hidden);
+   lens.click();assert(!note.hidden);
+   assert.equal(strip.dataset.close,'true');
+   d.dispatchEvent(event('Escape'));
+   assert(note.hidden);
+   assert.equal(d.activeElement,lens);
+   lens.click();
+   next.click();await frame();
+   assert(note.hidden);assert.equal(strip.dataset.close,'false');
+   assert(lens.textContent.includes('금빛 돔'));
+   strip.dispatchEvent(event('ArrowRight'));await frame();
+   assert(lens.textContent.includes('해 질 녘'));
+   qa('.stop-walk button')[2].click();
+   assert.equal(q('.stop-journal').dataset.step,'2');
+   assert.equal(q('.walk-scenes').dataset.scene,'2');
+ }
+ assert.equal(q('.stop-count').textContent,'3 / 3');
+ q('.stop-zoom').click();
+ q('.stop-lightbox [data-shift="1"]').click();
+ await frame();
+ assert.equal(q('.stop-full img').src,q('.stop-photos [aria-current] img').src);
+ q('.stop-close').click();
+ assert.equal(q('.stop-count').textContent,'1 / 3');
+ assert.equal(d.activeElement,q('.stop-zoom'));
+ toggle.classList.remove('udo-start');
+ await frame();
+ assert.equal(q('.stop-guide').dataset.motion,'on');
+ assert.equal(raw(),null);
+ w.close();
+ console.log(store+' showcase: gallery, motion switch, focus, details and cart isolation OK');
+}
 (async()=>{
 for(const store of ['seomsonai','hundertwasser']){
+ await checkShowcase(store);
  const meal=store==='seomsonai';
  const {window:w,d,q,qa,raw,total,key}=page(store);
  const cart=q('#basket'),open=q('.basket-open'), close=q('.basket-close');

@@ -16,6 +16,73 @@ window.addEventListener('click', event => {
   document.querySelector('main')?.focus({preventScroll:true});
 });
 
+// Respect the shared island pause button and the visitor's OS preference.
+// The music button stays independent of the art.
+const stopMotion = (() => {
+  const root = document.querySelector('.stop-guide');
+  const toggle = document.querySelector('.udo-motion');
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)');
+  const paused = () => reduce.matches || toggle?.classList.contains('udo-start');
+  const sync = () => {
+    root.dataset.motion = paused() ? 'off' : 'on';
+    if (paused()) root.getAnimations?.({subtree:true}).forEach(animation => animation.cancel());
+  };
+  if (root) {
+    sync();
+    if (toggle) new MutationObserver(sync).observe(toggle,{attributes:true,attributeFilter:['class']});
+    reduce.addEventListener?.('change',sync);
+  }
+  return paused;
+})();
+
+/* Three observation points in the real photos. Choosing one magnifies
+   a single architectural detail without changing the page scroll position. */
+(() => {
+  const gallery = document.querySelector('.stop-hundertwasser .stop-gallery');
+  const lens = gallery?.querySelector('.park-lens');
+  if (!lens || typeof gallery.querySelector('dialog')?.showModal !== 'function') return;
+  const observations = [
+    {label:'파란 돔', x:'73%', y:'44%', zoom:1.65, title:'하늘을 조각낸 파란 돔',
+      text:'돔 꼭대기에서 검은 선을 따라 내려와 보세요. 빛을 받은 면은 하늘색으로, 그늘진 면은 짙은 쪽빛으로 보여요.'},
+    {label:'금빛 돔', x:'34%', y:'40%', zoom:1.62, title:'금빛 돔 아래로 휘어지는 길',
+      text:'금빛 돔 아래 노란 담장을 눈으로 따라가 보세요. 담장의 높낮이에 맞춰 검은 난간도 물결처럼 오르내려요.'},
+    {label:'해 질 녘', x:'53%', y:'46%', zoom:2.05, title:'저녁빛이 켜지는 창',
+      text:'두 돔 사이, 노란 불빛이 비치는 창을 찾아보세요. 둥근 창 위로 보이는 지붕선까지 작은 언덕처럼 출렁여요.'}
+  ];
+  const note = gallery.querySelector('.park-observation');
+  const word = lens.querySelector('span');
+  const cover = gallery.closest('.stop-cover');
+  const slides = gallery.querySelectorAll('.stop-photos img');
+  let current;
+  function focusDetail(open) {
+    lens.setAttribute('aria-expanded',String(open));
+    gallery.dataset.close = String(open);
+    word.textContent = open ? '원래 크기로' : current.label;
+    lens.setAttribute('aria-label', open ? current.label + ' 원래 크기로' : current.label + ' 자세히 보기');
+    note.hidden = !open;
+  }
+  gallery.addEventListener('stop-frame',({detail:{index}}) => {
+    const previous = current;
+    current = observations[index];
+    if (current === previous && !gallery.querySelector('dialog').open) return;
+    cover.dataset.frame = String(index);
+    gallery.style.setProperty('--focus-x',current.x);
+    slides[index].style.setProperty('--focus-y',current.y);
+    gallery.style.setProperty('--magnify', String(current.zoom));
+    note.querySelector('h2').textContent = current.title;
+    note.querySelector('p').textContent = current.text;
+    lens.hidden = false;
+    focusDetail(false);
+  });
+  lens.addEventListener('click', () => focusDetail(note.hidden));
+  document.addEventListener('keydown',event=>{
+    if (event.key === 'Escape' && !note.hidden && !document.querySelector('dialog[open]')) {
+      focusDetail(false);
+      lens.focus({preventScroll:true});
+    }
+  });
+})();
+
 /* The photographs are real links and a native scroll strip until enhancement. */
 (() => {
   const gallery = document.querySelector('.stop-gallery');
@@ -27,7 +94,6 @@ window.addEventListener('click', event => {
   if (!photos.length) return;
   const full = gallery.querySelector('.stop-full');
   const caption = gallery.querySelector('.stop-caption');
-  const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
   let index = 0;
   let opener;
   let pending = 0;
@@ -43,6 +109,7 @@ window.addEventListener('click', event => {
     for (const count of gallery.querySelectorAll('.stop-count')) {
       count.textContent = (index + 1) + ' / ' + photos.length;
     }
+    gallery.dispatchEvent(new CustomEvent('stop-frame',{detail:{index}}));
     if (!dialog.open) return chosen;
     caption.textContent = chosen.dataset.caption;
     const image = chosen.querySelector('img').cloneNode(false);
@@ -62,7 +129,7 @@ window.addEventListener('click', event => {
     const hadFocus = strip.contains(document.activeElement);
     const target = frame();
     if (hadFocus && !dialog.open) target.focus({preventScroll: true});
-    if (motion.matches || !target.animate) return;
+    if (!dialog.open || stopMotion() || !target.animate) return;
     target.animate([
       {opacity: .65, transform: 'translateX(' + (by * 18) + 'px) scale(1.015)'},
       {opacity: 1, transform: 'none'}
@@ -153,7 +220,7 @@ window.addEventListener('click', event => {
     });
     reset.disabled = cost === 0;
     output.textContent = format.format(cost) + '원';
-    if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    if (!stopMotion()) {
       output.animate?.([{transform:'translateY(3px)', opacity:.65}, {transform:'none', opacity:1}],
                       {duration:230, easing:'ease-out'});
     }
@@ -206,12 +273,13 @@ window.addEventListener('click', event => {
       photos[i].hidden = !active;
     });
     scenes.dataset.scene = String(selected);
+    walk.closest('.stop-journal').dataset.step = String(selected);
   }
   buttons.forEach((button,i) => {
     button.addEventListener('click', () => {
       if (button.getAttribute('aria-expanded') === 'true') return;
       show(i);
-      if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      if (stopMotion()) return;
       photos[i].animate?.([{opacity:.55,transform:'translateY(8px)'},{opacity:1,transform:'none'}],
                          {duration:420,easing:'cubic-bezier(.17,.71,.2,1)'});
       rows[i].querySelector('p').animate?.([{opacity:.16,transform:'translateY(-6px)'},{opacity:1,transform:'none'}],
@@ -377,4 +445,124 @@ window.addEventListener('click', event => {
   shelf.querySelector('.shelf-foot').hidden = false;
   load();
   paint();
+})();
+
+/* Pull the hijiki noodles from the real bowl as it enters the viewport.
+   Each strand has its own curve and an anchor fixed just inside the rim. */
+(() => {
+  const page = document.querySelector('.stop-seomsonai');
+  if (!page) return;
+  const gallery = page.querySelector('.stop-gallery');
+  const stack = page.querySelector('.stop-stack');
+  const lift = stack.querySelector('.som-lift');
+  if (!lift) return;
+  const strands = [...lift.querySelectorAll('.som-strand')];
+  const chopsticks = lift.querySelector('.som-sticks');
+  const orbit = stack.querySelector('.som-orbit');
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+  const canMove = () => !reduced.matches && page.dataset.motion !== 'off';
+  let cursor = 0, depth = 0, pending = 0, visible = false;
+  function draw() {
+    pending = 0;
+    const active = canMove();
+    const rect = stack.getBoundingClientRect();
+    const progress = Math.max(0, Math.min(1, (innerHeight - rect.top) / (innerHeight * .82)));
+    const x = active ? Math.round(35 * cursor + 7 * Math.sin(progress * 6)) : 0;
+    const y = active ? Math.round(84 - 95 * progress + 22 * depth) : 0;
+    chopsticks.setAttribute('transform', 'translate(' + x + ' ' + y + ')');
+    strands.forEach((strand,i) => {
+      const anchor = 201 + 17*i;
+      const a = anchor + x;
+      const b = 122 - 3*i + y;
+      const end = [265,274,282,260,266,274][i];
+      const bend = active ? Math.round(Math.sin(i*.81 + progress*5) * 11) : 0;
+      const c = Math.round((b + end) / 2);
+      strand.setAttribute('d', 'M'+a+' '+b+' C'+(a-5)+' '+(b-16)+' '+(a-11)+' '+(b+17)+' '+a+' '+(b+30)+' S'+(anchor+21+bend)+' '+c+' '+(anchor+10)+' '+(end-20)+' Q'+(anchor+8)+' '+end+' '+(anchor+19)+' '+end);
+    });
+    orbit.style.transform = 'rotate('+(active ? progress*27 : 0)+'deg)';
+  }
+  function queue() {
+    if (!pending && visible && canMove()) pending = window.requestAnimationFrame?.(draw);
+  }
+  if ('IntersectionObserver' in window) {
+    new IntersectionObserver(([entry]) => {
+      visible = entry.isIntersecting;
+      stack.toggleAttribute('data-visible',visible);
+      queue();
+    },{rootMargin:'65px'}).observe(stack);
+  } else {
+    visible = true;
+    queue();
+  }
+  addEventListener('scroll',queue,{passive:true});
+  addEventListener('resize',queue,{passive:true});
+  new MutationObserver(draw).observe(page,{attributes:true,attributeFilter:['data-motion']});
+  reduced.addEventListener?.('change',draw);
+  stack.addEventListener('pointermove', e => {
+    if (e.pointerType !== 'mouse' || !canMove()) return;
+    const box = stack.getBoundingClientRect();
+    cursor = (e.clientX - box.left) / box.width * 2 - 1;
+    depth = (e.clientY - box.top) / box.height * 2 - 1;
+    queue();
+  },{passive:true});
+  stack.addEventListener('pointerleave',()=>{ cursor=depth=0; queue(); });
+
+  // Visible headings and the image stay in step, even on a fast swipe.
+  const titles = [...page.querySelectorAll('.lead-line')];
+  const labels = [titles.map(line => line.textContent), ['얼큰한 한입','해물 우짬'], ['땅콩 톡톡','소섬피자']];
+  gallery.addEventListener('stop-frame',event=>{
+    const next = event.detail.index;
+    if (!labels[next] || gallery.dataset.serving === String(next)) return;
+    gallery.dataset.serving = String(next);
+    titles.forEach((line,i) => {
+      line.textContent = labels[next][i];
+      if (canMove()) line.animate?.([{translate:'0 22px',opacity:.1},{translate:'0 0',opacity:1}],
+        {duration:420,delay:50*i,easing:'cubic-bezier(.2,.75,.2,1)',fill:'backwards'});
+    });
+    if (canMove() && next !== 2) lift.animate?.([{translate:'0 11%'},{translate:'0 -3%'},{translate:'0 0'}],
+      {duration:550,easing:'ease-out'});
+  });
+
+  // Keep the meal estimate independent from the shop preview.
+  const tips = [
+    '매운맛이 당기면 우짬이에요. 톳 면을 들기 전에 새우와 홍합이 어우러진 빨간 국물부터 맛보세요.',
+    '크림에 우도땅콩의 고소함을 더했어요. 걸쭉한 국물이 톳 면에 감기도록 잘 섞어 보세요.',
+    '해물 맛이 또렷한 맑은 국물이에요. 소섬피자와 번갈아 먹으면 한결 개운해요.',
+    '토마토와 파인애플 위에 우도땅콩을 얹어요. 매콤한 우짬 곁에 한 판 놓고 나눠 드셔 보세요.'
+  ];
+  const menu = page.querySelector('.stop-menu');
+  const dishes = [...menu.querySelectorAll('[data-price]')];
+  const notes = dishes.map((row,i) => {
+    const note = document.createElement('dd');
+    note.id = 'som-flavour-' + i;
+    note.className = 'som-note';
+    note.hidden = true;
+    note.textContent = tips[i];
+    const label = row.querySelector('dt b');
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'som-taster';
+    button.textContent = label.textContent;
+    button.setAttribute('aria-controls',note.id);
+    button.setAttribute('aria-expanded','false');
+    label.replaceChildren(button);
+    row.append(note);
+    button.addEventListener('click', () => {
+      const open = note.hidden;
+      notes.forEach((item,j) => {
+        const show = open && i === j;
+        item.note.hidden = !show;
+        item.button.setAttribute('aria-expanded',String(show));
+      });
+    });
+    return {button,note};
+  });
+  menu.addEventListener('click',event=>{
+    const button = event.target.closest('[data-by]');
+    if (!button || !canMove()) return;
+    const row = button.closest('[data-price]');
+    row.querySelector('dt b').animate?.([{color:'var(--brand)',translate:'0 -4px'},{color:'inherit',translate:'0 0'}],{duration:300});
+    const count = row.querySelector('.meal-quantity span');
+    count.animate?.([{scale:1},{scale:1.3},{scale:1}],{duration:270});
+  });
 })();
