@@ -213,8 +213,6 @@ html:has(.album-view[open]){overflow:hidden}
 @media(max-aspect-ratio:1.04/1),(max-width:759px) and (orientation:portrait){
  .on:not(.is-3d) .journey-stop>.album::after{height:min(16svh,34vw);bottom:12%}
 }
-.frames .film-note{display:none}
-.frames video.loaded+figcaption .film-note{display:inline}
 @media(min-width:760px) and (max-aspect-ratio:1.04/1){
  .album-view{max-width:615px}
 }

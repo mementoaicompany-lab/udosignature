@@ -2,6 +2,7 @@
 from pathlib import Path
 import json
 import re
+from html import escape
 from html.parser import HTMLParser
 from urllib.parse import urljoin, urlsplit
 
@@ -102,7 +103,11 @@ for i, (stop, entry, info) in enumerate(zip(stops, items, guide['islandTour']), 
         assert item['hasMap'] == info['map'] == stop['place']
         assert item['sameAs'] == info['source'] == stop['url']
     for key, alt in stop['photos']:
-        assert (docs / 'assets/ride' / (key + '.webp')).is_file() and alt in html
+        assert (docs / 'assets/ride' / (key + '.webp')).is_file()
+        assert f'alt="{escape(alt)}"' in html and f'<figcaption>{escape(alt)}</figcaption>' in html
+for root in (docs, repo/'dist'/'seomsonai', repo/'dist'/'hundertwasser'):
+    for file in (*root.rglob('*.html'), root/'guide.json'):
+        assert not re.search(r'AI(?:로)?\s*연출|브랜드 화보|매장 사진으로 만든 영상|film-note', file.read_text()), file
 for path in re.findall(r'data-(?:engine|film)="([^"]+)"', html):
     assert (docs / urlsplit(path).path.lstrip('/')).is_file(), path
 for asset in ('ride/island.js', 'tour.js', 'tour.css', 'ride/udo-foam.mp3'):

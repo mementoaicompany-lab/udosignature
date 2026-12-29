@@ -49,8 +49,7 @@ def render(source,picture):
         nav+=f'<a href="#{key}" aria-label="{i} {name}" title="{name}">{i}</a>'
         targets+=f'<div class="tour-mark" data-key="{key}" style="--stop:{i}"></div>'
         movie=(f'<video aria-hidden="true" muted playsinline loop preload="none" disablepictureinpicture data-film="/assets/ride/{s["movie"]}.mp4"></video>' if s.get('movie') else '')
-        note=f'<span class="film-note"> · {esc(s["filmNote"])}</span>' if s.get('filmNote') else ''
-        album=''.join(f'<figure>{picture("ride/"+img+".webp",esc(alt))}{movie if index==0 else ""}<figcaption>{esc(alt)}{note if index==0 else ""}</figcaption></figure>' for index,(img,alt) in enumerate(s['photos']))
+        album=''.join(f'<figure>{picture("ride/"+img+".webp",alt)}{movie if index==0 else ""}<figcaption>{esc(alt)}</figcaption></figure>' for index,(img,alt) in enumerate(s['photos']))
         primary=f'<a href="{website}" class="action">{s["link"]} [[icon:arrow-up-right]]</a>'
         section,action=[('selection','차종별 요금 보기'),('flavours','디저트 메뉴 보기'),('journal','매장 메뉴와 가격'),('journal','관람 코스 보기')][i-1]
         secondary=('<a href="https://m.place.naver.com/place/1159900207/review/visitor">네이버 방문자 후기</a>' if i==1 else
