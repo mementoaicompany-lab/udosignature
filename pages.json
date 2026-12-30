@@ -4,7 +4,7 @@
     "description": "제주 우도 당일치기 여행을 계획해 보세요. 하우목동항 코코나라 전기차·스쿠터 대여부터 달콤아재, 섬소나이, 훈데르트바서파크까지 둘러보고 시간별 코스와 배시간을 확인하세요.",
     "label": "홈",
     "file": "home.html",
-    "updatedAt": "2026-12-28",
+    "updatedAt": "2026-12-30",
     "image": "ride/wide.webp",
     "alt": "우도 해안도로를 따라 네 곳을 만나는 입체 미니어처"
   },
@@ -50,14 +50,14 @@
     "noindex": true
   },
   "udo-electric-car/": {
-    "title": "안내 페이지의 새 주소입니다 · udo-electric-car/",
-    "description": "브랜드별로 안내 페이지가 이동했습니다. 새 주소에서 계속 확인해 주세요.",
+    "title": "우도 전기차 대여 안내 | 코코나라 공식 홈페이지",
+    "description": "코코나라 공식 홈페이지에서 2인승 파미와 오픈카의 대여 요금과 면허 조건을 확인하세요.",
     "redirect": "https://coconara.udosignature.com/udo-electric-car/",
     "noindex": true
   },
   "udo-scooter/": {
-    "title": "안내 페이지의 새 주소입니다 · udo-scooter/",
-    "description": "브랜드별로 안내 페이지가 이동했습니다. 새 주소에서 계속 확인해 주세요.",
+    "title": "우도 스쿠터 대여 안내 | 코코나라 공식 홈페이지",
+    "description": "코코나라 공식 홈페이지에서 1인승 전기스쿠터 코코의 대여 요금과 면허 조건을 확인하세요.",
     "redirect": "https://coconara.udosignature.com/udo-scooter/",
     "noindex": true
   },
@@ -68,9 +68,9 @@
     "noindex": true
   },
   "guide/": {
-    "title": "안내 페이지의 새 주소입니다 · guide/",
-    "description": "브랜드별로 안내 페이지가 이동했습니다. 새 주소에서 계속 확인해 주세요.",
-    "redirect": "https://coconara.udosignature.com/guide/",
+    "title": "코코나라 차량 이용 안내 | 면허와 탑승 조건",
+    "description": "코코나라 공식 홈페이지에서 차종별 운전면허와 탑승 조건을 확인하세요.",
+    "redirect": "https://coconara.udosignature.com/reservation/",
     "noindex": true
   },
   "customer-guide/": {
@@ -119,7 +119,7 @@
     "title": "우도 가볼 만한 곳 4곳 | 하고수동·비양도·검멀레·서빈백사",
     "description": "우도 동쪽 하고수동과 비양도에서 검멀레해변과 우도봉을 지나 서쪽 서빈백사까지, 풍경과 산책 시간을 기준으로 당일치기 여행지를 골라보세요.",
     "file": "places.html",
-    "updatedAt": "2026-12-26",
+    "updatedAt": "2026-12-30",
     "label": "우도 가볼 만한 곳",
     "image": "seobin-shore.webp",
     "alt": "우도 서빈백사의 흰 해변과 해안도로"

@@ -51,10 +51,26 @@ def render(route,page):
     title,desc=map(e,(page['title'],page['description']))
     if page.get('redirect'):
         dest=page['redirect']
+        fallback=dest
+        script=f'location.replace({js(dest)}+location.search+location.hash)'
+        if route=='guide/':
+            # Resolve old bookmarks in one hop. URL fragments never reach the server.
+            fallback=dest+'#driver-check'
+            script=f'''const hash=location.hash;
+const target=new URL({js(fallback)});
+if (hash==="#arrival") {{
+  target.pathname="/location/";
+  target.hash="#voyage";
+}} else if (hash && !/^#(?:pickup|return-time)$/.test(hash)) {{
+  if (/^#(?:training$|lesson-)/.test(hash)) target.pathname="/training/";
+  target.hash=hash;
+}}
+target.search=location.search;
+location.replace(target.href)'''
         return f"""<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{title}</title><meta name="description" content="{desc}"><meta name="robots" content="noindex,follow"><link rel="canonical" href="{e(dest)}">
-<meta http-equiv="refresh" content="0;url={e(dest)}"></head><body><h1>{title}</h1><p>주소가 바뀌었어요.</p>
-<a href="{e(dest)}">{desc}</a><script>location.replace({js(dest)}+location.search+location.hash)</script></body></html>"""
+<meta http-equiv="refresh" content="0;url={e(fallback)}"></head><body><h1>{title}</h1><p>주소가 바뀌었어요.</p>
+<a href="{e(fallback)}">{desc}</a><script>{script}</script></body></html>"""
     date=page.get('updatedAt',C['designUpdatedAt'])
     canonical=page.get('storeOrigin',BASE+route)
     img=page.get('image',P['']['image'])

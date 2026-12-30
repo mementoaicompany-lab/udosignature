@@ -1,4 +1,14 @@
 <!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>안내 페이지의 새 주소입니다 · guide/</title><meta name="description" content="브랜드별로 안내 페이지가 이동했습니다. 새 주소에서 계속 확인해 주세요."><meta name="robots" content="noindex,follow"><link rel="canonical" href="https://coconara.udosignature.com/guide/">
-<meta http-equiv="refresh" content="0;url=https://coconara.udosignature.com/guide/"></head><body><h1>안내 페이지의 새 주소입니다 · guide/</h1><p>주소가 바뀌었어요.</p>
-<a href="https://coconara.udosignature.com/guide/">브랜드별로 안내 페이지가 이동했습니다. 새 주소에서 계속 확인해 주세요.</a><script>location.replace("https://coconara.udosignature.com/guide/"+location.search+location.hash)</script></body></html>
+<title>코코나라 차량 이용 안내 | 면허와 탑승 조건</title><meta name="description" content="코코나라 공식 홈페이지에서 차종별 운전면허와 탑승 조건을 확인하세요."><meta name="robots" content="noindex,follow"><link rel="canonical" href="https://coconara.udosignature.com/reservation/">
+<meta http-equiv="refresh" content="0;url=https://coconara.udosignature.com/reservation/#driver-check"></head><body><h1>코코나라 차량 이용 안내 | 면허와 탑승 조건</h1><p>주소가 바뀌었어요.</p>
+<a href="https://coconara.udosignature.com/reservation/#driver-check">코코나라 공식 홈페이지에서 차종별 운전면허와 탑승 조건을 확인하세요.</a><script>const hash=location.hash;
+const target=new URL("https://coconara.udosignature.com/reservation/#driver-check");
+if (hash==="#arrival") {
+  target.pathname="/location/";
+  target.hash="#voyage";
+} else if (hash && !/^#(?:pickup|return-time)$/.test(hash)) {
+  if (/^#(?:training$|lesson-)/.test(hash)) target.pathname="/training/";
+  target.hash=hash;
+}
+target.search=location.search;
+location.replace(target.href)</script></body></html>

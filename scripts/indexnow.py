@@ -2,6 +2,7 @@
 from pathlib import Path
 from urllib.parse import urlparse
 from datetime import datetime,timezone
+from xml.etree import ElementTree
 import argparse,json,re,subprocess,tempfile,sys
 ROOT=Path(__file__).resolve().parents[1]
 def request(url,*,payload=None):
@@ -20,7 +21,11 @@ def main():
  base=c['baseUrl'];key=c['indexNowKey'];u=urlparse(base)
  if base!='https://udosignature.com/':raise SystemExit('Review this script before changing the domain.')
  if not re.fullmatch(r'[a-fA-F0-9-]{8,128}',key):raise SystemExit('Invalid IndexNow proof.')
- urls=[base+r for r,p in pages.items() if not p.get('noindex') and not p.get('redirect') and not c.get('private')]
+ routes=[r for r,p in pages.items() if not (p.get('noindex') or p.get('redirect') or p.get('storeOrigin') or c.get('private'))]
+ urls=[base+route for route in routes]
+ sitemap=ElementTree.parse(ROOT/'docs'/'sitemap.xml')
+ if urls!=[loc.text for loc in sitemap.findall('.//{*}loc')]:
+  raise SystemExit('Rebuild the sitemap before notifying Naver.')
  key_url=base+key+'.txt'
  for target in urls:
   v=urlparse(target)
@@ -30,8 +35,7 @@ def main():
   status,body=request(key_url)
   if status!=200 or body.decode('utf-8')!=key:raise SystemExit('Publish and verify the proof file before notifying Naver.')
   # Ensure the deployed pages exactly match this reviewed build before announcing them.
-  for route,p in pages.items():
-   if p.get('noindex') or p.get('redirect') or c.get('private'):continue
+  for route in routes:
    status,body=request(base+route)
    local=ROOT/'docs'/route/'index.html'
    if status!=200 or body!=local.read_bytes():raise SystemExit('Published page differs: '+base+route)
