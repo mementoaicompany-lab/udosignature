@@ -455,7 +455,7 @@ html:has(.stop-lightbox[open]) { overflow: hidden; }
   text-decoration:none;
   transition:background .24s;
 }
-.basket-open span {
+.basket-open [data-count] {
   display:inline-grid;
   place-items:center;
   color:var(--brand);
@@ -642,9 +642,6 @@ html:has(.shop-basket[open]) { overflow:hidden; }
   .stop-nav-links .stop-home { min-width:36px; }
   .stop-guide .stop-nav .basket-open { gap:5px; padding:7px 12px; font-size:14px; }
 }
-@media (max-width:480px) {
-  .stop-guide .stop-nav .basket-open svg { display:none; }
-}
 @media (max-width:745px) {
   .stop-guide .shop-shelf { padding-block:32px; }
   .shop-shelf .preview-shop { display:flex; flex-direction:column-reverse; align-items:flex-start; gap:10px; margin-bottom:22px; }
@@ -666,7 +663,7 @@ html:has(.shop-basket[open]) { overflow:hidden; }
 }
 @media (max-width:375px) {
   .stop-guide .stop-nav .basket-open { padding:5px 8px; font-size:13px; }
-  .basket-open span { min-width:20px; height:20px; font-size:12px; }
+  .basket-open [data-count] { min-width:20px; height:20px; font-size:12px; }
   .kit-card { grid-template-columns:34% minmax(0,1fr); gap:13px; }
   .basket-info { padding:14px; }
   .basket-info dl div { font-size:14px; }
@@ -993,23 +990,38 @@ html:has(.stop-guide[data-motion="off"]) { scroll-behavior:auto; }
 @media print{.directions .directions-links{display:none}}
 
 /* Shared membership, with a separate cart for each shop. */
-.stop-guide a.account-link {
+.stop-guide a:is(.account-link,.orders-link) {
   display:inline-flex;align-items:center;justify-content:center;gap:5px;min-height:44px;
   font-size:14px;font-weight:800;white-space:nowrap;text-decoration:none;color:var(--brand)
 }
-.account-link:is(:hover,:focus-visible) span {text-decoration:underline;text-underline-offset:4px}
+:is(.account-link,.orders-link):is(:hover,:focus-visible) span {text-decoration:underline;text-underline-offset:4px}
 .basket-head .account-link,.shelf-foot .account-link {margin-left:auto}
 .account-privacy {padding-block:12px;color:var(--quiet);font-size:14px;text-align:right}
 .account-privacy a {display:inline-flex;align-items:center;min-height:44px}
 @media (max-width:940px) {
-  .stop-nav .account-link {margin-right:12px;min-width:44px}
+  .stop-nav :is(.account-link,.orders-link) {margin-right:12px;min-width:44px}
 }
 @media (max-width:745px) {
   .shelf-foot .account-link {margin:auto}
 }
+@media (max-width:560px), (min-width:941px) and (max-width:1050px) {
+  .stop-nav :is(.account-link,.orders-link) svg {display:none}
+}
+@media (max-width:500px) {
+  .stop-nav .bag-name {position:absolute;width:1px;height:1px;clip-path:inset(50%);overflow:hidden}
+  .stop-guide .stop-nav .basket-open svg {display:block;width:19px;height:19px}
+  .stop-guide .stop-nav .basket-open {padding-inline:9px}
+}
+@media (max-width:440px) {
+  .stop-hundertwasser .stop-nav .stop-logo {font-size:16px}
+}
+@media (max-width:379px) {
+  .stop-hundertwasser .stop-nav .stop-logo svg {display:none}
+  .stop-hundertwasser .stop-nav .stop-logo {font-size:clamp(14px,4.3vw,16px)}
+}
 @media (max-width:420px) {
-  .stop-nav .account-link svg,.basket-head .account-link svg {display:none}
-  .stop-nav .account-link {margin-right:8px}
+  .basket-head .account-link svg {display:none}
+  .stop-nav :is(.account-link,.orders-link) {margin-right:8px}
   .basket-head h2 {font-size:21px}
 }
 @media (max-width:360px) {

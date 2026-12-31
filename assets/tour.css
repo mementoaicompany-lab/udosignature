@@ -470,3 +470,59 @@ body[data-route=""] .mast.is-open{max-height:100dvh;overflow:auto}
  .on .story-letter .story-links>*{font-size:13px;min-height:36px}
  .on .story-letter .story-links .action{padding:7px 10px}
 }
+
+/* Keep each stop's offer and destination together, even on a narrow ticket. */
+.story-letter .offer-line{color:var(--tint);font-size:clamp(18px,min(1.63vw,3.25svh),27px);line-height:1.32;font-weight:800;letter-spacing:-.045em;text-wrap:balance}
+.story-letter .blurb{margin-top:.48em;line-height:1.53}
+.story-letter .offer-term,.story-letter .gift-link{display:flex;align-items:center;gap:.38em;font-weight:800;font-size:clamp(14px,1.13vw,18px);color:var(--tint);letter-spacing:-.035em}
+.story-letter .offer-term{margin-top:.55em}
+.story-letter .story-links{flex-wrap:nowrap;gap:clamp(8px,1.14vw,21px);margin-top:clamp(13px,2svh,24px)}
+.story-links .stop-more{color:var(--tint);text-decoration:none;letter-spacing:-.035em}
+.story-links .stop-more:hover,.gift-link:hover strong{text-decoration:underline;text-underline-offset:4px}
+.story-links .see{margin-left:auto;flex:none;border-radius:50%;width:44px;justify-content:center;border:1px solid color-mix(in srgb,var(--tint) 26%,transparent)}
+.story-links .see:hover{background:var(--wash)}
+.story-letter .gift-link{border-top:1px solid #92430738;margin-top:14px;min-height:46px;padding-top:10px;text-decoration:none}
+.gift-link span{margin-left:auto;font-size:.91em;font-weight:500;color:#74471e}
+.gift-link svg{flex:none}
+@media screen{
+ .on .story-letter{width:min(40%,705px);padding:clamp(20px,min(2.2vw,4svh),42px);top:49%;max-height:calc(100% - 158px);overflow:auto;scrollbar-width:thin}
+ .story-letter h2{margin:.12em 0 .27em;font-size:clamp(35px,min(3.92vw,7.1svh),76px)}
+ .story-letter .where{margin-bottom:clamp(10px,1.6svh,18px);padding-bottom:clamp(8px,1.3svh,16px)}
+}
+@media(min-width:760px) and (max-width:1020px) and (min-aspect-ratio:1.04/1){
+ .on .story-letter{width:44%}
+ .story-links .stop-more svg{display:none}
+}
+@media(max-width:759px),(max-aspect-ratio:1.04/1){
+ .on .story-letter{top:auto;width:min(92%,580px);padding:clamp(15px,4.4vw,26px);max-height:calc(100% - 164px)}
+ .story-letter h2,.port-4 .story-letter h2{font-size:clamp(26px,min(7.5vw,4.6svh),43px);margin:5px 0}
+ .story-letter .story-links{margin-top:11px;gap:12px}
+ .story-letter .offer-line{font-size:clamp(17px,4.5vw,21px)}
+ .story-letter .offer-term,.story-letter .gift-link{font-size:clamp(14px,3.6vw,16px)}
+ .story-letter .gift-link{margin-top:9px;padding-top:6px;min-height:42px}
+ .story-links .stop-more,.story-links a.action{font-size:14px}
+ .story-links .stop-more svg{display:none}
+}
+@media(max-width:940px),(max-height:685px){
+ .story-links .see{width:40px;min-height:40px}
+ .story-letter .story-links a.action{padding:10px 14px}
+ .story-letter .story-links a{font-size:14px}
+}
+@media(max-width:365px),(max-height:685px){
+ .story-letter .blurb{font-size:14px;line-height:1.43}
+ .story-letter .offer-term,.story-letter .gift-link{font-size:13px}
+ .story-letter .gift-link{margin-top:6px;padding-top:5px;min-height:38px}
+ .story-letter .story-links{gap:8px;margin-top:8px}
+ .story-links .stop-more svg{display:none}
+ .story-links .see{width:36px;min-height:36px}
+ .story-letter .story-links a{font-size:13px;min-height:40px}
+ .story-letter .offer-line{font-size:16px}
+ .on .story-letter{padding:13px 15px}
+}
+@media(max-height:510px) and (orientation:landscape){
+ .on .story-letter{top:47%;width:46%;max-height:calc(100% - 118px)}
+ .story-letter h2,.port-4 .story-letter h2{font-size:23px;margin:0 0 2px}
+ .story-letter .blurb{font-size:13px}
+ .on .story-letter .story-links a{min-height:36px;padding-block:6px}
+ .on .story-letter .story-links{margin-top:5px}
+}

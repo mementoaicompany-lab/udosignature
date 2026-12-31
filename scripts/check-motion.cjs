@@ -40,7 +40,7 @@ for (const [i,key] of keys.entries()) {
   assert(progress.includes('href="#'+key+'"'),'tour progress missing '+key);
   assert.deepEqual(anchors(panels[i][2],'glass'),[destinations[i]],key+' storefront');
   const [cta]=anchors(panels[i][2],'action');
-  assert.equal(cta,destinations[i],key+' primary link');
+  assert.equal(cta,destinations[i]+['reservation/#selection','reservation/#visit-pass','#journal','#journal'][i],key+' primary link');
 }
 
 function poster(name,limit) {
