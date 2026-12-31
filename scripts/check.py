@@ -18,6 +18,14 @@ for route,m in meta.items():
  if not path.exists():continue
  s=path.read_text();p=files[path];redirect=m.get('redirect') or m.get('storeOrigin');canonical=redirect or BASE+route
  check(len(re.findall(r'<h1(?:\s[^>]*)?>',s))==1,route+': H1')
+ if not redirect:
+  channel='https://pf.kakao.com/_BFxckX'
+  contacts=[a for t,a in p.tags if t=='a' and a.get('href','').startswith('https://pf.kakao.com/')]
+  check(all(a['href'] in (channel+'/chat',channel+'/friend') and a.get('target')=='_blank'
+            and {'noopener','noreferrer'}<=set(a.get('rel','').split()) for a in contacts),route+': unexpected Kakao destination or referrer')
+  for label in ('kakao-quick','kakao-chat','kakao-follow'):
+   check(any(label in a.get('class','').split() and a['href']==channel+('/friend' if label=='kakao-follow' else '/chat')
+             for a in contacts),route+': missing '+label)
  check('{{' not in s,route+': unresolved template');check(len(p.ids)==len(set(p.ids)),route+': duplicate ID')
  titles.append(re.search(r'<title>(.*?)</title>',s).group(1))
  desc=[a['content'] for t,a in p.tags if t=='meta' and a.get('name')=='description'];check(len(desc)==1,route+': description');descs+=desc if not redirect else []

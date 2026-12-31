@@ -11,6 +11,7 @@ from urllib.parse import urlparse
 from editorial import partners, prepare, graph_entities, public_data, nav_items, logo
 from visitor_widget import widget
 from symbols import symbols
+from kakao import with_kakao
 
 ROOT=Path(__file__).resolve().parent
 def load(name):
@@ -134,6 +135,9 @@ location.replace(target.href)'''
         scripts.extend(['island-family.js','partner.js','account.js'])
         body=account_links(body, canonical)
     content=layout.replace('{{BODY}}',body)
+    if not standalone:
+        content=with_kakao(content,C,html('kakao.html'))
+        styles.append('kakao.css')
     for key,value in [('ROOT','/'),('NAV',nav),('LOGO',logo),('VISITS',widget(C['visitorCounter']['site'],'/',route=='404.html')),
                       ('TALK',C['talkUrl']),('FERRY',C['ferryUrl']),('MAP',C.get('map',''))]:
         content=content.replace('{{'+key+'}}',value)
