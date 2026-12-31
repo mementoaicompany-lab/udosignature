@@ -58,7 +58,7 @@
   </div>
   <section class="wrap shop-shelf" id="store" aria-labelledby="store-name" data-shop="{{ID}}" data-unit="{{UNIT}}">
     <div class="preview-shop">
-      <div><h2 id="store-name">{{SHOP_NAME}}</h2><p>{{SHOP_NOTE}}</p></div>
+      <div><h2 id="store-name">{{SHOP_NAME}}</h2><p>{{SHOP_NOTE}}</p><p data-guest-note hidden>비회원으로 이용 중이에요. 판매 준비 중에는 장바구니에만 담을 수 있어요.</p></div>
       <button type="button" disabled>{{ITEM}} 판매 준비 중</button>
     </div>
     {{PRODUCTS}}
@@ -102,6 +102,7 @@
       <button type="button" class="basket-close" aria-label="장바구니 닫기" autofocus>[[icon:x]]</button>
     </div>
     <div class="basket-body">
+      <p class="shop-note" data-guest-note hidden>비회원 장바구니</p>
       <p class="basket-summary" role="status" aria-live="polite" aria-atomic="true"></p>
       <ul class="basket-lines">{{LINES}}</ul>
       <div class="basket-info" hidden>
