@@ -991,3 +991,28 @@ html:has(.stop-guide[data-motion="off"]) { scroll-behavior:auto; }
   .directions-links :is(a,button){flex:1;padding:10px 6px;font-size:15px}
 }
 @media print{.directions .directions-links{display:none}}
+
+/* Shared membership, with a separate cart for each shop. */
+.stop-guide a.account-link {
+  display:inline-flex;align-items:center;justify-content:center;gap:5px;min-height:44px;
+  font-size:14px;font-weight:800;white-space:nowrap;text-decoration:none;color:var(--brand)
+}
+.account-link:is(:hover,:focus-visible) span {text-decoration:underline;text-underline-offset:4px}
+.basket-head .account-link,.shelf-foot .account-link {margin-left:auto}
+.account-privacy {padding-block:12px;color:var(--quiet);font-size:14px;text-align:right}
+.account-privacy a {display:inline-flex;align-items:center;min-height:44px}
+@media (max-width:940px) {
+  .stop-nav .account-link {margin-right:12px;min-width:44px}
+}
+@media (max-width:745px) {
+  .shelf-foot .account-link {margin:auto}
+}
+@media (max-width:420px) {
+  .stop-nav .account-link svg,.basket-head .account-link svg {display:none}
+  .stop-nav .account-link {margin-right:8px}
+  .basket-head h2 {font-size:21px}
+}
+@media (max-width:360px) {
+  .basket-head h2 svg {display:none}
+  .stop-nav .stop-logo {font-size:16px}
+}

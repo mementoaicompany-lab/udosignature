@@ -10,7 +10,8 @@
       <a href="#journal">{{LOOK}}</a>
       <a href="#visit">오시는 길</a>
     </div>
-    <button type="button" class="basket-open" aria-controls="basket" aria-haspopup="dialog" hidden>
+    {{ACCOUNT}}
+    <button type="button" data-account-cart class="basket-open" aria-controls="basket" aria-haspopup="dialog" hidden>
       {{BAG}} 장바구니 <span data-count>0</span>
     </button>
   </div></nav>
@@ -64,6 +65,7 @@
     <noscript><p class="shop-note">장바구니를 이용하려면 자바스크립트를 켜 주세요.</p></noscript>
     <div class="shelf-foot" hidden>
       <p class="shop-note">{{SHELF_NOTE}}</p>
+      {{ACCOUNT#store}}
       <button type="button" class="basket-open" aria-controls="basket" aria-haspopup="dialog">{{BAG}} 장바구니 보기 <span data-count>0</span></button>
     </div>
   </section>
@@ -92,9 +94,11 @@
       </div>
     </div>
   </section>
+  <div class="wrap account-privacy"><a href="https://account.udosignature.com/privacy/" rel="noreferrer">통합회원 개인정보 안내</a></div>
   <dialog id="basket" class="shop-basket" aria-labelledby="basket-title">
     <div class="basket-head">
       <h2 id="basket-title">{{BAG}} 장바구니</h2>
+      {{ACCOUNT#basket}}
       <button type="button" class="basket-close" aria-label="장바구니 닫기" autofocus>[[icon:x]]</button>
     </div>
     <div class="basket-body">

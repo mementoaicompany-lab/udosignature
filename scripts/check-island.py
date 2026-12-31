@@ -4,7 +4,7 @@ import json
 import re
 from html import escape
 from html.parser import HTMLParser
-from urllib.parse import urljoin, urlsplit
+from urllib.parse import quote, urljoin, urlsplit
 
 repo = Path(__file__).resolve().parents[1]
 docs = repo / 'docs'
@@ -82,6 +82,11 @@ for i, (stop, entry, info) in enumerate(zip(stops, items, guide['islandTour']), 
         standalone=(home/'index.html').read_text()
         assert '<button type="button" disabled>' in standalone and '판매 준비 중' in standalone
         assert '<form' not in standalone and 'smartstore' not in standalone
+        for fragment in ('', '#basket', '#store'):
+            destination=quote(stop['page']+fragment,safe='')
+            assert standalone.count('href="https://account.udosignature.com/?returnTo='+destination+'"')==1
+        assert 'href="https://account.udosignature.com/privacy/"' in standalone
+        assert "connect-src 'self' https://account.udosignature.com/api/session;" in (home/'_headers').read_text()
         feed=json.loads((home/'guide.json').read_text())
         body, directions = standalone.split('<section class="directions" id="visit"',1)
         directions = directions.split('</section>',1)[0]
