@@ -22,13 +22,12 @@ def public_data(c,p,editorial):
 
 def graph_entities(route,c,p,public):
     base=c['baseUrl']
-    # The travel brand is Udo Signature. Coconara publishes the guide.
-    operator=next(loc for loc in public['locations'] if loc['name']=='코코나라')
-    site=operator['url']
-    org={'@type':'Organization','@id':site+'#organization','name':operator['name'],'url':site,
-         'telephone':operator['phone'],'image':site+'assets/store.webp','logo':site+'assets/coconara-symbol.svg',
-         'address':{'@type':'PostalAddress','streetAddress':'우도면 우목길 105','addressLocality':'제주시',
-                    'addressRegion':'제주특별자치도','addressCountry':'KR','postalCode':operator['postalCode']},
+    operator=c['operator']
+    org={'@type':'Organization','@id':base+'#organization','name':c['name'],'url':base,
+         'telephone':operator['phone'],'email':operator['email'],'taxID':operator['registration'],
+         'logo':base+'assets/signature-logo.png',
+         'address':{'@type':'PostalAddress','streetAddress':operator['street'],'addressLocality':operator['city'],
+                    'addressRegion':operator['region'],'addressCountry':'KR','postalCode':operator['postalCode']},
          'brand':{'@type':'Brand','@id':base+'#brand','name':c['name'],'alternateName':c['alternateName'],
                   'url':base,'logo':base+'assets/signature-logo.png',
                   'description':'우도의 해안 여행과 코코나라, 달콤아재 등 지역 브랜드를 소개합니다.'}}

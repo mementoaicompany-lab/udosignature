@@ -23,7 +23,9 @@ function anchors(markup, name) {
 }
 
 // The optional itinerary is separate from the scrolling scenes, even before JS.
-assert.doesNotMatch(html,/<iframe|youtube\.com\/embed|iframe_api|<audio|<footer|data-signature-film|home-motion\.js|id="(?:coast-film|crossing|brands)"/i);
+assert.doesNotMatch(html,/<iframe|youtube\.com\/embed|iframe_api|<audio|data-signature-film|home-motion\.js|id="(?:coast-film|crossing|brands)"/i);
+assert.match(html,/<\/main>\s*<footer>[\s\S]*id="business"/, 'business info follows the tour outside the trip dialog');
+assert.equal(html.match(/<footer\b/g)?.length,1);
 const sections = [...html.matchAll(/<section\b[^>]*\bid="([^"]+)"/g)].map(m=>m[1]);
 assert.deepEqual(sections,['island','day','questions']);
 assert.match(read('assets/tour.css'),/\.day-sheet:not\(:target\):not\(:has\(:target\)\)\s*\{\s*display:\s*none/);

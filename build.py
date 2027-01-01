@@ -124,9 +124,6 @@ location.replace(target.href)'''
         body+=faq+f'<p class="wrap signature-date">{C["name"]} · <time datetime="{date}">{date}</time> 수정</p>'
     layout=html('layout.html')
     if '{{JOIN}}' in body: body=body.replace('{{JOIN}}',html('join.html'))
-    if not route:
-        # The tour fills the final viewport. Operator links live in the trip dialog.
-        layout=layout.split('<footer>',1)[0]
     if standalone:
         # Local pages contain only this destination's text, map and sources.
         layout=(layout.split('<header class="mast">')[0]+family(route.strip('/'),True)
@@ -136,10 +133,14 @@ location.replace(target.href)'''
         body=account_links(body, canonical)
     content=layout.replace('{{BODY}}',body)
     if not standalone:
+        # One public platform identity across the footer, itinerary and join dialog.
+        fields=dict(C['operator'],name=C['name'],tel=C['operator']['phone'].replace('-',''))
+        for field,value in fields.items():
+            content=content.replace('{{operator.'+field+'}}',e(value))
         content=with_kakao(content,C,html('kakao.html'))
-        styles.append('kakao.css')
+        styles.extend(['kakao.css','operator.css'])
     for key,value in [('ROOT','/'),('NAV',nav),('LOGO',logo),('VISITS',widget(C['visitorCounter']['site'],'/',route=='404.html')),
-                      ('TALK',C['talkUrl']),('FERRY',C['ferryUrl']),('MAP',C.get('map',''))]:
+                      ('FERRY',C['ferryUrl']),('MAP',C.get('map',''))]:
         content=content.replace('{{'+key+'}}',value)
     content=re.sub(r'\{\{IMG:([^|}]+)\|([^|}]+)(?:\|(eager))?\}\}',lambda m:picture(m[1],m[2],bool(m[3])),content)
     def dimensions(m):

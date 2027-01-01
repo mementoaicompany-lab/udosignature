@@ -2,14 +2,33 @@
 <header class="mast"><div class="wrap mast-bar">
   <a href="/" class="logo" aria-label="우도 시그니처 홈">{{LOGO}}</a>
   <button type="button" class="menu-toggle" aria-controls="site-nav" aria-expanded="false" aria-label="메뉴 열기" hidden>[[icon:menu]][[icon:x]]</button>
-  <nav id="site-nav" aria-label="주 메뉴">{{NAV}}<a class="menu-extra" href="/#day">여행 코스</a></nav>
+  <nav id="site-nav" aria-label="주 메뉴">{{NAV}}<a class="menu-extra" href="/#day">여행 코스</a><a class="menu-extra" href="/about/#platform">운영·판매자 안내</a><a class="menu-extra" href="#business">사업자 정보</a></nav>
   <div class="header-links">{{KAKAO_QUICK}}<a class="action join-link" href="/about/#join"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M4 11v10h16V11M3 8l2-5h14l2 5a3 3 0 0 1-6 0 3 3 0 0 1-6 0 3 3 0 0 1-6 0ZM9 21v-6h6v6"/></svg>가맹점 지원</a></div>
 </div></header>
 <main id="main" tabindex="-1">{{BODY}}</main>
 <footer>{{KAKAO_SUPPORT}}<div class="wrap footer-grid">
   <div class="footer-brand"><a href="/" class="logo">{{LOGO}}</a>{{VISITS}}</div>
   <nav aria-label="여행 안내"><a href="/places/">우도 가볼 만한 곳</a><a href="{{FERRY}}?lang=ko#island-map">우도 여행 지도</a><a href="{{FERRY}}?lang=ko">우도 안내 · 배시간</a><a href="https://coconara.udosignature.com/">코코나라</a><a href="https://dalkom-aje.udosignature.com/">달콤아재</a><a href="https://seomsonai.udosignature.com/">섬소나이</a><a href="https://hundertwasser.udosignature.com/">훈데르트바서</a>
-  <a href="/about/">운영 안내</a><a href="/privacy/">개인정보 안내</a></nav>
-  <div class="details"><p>코코나라 · 대표 김경택 (공동사업자 김지원) · 사업자등록번호 101-34-52349 · 통신판매업 제2020-제주우도-0011호<br>제주특별자치도 제주시 우도면 우목길 105 (63365)</p>
-  <p><a href="tel:0507-1373-2359">0507-1373-2359</a> · <a href="{{TALK}}">코코나라 톡톡 문의</a></p></div>
+  <a href="/about/#platform">운영·판매자 안내</a><a href="/privacy/">개인정보 안내</a></nav>
+  <div class="operator-info" id="business" tabindex="-1">
+    <div>
+      <h2>플랫폼 운영자</h2>
+      <dl>
+        <div><dt>상호</dt><dd>{{operator.name}}</dd></div>
+        <div><dt>대표</dt><dd>{{operator.representative}}</dd></div>
+        <div><dt>사업자등록번호</dt><dd>{{operator.registration}}</dd></div>
+        <div class="operator-address"><dt>사업장·민원 접수처</dt><dd>{{operator.region}} {{operator.city}} {{operator.street}} ({{operator.postalCode}})</dd></div>
+        <div><dt>호스팅 제공</dt><dd>{{operator.host}}</dd></div>
+      </dl>
+    </div>
+    <div class="operator-support">
+      <h2>고객 문의·불편 접수</h2>
+      <a href="tel:{{operator.tel}}">[[icon:phone]] {{operator.phone}}</a>
+      <a href="mailto:{{operator.email}}">{{operator.email}}</a>
+    </div>
+    <div class="operator-role">
+      <p>우도 시그니처는 통신판매중개자로서 입점 매장 상품의 판매 당사자가 아닙니다.<br>각 매장이 예약·판매·환불을 담당하며, 우도 시그니처는 고객 문의를 접수하고 분쟁 해결을 돕습니다.</p>
+      <a href="https://www.ftc.go.kr/www/bizContents.do?key=253" target="_blank" rel="noopener noreferrer" aria-label="공정위 통신판매사업자 조회 (새 창)">공정위 통신판매사업자 조회 [[icon:arrow-up-right]]</a>
+    </div>
+  </div>
 </div></footer>

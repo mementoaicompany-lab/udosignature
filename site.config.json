@@ -1,5 +1,16 @@
 {
   "name": "우도 시그니처",
+  "operator": {
+    "representative": "김지원",
+    "registration": "244-41-01505",
+    "region": "제주특별자치도",
+    "city": "제주시",
+    "street": "우도면 우목길 105",
+    "postalCode": "63365",
+    "phone": "010-4428-2349",
+    "email": "best960625@naver.com",
+    "host": "GitHub, Inc. (GitHub Pages)"
+  },
   "kakaoChannel": "https://pf.kakao.com/_BFxckX",
   "theme": "signature",
   "domain": "udosignature.com",
@@ -25,7 +36,6 @@
     "timezone": "Asia/Seoul",
     "counting": "browser-per-day"
   },
-  "talkUrl": "https://talk.naver.com/ct/w4zolf?frm=mnmb#nafullscreen",
   "ferryUrl": "https://trip.udosignature.com/",
   "color": "#fffef9",
   "icon": "favicon.svg",

@@ -38,12 +38,22 @@ for route,p in P.items():
   body=s.split('<main id="main"',1)[1]
   assert all(name not in body for name in ('코코나라','달콤아재','가맹점 지원','smartstore.naver.com','udo-strip','udo-mini'))
   assert s.count('class="udo-panorama"')==1
- elif not p.get('noindex'):
+  assert C['operator']['registration'] not in s and C['operator']['email'] not in s
+ else:
   assert page.guides==['/guide.json'],route+' one public guide for agents'
   owner=next(x for x in g if x.get('@id')==web['publisher']['@id'])
   assert owner['address']['postalCode']=='63365' and '63365' in visible,route+' postal code'
   assert owner['telephone'] in visible and owner['name'] in visible,route+' publisher identity'
-  assert owner['name']=='코코나라' and owner['brand']['name']==C['name']
+  op=C['operator']
+  assert owner['name']==owner['brand']['name']==C['name'] and owner['url']==C['baseUrl']
+  assert owner['@id']==C['baseUrl']+'#organization' and owner['taxID']==op['registration']
+  assert owner['email']==op['email'] and owner['telephone']==op['phone']
+  footer=s.split('<footer>',1)[1].split('</footer>',1)[0]
+  assert 'id="business"' in footer and 'www.ftc.go.kr/www/bizContents.do?key=253' in footer
+  assert all(v in footer for v in op.values()), route+' incomplete operator details'
+  assert 'mailto:'+op['email'] in footer and 'tel:'+op['phone'].replace('-','') in footer
+  assert '통신판매중개자' in footer and '판매 당사자가 아닙니다' in footer
+  assert '101-34-52349' not in footer and '제주우도-0011' not in footer and '코코나라에서 운영' not in visible
  assert web['name']==p['title'] and web['description']==p['description'],route+' snippet/schema drift'
  for q,a in E.get(route,{}).get('faq',[]):assert q in visible and a in visible,route+' hidden FAQ'
  for x in g:
