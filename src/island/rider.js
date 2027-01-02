@@ -1,5 +1,6 @@
 import {makeTtol} from './ttol.js';
 import {createBistro,createNoodles} from './bistro.js';
+import {createExhibition} from './exhibition.js';
 import {createSweets} from './sweets.js';
 
 /* 똘똘씨 and the single-seat pink Coco. Local +X is forward. */
@@ -70,14 +71,23 @@ export function createRider(kit) {
     }
   });
   const guest=group(root), ttol=makeTtol(kit,guest);
-  const {ice,coffee}=createSweets(kit,guest);
+  const ice=createSweets(kit,guest);
+  const exhibit=createExhibition(kit,root);
+  // Little amber dashes follow the waving hoof at the first stop.
+  const dashes=group(guest);
+  for(const angle of [.12,.68,1.24]){
+    const x=cos(angle),y=sin(angle);
+    bar(dashes,[.147*x,.147*y,0],[.278*x,.278*y,0],.026,'#f89109');
+    for(const radius of [.147,.278])ball(dashes,radius*x,radius*y,0,.026,.026,.026,'#f89109');
+  }
+  pack(dashes);
   // Furniture belongs to the pavement. Its position is independent of
   // the diner's bounce, nod and breathing. Keep both in front of the shop.
   const {table}=createBistro(kit,root), slurp=createNoodles(kit,table);
   const seatYaw=.87, seatHeight=.064, seatScale=1.279;
   table.position.set(1.67,0,.032);
   table.rotation.y=seatYaw;
-  const tip=new V(), paw=new V(), cupGrip=new V(), sipEdge=new V();
+  const tip=new V(), paw=new V(), grip=new V(), coneTip=new V();
   const {smootherstep:ease,clamp}=T.MathUtils;
   const shade=put(root,new T.CircleGeometry(1,24),new T.MeshBasicMaterial({color:0x492531,transparent:true,opacity:.24,depthWrite:false}),0,.009,0);
   shade.rotation.x=-PI/2;
@@ -107,7 +117,7 @@ export function createRider(kit) {
   });
   const steam=[0,1,2].map(()=>{
     const curve=new T.CatmullRomCurve3(Array.from({length:9},(_,i)=>new V(.022*sin(i*.8),i*.036,0)));
-    return put(guest,new T.TubeGeometry(curve,13,.012,5),new T.MeshBasicMaterial({transparent:true,depthWrite:false,color:0xfff7e5}),0,0,0);
+    return put(table,new T.TubeGeometry(curve,13,.012,5),new T.MeshBasicMaterial({transparent:true,depthWrite:false,color:0xfff7e5}),0,0,0);
   });
   const heart=new T.Shape();
   heart.moveTo(0,-.095);
@@ -154,7 +164,17 @@ export function createRider(kit) {
     const walk=step(arrival,0,.925), ride=1-walk;
     const arc=sin(PI*walk), travel=step(arrival,.085,.915);
     const land=ease(arrival,.71,.905)*(1-ease(arrival,.905,1));
-    const dine=step(arrival,.61,1), seated=stop===3;
+    const visiting=stop===4, seated=stop===3;
+    const dine=visiting?0:step(arrival,.61,1);
+    // After dismounting, take a short sidestep. Keep one foot planted while
+    // the other moves. The head follows the painting before the hoof lifts.
+    const art=visiting?step(arrival,.54,1):0;
+    const gallery=clock%(PI*2/1.2);
+    const study=art*(.73+.27*ease(gallery,.02,.76)-.27*ease(gallery,4.15,5.2));
+    const point=art*ease(gallery,.81,1.67)*(1-ease(gallery,2.6,3.53));
+    const delight=art*ease(gallery,2.43,3.04)*(1-ease(gallery,3.2,3.70));
+    const stride=art*ease(gallery,.12,1.1)*(1-ease(gallery,3.69,4.96));
+    exhibit(visiting?step(arrival,.25,.82):0,(gallery-1.13)/1.48);
     const sitting=seated?step(arrival,.45,.935):0;
     const scale=1+.32*walk-.041*sitting;
     const cycle=(clock+.29)%3.97;
@@ -163,40 +183,37 @@ export function createRider(kit) {
     const joy=dine*step(cycle,1.28,1.77)*(1-step(cycle,2.27,2.98));
     const hello=step(welcome,0,1)*parked;
     const chatter=hello*(.49+.26*cos(10.1*t)+.21*sin(6.91*t));
-    const bounce=.024*joy*sin((cycle-1.45)*7)+.008*speed*sin(phase*.73)-.027*land;
-    guest.position.set(-.147+1.777*travel+.04*sitting,
+    const bounce=.021*point+.019*delight-.013*stride+.024*joy*sin((cycle-1.45)*7)+.008*speed*sin(phase*.73)-.027*land;
+    guest.position.set(-.147+1.777*travel+.04*sitting+.182*stride-.052*art,
       .433*ride+.292*arc+seatHeight*sitting,
-      .11*walk+.409*arc-.078*sitting);
+      .11*walk+.409*arc-.078*sitting+.049*stride-.055*art);
     guest.scale.setScalar(scale);
-    guest.rotation.y=.229*walk+(seatYaw-.229)*sitting;
+    guest.rotation.y=.229*walk+(seatYaw-.229)*sitting+.46*study;
     shade.position.x=guest.position.x;
     shade.position.z=guest.position.z;
     shade.material.opacity=.225*walk*(1-.45*arc);
     shade.visible=walk>.001;
     shade.scale.set(.55*walk+.34*sitting,.323*walk+.14*sitting,1);
 
-    const lean=(seated?.102:stop===2?.045:-.056)*lift;
-    const look=ride*gaze+sitting*.102+.035*sin(t*2.1)+hello*.069*sin(2.56*t);
-    const tilt=-.06*speed*(1-2*turn)+.048*sin(t*3.4)+hello*.084-.115*joy+.094*arc;
-    ttol.expression(t,ride,look,tilt,lean,Math.max(taste,chatter,.72*joy),
-      Math.max(.98*joy,.86*taste),bounce,turn);
+    const lean=(seated?.102:.045)*lift+study*(.044+.071*sin(gallery*1.2))-.047*point;
+    const look=.514*study-.635*delight+.067*point+ride*gaze+sitting*.102+.035*sin(t*2.1)+hello*.069*sin(2.56*t);
+    const tilt=study*(.138*sin(1.2*gallery)-.112*point)-.06*speed*(1-2*turn)+.048*sin(t*3.4)+hello*.084-.115*joy+.094*arc;
+    ttol.expression(t,ride,look,tilt,lean,Math.max(taste,chatter,.72*joy,.49*point+.15*study),
+      Math.max(.98*joy,.86*taste,delight),bounce,turn);
     mouth.copy(ttol.mouth.position);
     mouth.applyQuaternion(ttol.head.quaternion).add(ttol.head.position);
 
-    // Raise the food along a shallow arc. Rotate about the actual point of
-    // contact so the near rim of the mug meets the mouth through the tilt.
-    const cone=stop===2, cup=cone?ice:coffee;
+    // Move the cone along a shallow arc so its tip meets the mouth.
     const serve=step(arrival,.59,.98);
-    ice.visible=cone&&serve>.001;
-    coffee.visible=stop===4&&serve>.001;
-    if(cup.visible){
-      cup.scale.setScalar(serve);
-      cup.rotation.x=cone?-.19*lift:.101-.58*lift;
-      cup.rotation.z=(-.08+.075*lift)+.025*sin(3.2*t)*(1-lift);
-      sipEdge.set(0,cone?.326:.146,cone?0:-.158).applyQuaternion(cup.quaternion);
-      cup.position.set(mix(.168,mouth.x-sipEdge.x,lift),
-        mix(.7+.014*sin(3*t),mouth.y-sipEdge.y,lift)+.02*sin(PI*lift),
-        mix(.56,mouth.z-sipEdge.z,lift)+.044*sin(PI*lift));
+    ice.visible=stop===2&&serve>.001;
+    if(ice.visible){
+      ice.scale.setScalar(serve);
+      ice.rotation.x=-.19*lift;
+      ice.rotation.z=(-.08+.075*lift)+.025*sin(3.2*t)*(1-lift);
+      coneTip.set(0,.326,0).applyQuaternion(ice.quaternion);
+      ice.position.set(mix(.168,mouth.x-coneTip.x,lift),
+        mix(.7+.014*sin(3*t),mouth.y-coneTip.y,lift)+.02*sin(PI*lift),
+        mix(.56,mouth.z-coneTip.z,lift)+.044*sin(PI*lift));
     }
     const place=seated?step(arrival,.215,.756):0;
     table.visible=place>.001;
@@ -209,6 +226,14 @@ export function createRider(kit) {
         .246*s*ride+.33*sitting+.08*arc);
       footPos.set(.167*s*walk+.28*ride,.073-.057*ride+.055*sitting+.079*arc*(1+s*sin(walk*PI*2)),
         .242*s*ride+.376*sitting+.062*walk+.066*s*arc);
+      if(visiting){
+        const lead=s>0;
+        const reach=art*ease(gallery,lead?.12:.55,lead?.68:1.10)*
+          (1-ease(gallery,lead?4.28:3.69,lead?4.96:4.35));
+        const dx=reach-stride,raise=.079*sin(PI*reach);
+        footPos.x+=.074*dx;footPos.z+=.162*dx;
+        footPos.y+=raise;bend.y+=.51*raise;bend.z+=.09*dx+raise;
+      }
       foot.rotation.y=1.45*ride+.152*s;
       foot.rotation.x=.155*arc*s;
       stretch(leg,hip,bend);stretch(shin,bend,footPos);
@@ -216,12 +241,16 @@ export function createRider(kit) {
       handPos.set(.471*s,.666+.1*arc,.133+.036*arc);
       if(seated){
         // The foot of the table is the vertical reference for the chopsticks.
-        if(s<0)cupGrip.set(-.012-.135*lift,.852+.172*lift,.57+.083*lift);
-        else cupGrip.set(.421,.698,.121);
-        handPos.lerp(cupGrip,dine);
-      }else if(cup.visible){
-        cupGrip.set(s*(cone?.16:.196),0,.013).applyQuaternion(cup.quaternion).add(cup.position);
-        handPos.lerp(cupGrip,serve);
+        if(s<0)grip.set(-.012-.135*lift,.852+.172*lift,.57+.083*lift);
+        else grip.set(.421,.698,.121);
+        handPos.lerp(grip,dine);
+      }else if(visiting){
+        if(s>0)grip.set(.446+.104*point,.735+.467*point+.085*point*sin(gallery*3),.221+.199*point);
+        else grip.set(-.39+.17*study,.678+.243*study,.247+.19*study);
+        handPos.lerp(grip,art);
+      }else if(ice.visible){
+        grip.set(s*.16,0,.013).applyQuaternion(ice.quaternion).add(ice.position);
+        handPos.lerp(grip,serve);
       }
       const wave=s>0?hello:0;
       const wag=wave*sin(t*6.34);
@@ -229,7 +258,15 @@ export function createRider(kit) {
         s*.289+.043*wave-.034*wag),ride);
       hand.rotation.y=ride*1.35-.86*wave;
       hand.rotation.z=-.42*wag;
-      // A bent foreleg curls around the belly as it lifts the chopsticks or cup.
+      if(s>0){
+        const pulse=hello*step(cos(6.34*t),-.24,1);
+        dashes.visible=pulse>.04;
+        if(dashes.visible){
+          dashes.position.copy(handPos);dashes.rotation.z=.19*wag;
+          dashes.scale.setScalar(1.21*pulse);
+        }
+      }
+      // A bent foreleg curls around the belly as it lifts the chopsticks or cone.
       // Leave a gap between the waving hoof and the outer cheek.
       const joint=elbow.position.lerpVectors(shoulder,handPos,.53);
       joint.y-=.059+.053*dine+.069*wave;
@@ -247,15 +284,12 @@ export function createRider(kit) {
       slurp(lift,t,tip,paw);
     }
     steam.forEach((v,i)=>{
-      v.visible=table.visible||coffee.visible;
+      v.visible=table.visible;
       if(!v.visible)return;
-      const source=seated?table:guest;
-      if(v.parent!==source)source.add(v);
       const k=(t*.62+i/3)%1;
-      v.position.set((seated?.48:coffee.position.x)+.085*(i-1)+k*.045,
-        (seated?.84:coffee.position.y+.174)+k*.25,seated?.416:coffee.position.z);
+      v.position.set(.48+.085*(i-1)+k*.045,.84+k*.25,.416);
       v.rotation.z=.13*sin(3*t+i);
-      v.material.opacity=(seated?place:serve*(1-lift))*sin(k*PI)**2*.76;
+      v.material.opacity=place*sin(k*PI)**2*.76;
     });
     hearts.forEach((h,i)=>{
       const k=clamp((cycle-1.72-.245*i)/1.42,0,1);

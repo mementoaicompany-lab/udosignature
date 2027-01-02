@@ -74,7 +74,7 @@ export function makeTtol({T,group,put,ball,bar,box,cyl,torus,pack},parent) {
     for(const j of [-1,1])oval(cheek,j*.022,.008,.024,.008,.018,.006,'#ffd1ad').rotation.z=-.36;
   }
   // A plush muzzle and an upturned smile. Mouth origin doubles as the
-  // contact point for the ice cream, noodles and cup.
+  // contact point for the ice cream and noodles.
   oval(face,0,-.144,.383,.234,.148,.103,'#ffe1b4');
   oval(face,0,-.104,.445,.159,.093,.084,'#ff9b89');
   for(const s of [-1,1])oval(face,s*.07,-.103,.52,.025,.033,.012,'#954a40').rotation.z=-.62*s;

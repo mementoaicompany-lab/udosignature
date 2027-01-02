@@ -7,7 +7,6 @@ const read = path => fs.readFileSync('docs/'+path, 'utf8');
 const html = read('index.html');
 const code = read('assets/tour.js');
 const keys = ['coconara','dalkom','seomsonai','hundertwasser'];
-const config = JSON.parse(fs.readFileSync('site.config.json','utf8'));
 const stops = JSON.parse(fs.readFileSync('src/island/stops.json','utf8'));
 const destinations = stops.map(s=>s.page||s.url);
 assert.deepEqual(destinations,[
@@ -24,10 +23,11 @@ function anchors(markup, name) {
 
 // The optional itinerary is separate from the scrolling scenes, even before JS.
 assert.doesNotMatch(html,/<iframe|youtube\.com\/embed|iframe_api|<audio|data-signature-film|home-motion\.js|id="(?:coast-film|crossing|brands)"/i);
-assert.match(html,/<\/main>\s*<footer>[\s\S]*id="business"/, 'business info follows the tour outside the trip dialog');
-assert.equal(html.match(/<footer\b/g)?.length,1);
+assert.doesNotMatch(html,/<footer\b|class="(?:album-view|see)"|카톡 상담|가맹점 지원/);
+assert.match(html,/<div class="opening">\s*<section class="seller-strip" id="business"/,
+  'operator details must be available on arrival, outside the trip dialog');
 const sections = [...html.matchAll(/<section\b[^>]*\bid="([^"]+)"/g)].map(m=>m[1]);
-assert.deepEqual(sections,['island','day','questions']);
+assert.deepEqual(sections,['island','business','day','questions']);
 assert.match(read('assets/tour.css'),/\.day-sheet:not\(:target\):not\(:has\(:target\)\)\s*\{\s*display:\s*none/);
 const panels = [...html.matchAll(/<article\b[^>]*data-stop="([^"]+)"[^>]*>([\s\S]*?)<\/article>/g)];
 assert.deepEqual(panels.map(m=>m[1]),keys);
@@ -41,8 +41,17 @@ assert(fs.statSync('docs/assets/ride/island-breeze.mp3').size<650000);
 for (const [i,key] of keys.entries()) {
   assert(progress.includes('href="#'+key+'"'),'tour progress missing '+key);
   assert.deepEqual(anchors(panels[i][2],'glass'),[destinations[i]],key+' storefront');
-  const [cta]=anchors(panels[i][2],'action');
-  assert.equal(cta,destinations[i]+['reservation/#selection','reservation/#visit-pass','#journal','#journal'][i],key+' primary link');
+  const actions=panels[i][2].match(/<div class="story-links">([\s\S]*?)<\/div>/)?.[1];
+  assert(actions,key+' missing product notice');
+  const cta=anchors(actions,'action');
+  if(i<2){
+    assert.deepEqual(cta,[destinations[i]+['reservation/#selection','reservation/#visit-pass'][i]],key+' reservation link');
+  }else{
+    assert.deepEqual(cta,[],key+' sales are not live');
+    assert.doesNotMatch(actions,/<(?:a|button|form)\b|\b(?:href|onclick|tabindex)=/);
+    assert.match(actions,/<span class="[^"]*\bcoming\b[^"]*"[^>]*>[\s\S]*?<b>준비 중<\/b>\s*<\/span>/);
+    assert(actions.includes(i===2?'밀키트 주문하기':'20% 할인권 구매하기'),key+' wrong product');
+  }
 }
 
 function poster(name,limit) {
@@ -75,7 +84,8 @@ function test({reduced=false,saveData=false,effectiveType='4g',blocked=false,mut
   function node() {
     const events={},attrs={},children={},classes=new Set();
     return {events,attrs,children,style:{},dataset:{},paused:true,
-      showModal(){this.open=true},close(){this.open=false;events.close?.()},focus(){},
+      showModal(){this.open=true},close(){this.open=false;events.close?.()},focus(){document.activeElement=this},
+      matches(q){return q===':focus-visible'&&document.activeElement===this},
       setAttribute(k,v){attrs[k]=v},getAttribute(k){return attrs[k]??null},removeAttribute(k){delete attrs[k]},
       addEventListener(k,cb){events[k]=cb},querySelector(k){return children[k]??=node()},
       querySelectorAll(k){
@@ -85,18 +95,17 @@ function test({reduced=false,saveData=false,effectiveType='4g',blocked=false,mut
         add(k){classes.add(k)},remove(k){classes.delete(k)},contains(k){return classes.has(k)},
         toggle(k,on=!classes.has(k)){if(on) classes.add(k);else classes.delete(k);return on}
       },getBoundingClientRect:()=>({top:0}),
-      play(){this.paused=false;return Promise.resolve()},pause(){this.paused=true}};
+      played:0,play(){this.paused=false;this.played++;return Promise.resolve()},pause(){this.paused=true}};
   }
   const document=node(),window=node(),pref=node(),network=node(),audio=[],scripts=[];
   pref.matches=reduced;Object.assign(network,{saveData,effectiveType});
-  window.HTMLDialogElement=window.ResizeObserver=class{};
+  window.HTMLDialogElement=window.ResizeObserver=window.HTMLAudioElement=class{};
   document.createElement=node;document.head={appendChild(el){scripts.push(el)}};
   const tour=document.querySelector('.tour');
   tour.children['.tour-mark']=keys.map((key,i)=>({dataset:{key},offsetTop:720*(i+1)}));
   tour.children['.journey-stop']=keys.map((key,i)=>{
     const place=node();
     place.querySelector('.glass').href=destinations[i];
-    place.children['.see']=[node()];
     place.querySelector('video').dataset.film='/assets/ride/'+stops[i].movie+'.mp4';
     return place;
   });
@@ -114,7 +123,6 @@ function test({reduced=false,saveData=false,effectiveType='4g',blocked=false,mut
   tour.children['.sun-link']=sun;
   tour.querySelector('.tour-progress').children.a=Array.from({length:6},node);
   tour.querySelector('canvas').dataset.engine='engine.js';
-  document.querySelector('.album-view').children.button=[node(),node(),node()];
   const settings=new Map(muted?[['udo-wave-sound','off']]:[]);
   window.localStorage={getItem:key=>settings.get(key)??null,setItem:(key,v)=>{
     assert(['udo-wave-sound','udo-piano-sound'].includes(key));
@@ -215,7 +223,6 @@ function checkResponse(){
   const f=test();
   for(const panel of f.tour.children['.journey-stop']){
     assert.equal(panel.querySelector('.glass').onclick,undefined,'storefront must follow the link');
-    assert.equal(typeof panel.children['.see'][0].onclick,'function','album button opens the photos');
   }
   f.scripts[0].onload();
   f.tick(2);
@@ -246,6 +253,11 @@ function checkResponse(){
     const f=test(flag);
     assert.equal(f.scripts.length,0);assert.equal(f.audio.length,flag.reduced ? 3 : 0);
     assert.equal(f.motion.attrs['aria-pressed'],'false');
+    if(!flag.reduced){
+      await f.listen.onclick();
+      f.tour.children['.port-link'][0].events.pointerenter({pointerType:'mouse'});
+      assert(!f.audio.some(s=>s.src.includes('port-pop-')),'save data avoids fetching sound effects');
+    }
     f.motion.onclick();assert.equal(f.scripts[0].src,'engine.js');
     f.motion.onclick();assert.equal(f.motion.attrs['aria-pressed'],'false');
   }
@@ -259,6 +271,28 @@ function checkResponse(){
   assert(films.every(f=>!f.src),'poster first');
   screens.tick(180);
   assert(playing().every(Boolean),'overview has four films');
+  const about=screens.document.querySelector('.sun-card[aria-labelledby="sun-name"]');
+  const inquiry=screens.document.querySelector('.join-card');
+  const identity=about.querySelector('.identity');
+  identity.offsetTop=470;
+  for(const [trigger,dialog] of [[screens.tour.querySelector('.open-info'),about],
+       [screens.tour.querySelector('.sun-link'),about],[screens.document.querySelector('.join-link'),inquiry]]){
+    assert.equal(trigger.attrs['aria-haspopup'],'dialog');
+    trigger.events.click({button:0,ctrlKey:true,preventDefault:()=>assert.fail('modified click must work')});
+    assert(!dialog.open);
+    let intercepted=false;
+    trigger.events.click({button:0,preventDefault(){intercepted=true}});
+    assert(intercepted&&dialog.open);
+    if(trigger===screens.tour.children['.open-info']){
+      assert.equal(screens.document.activeElement,identity);
+      assert(dialog.scrollTop>0&&dialog.scrollTop<=identity.offsetTop);
+    }else assert.equal(dialog.scrollTop,0);
+    assert(films.every(f=>f.paused));
+    assert.equal(screens.tick(60).length,0,'the island rests behind dialogs');
+    dialog.querySelector('button').onclick();
+    assert(!dialog.open);
+    assert(screens.tick(180).length>0&&playing().every(Boolean),'resume tour after dialog');
+  }
   for(const [i,stop] of stops.entries()){
     screens.scroll(i+1);screens.tick(250);
     assert.deepEqual(playing(),films.map((_,j)=>j===i),'only focused film '+i);
@@ -279,22 +313,51 @@ function checkResponse(){
   const tune=f.tour.children['.piano'];
   assert.equal(tune.attrs['aria-pressed'],'true');
   assert(f.audio[2].loop && f.audio[2].src.endsWith('island-breeze.mp3'));
+  // Each marker and its store share one sound. Moving the pointer between
+  // the two must not layer repeated pops. Keyboard and touch still work.
+  const markers=f.tour.children['.port-link'], stores=f.tour.children['.store-hit'];
+  const pops=f.audio.slice(3);
+  assert.deepEqual(pops.map(s=>s.src),[1,2,3,4].map(i=>'/assets/ride/port-pop-'+i+'.mp3'));
+  assert(pops.every(s=>s.paused&&!s.loop));
+  markers[0].events.pointerenter({pointerType:'touch'});
+  assert.equal(pops[0].played,0);
+  markers[0].events.pointerenter({pointerType:'mouse'});
+  stores[0].events.pointerenter({pointerType:'mouse'});
+  markers[1].events.pointerenter({pointerType:'mouse'});
+  assert.deepEqual(pops.map(s=>s.played),[1,0,0,0]);
+  f.tick(24);
+  markers[0].events.pointerenter({pointerType:'mouse'});
+  assert.equal(pops[0].played,1,'a quick return to the same stop stays silent');
+  stores[1].events.pointerenter({pointerType:'mouse'});
+  assert(pops[0].paused&&!pops[1].paused);
+  f.tick(24);
+  markers[2].focus();markers[2].events.focus();
+  f.tick(24);
+  markers[3].events.click({defaultPrevented:true});
+  assert.equal(pops[3].played,0);
+  markers[3].events.click({});
+  assert.deepEqual(pops.map(s=>s.played),[1,1,1,1]);
+  assert.deepEqual(pops.map(s=>s.paused),[true,true,true,false]);
   await tune.onclick();assert(f.audio[2].paused&&!f.audio[0].paused);
   assert.equal(f.window.localStorage.getItem('udo-piano-sound'),'off');
   assert.equal(f.window.localStorage.getItem('udo-wave-sound'),null);
-  f.document.hidden=true;f.document.events.visibilitychange();assert(f.audio[0].paused);
+  f.document.hidden=true;f.document.events.visibilitychange();assert(f.audio[0].paused&&pops.every(s=>s.paused));
   f.document.hidden=false;f.document.events.visibilitychange();await new Promise(setImmediate);assert(!f.audio[0].paused);
   assert(f.audio[2].paused);
   await tune.onclick();
   await f.listen.onclick();assert(f.audio[0].paused&&!f.audio[2].paused);
+  f.tick(90);markers[0].events.pointerenter({pointerType:'mouse'});
+  assert.equal(pops[0].played,1,'muted surf also mutes the pops');
   f.window.events.pagehide();assert(f.audio[2].paused);
   f.window.events.pagehide();f.window.events.pageshow();assert(f.audio[0].paused);
   assert.equal(f.scripts.length,1);
   const refused=test({blocked:true});await new Promise(setImmediate);
+  assert.equal(refused.audio.length,3,'wait for playback before fetching pop sounds');
   assert.equal(refused.listen.attrs['aria-pressed'],'false');
   refused.window.events.click({target:refused.tour});await new Promise(setImmediate);
   assert.equal(refused.listen.attrs['aria-pressed'],'true');
   assert.equal(refused.tour.children['.piano'].attrs['aria-pressed'],'true');
+  assert.equal(refused.audio.length,7);
   await refused.listen.onclick();refused.window.events.click({target:refused.tour});
   assert(refused.audio[0].paused);
   const quiet=test({muted:true});assert.equal(quiet.audio.length,0);
@@ -313,5 +376,5 @@ function checkResponse(){
   fallback.scroll(2);fallback.tick(60);assert(!play2d().some(Boolean));
   fallback.motion.onclick();assert.deepEqual(play2d(),[false,true,false,false]);
   fallback.window.events.pagehide();assert(!play2d().some(Boolean));
-  console.log('PASS: island only, 4 stops, partner, ferry and about links, simulated 120 Hz scroll and pause, 4 silent fast-start videos, 7 posters, low data, reduced motion, independent piano and surf, autoplay and gesture recovery, bfcache and fallback.');
+  console.log('PASS: 4 stops, reservation and upcoming product notices, partner and ferry links, introduction, operator and inquiry dialogs, simulated 120 Hz scroll and pause, 4 silent fast-start videos, 7 posters, low data, reduced motion, independent piano and surf, mouse, keyboard and touch cues, autoplay and gesture recovery, bfcache and fallback.');
 })().catch(e=>{console.error(e);process.exitCode=1});

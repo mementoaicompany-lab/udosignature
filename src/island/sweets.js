@@ -1,6 +1,6 @@
-// Local origin lies between the calf’s hooves. Each treat has one draw call.
+// Local origin lies between the calf’s hooves. The ice cream is a single rigid draw.
 export function createSweets({T, group, ball, cyl, put, torus, pack}, guest) {
-  const ice=group(guest), coffee=group(guest);
+  const ice=group(guest);
   const {PI, sin, cos}=Math;
   const cream='#fff8e2', white='#fffdf9', caramel='#ecad5e', cocoa='#542f2d';
   // Dalkom Aje's flared paper cup and small circular portrait stamp.
@@ -55,30 +55,6 @@ export function createSweets({T, group, ball, cyl, put, torus, pack}, guest) {
     ball(wafer,0,s*.043,.011,.052,.061,.023,'#ffbd62');
     for(const x of [-.021,.018]) ball(wafer,x,s*.05,.034,.009,.013,.005,'#bb651b',0);
   }
-  // Coral mug with a curved handle, white lip, and a heart in the foam.
-  const coral='#fa476c', glaze='#ff7995';
-  cyl(coffee,0,.021,0,.153,.254,coral,.17,32);
-  torus(coffee,0,-.106,0,.127,.026,coral,true);
-  cyl(coffee,0,-.118,0,.127,.028,coral,.127,24);
-  torus(coffee,0,.141,0,.165,.012,white,true);
-  cyl(coffee,0,.148,0,.154,.003,'#8b441e',.154,32);
-  torus(coffee,0,.148,0,.137,.005,caramel,true);
-  const curve=new T.CatmullRomCurve3([[.15,.1],[.231,.11],[.27,.067],[.256,-.016],[.143,-.077]]
-    .map(([x,y])=>new T.Vector3(x,y,0)));
-  put(coffee,new T.TubeGeometry(curve,16,.023,8,false),glaze,0,0,0);
-  const heart=new T.Shape();
-  heart.moveTo(0,-.097);
-  heart.bezierCurveTo(.036,-.059,.098,-.026,.098,.033);
-  heart.bezierCurveTo(.098,.088,.03,.107,0,.048);
-  heart.bezierCurveTo(-.03,.107,-.098,.088,-.098,.033);
-  heart.bezierCurveTo(-.098,-.026,-.036,-.059,0,-.097);
-  const foam=new T.ExtrudeGeometry(heart,{depth:.004,bevelEnabled:false,curveSegments:7});
-  put(coffee,foam,cream,0,.15,0).rotation.x=-PI/2;
-  // A little citrus motif on the mug.
-  ball(coffee,0,-.003,.158,.058,.054,.012,'#ffca30');
-  ball(coffee,.022,.056,.166,.036,.014,.009,'#91cb48').rotation.z=.51;
-  ball(coffee,-.023,.013,.171,.012,.014,.004,cream);
   pack(ice);
-  pack(coffee);
-  return {ice,coffee};
+  return ice;
 }

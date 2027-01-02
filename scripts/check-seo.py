@@ -48,11 +48,20 @@ for route,p in P.items():
   assert owner['name']==owner['brand']['name']==C['name'] and owner['url']==C['baseUrl']
   assert owner['@id']==C['baseUrl']+'#organization' and owner['taxID']==op['registration']
   assert owner['email']==op['email'] and owner['telephone']==op['phone']
-  footer=s.split('<footer>',1)[1].split('</footer>',1)[0]
+  if route:
+   footer=s.split('<footer>',1)[1].split('</footer>',1)[0]
+   assert '판매 당사자가 아닙니다' in footer
+  else:
+   initial=s.split('<div class="opening">',1)[1].split('</section>',1)[0]
+   assert 'id="business"' in initial and 'www.ftc.go.kr' in initial
+   assert '우도 시그니처는 통신판매 당사자가 아니며 판매자는 달콤아재입니다.' in initial
+   assert all(op[field] in initial for field in ('phone','email','registration','representative','region','city','street','host'))
+   assert all(f'href="/{path}/"' in initial for path in ('terms','privacy'))
+   footer=initial+s.split('id="signature-intro"',1)[1].split('</dialog>',1)[0]
   assert 'id="business"' in footer and 'www.ftc.go.kr/www/bizContents.do?key=253' in footer
   assert all(v in footer for v in op.values()), route+' incomplete operator details'
   assert 'mailto:'+op['email'] in footer and 'tel:'+op['phone'].replace('-','') in footer
-  assert '통신판매중개자' in footer and '판매 당사자가 아닙니다' in footer
+  assert '통신판매중개자' in footer
   assert '101-34-52349' not in footer and '제주우도-0011' not in footer and '코코나라에서 운영' not in visible
  assert web['name']==p['title'] and web['description']==p['description'],route+' snippet/schema drift'
  for q,a in E.get(route,{}).get('faq',[]):assert q in visible and a in visible,route+' hidden FAQ'

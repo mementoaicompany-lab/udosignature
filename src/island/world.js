@@ -1,6 +1,8 @@
 /* The miniature of Udo. Distances and elevations are theatrical, not navigational.
    npm ci && npm run build in this directory. Three.js MIT. */
 import * as T from 'three';
+import {trimShop,jetty,meadow} from './village.js';
+import {seaAtlas,seaCode} from './strait.js';
 import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js';
 import {createFami} from './fami.js';
 import {createRider} from './rider.js';
@@ -52,24 +54,40 @@ function torus(g,x,y,z,r,t,c,flat=false){
  let o=put(g,geo('tor'+r+','+t,()=>new T.TorusGeometry(r,t,7,24)),c,x,y,z);if(flat)o.rotation.x=PI/2;return o
 }
 const aspect={value:1},time={value:0},evening={value:0},distant={value:0},height={value:1},horizon={value:.31};
+const currents=seaAtlas(),hull={value:new T.Vector4()},wakeForce={value:0};
+const skyReady={value:0},panorama={value:null};
+const skyField={clock:time,skyMap:panorama,cloudsReady:skyReady,eve:evening,resH:height,ratio:aspect,limit:horizon};
 const skyCode=`
- uniform float eve,resH,limit,ratio;
+ uniform float eve,resH,limit,ratio,clock,cloudsReady;
+ uniform sampler2D skyMap;
  float offsetX(){
    return gl_FragCoord.x/resH-ratio*mix(.806,.89,smoothstep(.77,1.5,ratio));
  }
  vec3 atmosphere(float sy){
    float l=smoothstep(0.,limit+.03,sy);
-   vec3 noon=mix(vec3(.04,.41,1.),vec3(.66,.951,1.),l);
+   vec3 noon=mix(vec3(.038,.376,.917),vec3(.686,.923,.979),l);
    vec3 dusk=mix(vec3(.277,.263,.887),vec3(.98,.37,.43),smoothstep(-.05,.74,l));
    dusk=mix(dusk,vec3(1.,.695,.278),smoothstep(.58,1.,l));
    float r=length(vec2(offsetX(),sy-limit+.058));
    float radius=.05*clamp(ratio,.69,1.);
    dusk+=vec3(.42,.235,.08)*exp(-r*10.);
    dusk=mix(dusk,vec3(1.,.94,.69),1.-smoothstep(radius-.001,radius+.001,r));
-   return mix(noon,dusk,eve);
+   // Cover a 2.33:1 sky with a gentle lateral drift. Maintain the cloud
+   // proportions on a phone and soften them in the haze at the horizon.
+   float ar=ratio/(limit*2.332);
+   vec2 fit=vec2(min(1.,ar),min(1.,1./ar));
+   vec2 uv=vec2(gl_FragCoord.x/(resH*ratio),sy/limit);
+   uv=vec2(.5,.675)+vec2(.924,.89)*fit*(uv-vec2(.5,.62));
+   uv.x+=.026*sin(.046*clock)+.125*(1.-fit.x);
+   vec3 photo=texture2D(skyMap,vec2(uv.x,1.-uv.y)).rgb;
+   float vapor=smoothstep(.02,.28,photo.r-.62*photo.g)*(1.-smoothstep(.76,1.,uv.y));
+   vec3 daylight=mix(noon,photo*vec3(.74,.94,1.21),.43)+vapor*vec3(.36,.18,.066);
+   vec3 sundown=dusk+vapor*vec3(.39,.238,.167)*(1.-smoothstep(.79,1.,l));
+   float blend=cloudsReady*(1.-smoothstep(.79,1.04,sy/limit));
+   return mix(mix(noon,dusk,eve),mix(daylight,sundown,eve),blend);
  }`;
 let sky=put(scene,new T.SphereGeometry(164,32,24),new T.ShaderMaterial({
- side:T.BackSide,depthWrite:false,uniforms:{eve:evening,resH:height,ratio:aspect,limit:horizon},
+ side:T.BackSide,depthWrite:false,uniforms:skyField,
  vertexShader:'void main(){gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
  fragmentShader:skyCode+`void main(){
  gl_FragColor=vec4(atmosphere(1.-gl_FragCoord.y/resH),1.);
@@ -77,47 +95,10 @@ let sky=put(scene,new T.SphereGeometry(164,32,24),new T.ShaderMaterial({
  }`
 }),0,0,0);sky.castShadow=sky.receiveShadow=false;
 const water=put(scene,new T.PlaneGeometry(610,610),new T.ShaderMaterial({
- uniforms:{clock:time,eve:evening,dist:distant,resH:height,ratio:aspect,limit:horizon},
+ uniforms:{...skyField,
+   field:{value:currents},hull,speed:wakeForce},
  vertexShader:'varying vec3 p; void main(){p=(modelMatrix*vec4(position,1.)).xyz;gl_Position=projectionMatrix*viewMatrix*vec4(p,1.);}',
- fragmentShader:skyCode+`varying vec3 p;uniform float clock,dist;
- float hash(vec2 p){return fract(21.711*sin(dot(p,vec2(18.39,37.61))));}
- void main(){
- vec2 u=p.xz;float d=length(u*vec2(1.,1.68));float t=clock;
- float side=sin(u.x*.9+sin(u.y*2.1)+t*.64)*.5+.5;
- float k=smoothstep(14.,33.,d+.8*side);
- vec3 col=mix(vec3(.035,.78,.67),vec3(.015,.41,.88),k);
- vec2 w=u*vec2(1.,5.); w.x+=sin(floor(w.y)*3.7+t)*.48;w.y+=.32*sin(w.x*1.9+t*1.1);
- float f=hash(floor(w));vec2 cell=abs(fract(w)-.5);
- col+=.23*step(.68,f)*(1.-smoothstep(.08,.28,cell.x))*(1.-smoothstep(.04,.25,cell.y))*(.6+.4*sin(t*1.5+f*130.));
- col+=.019*sin((u.y+.035*sin(u.x*3.+t))*12.+t);
- // Path of light below the setting sun. Use screen-space wavelets at
- // the horizon where the perspective water grid is too fine to sample.
- float depth=clamp(1.-gl_FragCoord.y/resH-limit,0.,1.);
- float swell=sin(depth*35.+t*.54)*.009+sin(depth*84.-t*.87)*.005;
- float dx=offsetX()+swell;
- float ray=1.-smoothstep(.0,.068+depth*.18,abs(dx));
- vec2 ripple=vec2(dx*14.,depth*145.);
- ripple.x+=.3*sin(floor(ripple.y)*8.46+t*.66);
- float shine=hash(floor(ripple));
- vec2 shape=abs(fract(ripple)-.5);
- float fleck=(1.-smoothstep(.04,.42,shape.x))*(1.-smoothstep(.09,.385,shape.y));
- float sparkle=.54+.46*sin(t*1.73+shine*75.);
- float flare=ray*(.37+1.62*fleck*sparkle)*(1.-smoothstep(.1,.68,depth));
- vec3 dusk=mix(vec3(.046,.25,.48),vec3(.34,.21,.49),k);
- dusk+=vec3(.60,.17,.065)*exp(-depth*13.);
- col=mix(col,dusk+.29*col+vec3(.96,.58,.17)*flare,eve);
- vec2 glint=vec2(gl_FragCoord.x,gl_FragCoord.y)/(resH*.107);
- glint.x+=floor(glint.y)*.455;
- float seed=hash(floor(glint));
- vec2 g=abs(fract(glint)-.5+vec2(.61*sin(seed*45.),.53*cos(seed*24.))*.46);
- float spark=max(0.,sin(t*1.85+seed*25.));
- float diamond=1.-smoothstep(.134,.153,(.52*sqrt(g.x)+.405*sqrt(g.y)));
- col+=step(.69,seed)*diamond*spark*spark;
- float sy=1.-gl_FragCoord.y/resH;
- float m=smoothstep(limit-.016,limit+.14,sy);
- gl_FragColor=vec4(mix(atmosphere(sy),col,m),1.);
- #include <colorspace_fragment>
- }`
+ fragmentShader:skyCode+seaCode
 }),0,0,0);water.rotation.x=-PI/2;water.castShadow=water.receiveShadow=false;
 // Draw the opaque island first. Depth rejection then spares the hidden ocean
 // and sky fragments their full shader work, especially in close-ups.
@@ -131,21 +112,24 @@ function ribbon(g,f,from,to,c,n=128,start=0,end=TAU){
  let ge=new T.BufferGeometry();ge.setAttribute('position',new T.Float32BufferAttribute(verts,3));ge.setIndex(ix);ge.computeVertexNormals();
  const o=put(g,ge,c,0,0,0);o.material.side=T.DoubleSide;return o
 }
-ribbon(fixed,land,[.001,.82],[.968,.82],'#a2d957');
+const turf=meadow(ribbon(fixed,land,[.001,.82],[.968,.82],'#a2d957'),stops,currents);
 ribbon(fixed,land,[.966,.82],[.995,.39],'#6aae51');
 ribbon(fixed,land,[.99,.4],[1.065,.04],'#ffe6ac');
-ribbon(fixed,land,[1.064,.04],[1.095,.013],'#f4ffef').castShadow=false;
-let foam=[];
-for(let i=0;i<2;i++){const o=ribbon(scene,land,[1.112,.018],[1.12,.018],new T.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:.65}));o.material.forceSinglePass=true;o.receiveShadow=o.castShadow=false;foam.push(o)}
+// The thin strip of wet sand sits behind the water shader's breaking foam.
+ribbon(fixed,land,[1.064,.04],[1.076,-.014],'#ecd19a').castShadow=false;
 const rf=(a,r,y)=>[road(a,r)[0],y,road(a,r)[2]];
 ribbon(fixed,rf,[.90,.836],[1.11,.836],'#fff1cd');
 ribbon(fixed,rf,[.925,.846],[1.085,.846],'#a8afaf');
 for(let i=0;i<96;i++)ribbon(fixed,rf,[.995,.855],[1.005,.855],white,2,i*TAU/96,(i+.54)*TAU/96);
-function bush(g,x,y,z,s){for(let i=0;i<3;i++)ball(g,x+s*(i-1)*.44,y+.23*s,z+rand()*.28,s*.49,(.34+rand()*.31)*s,s*.49,['#6dbc36','#96d333','#3ead5d'][i],0)}
+const canopy=geo('crown',()=>new T.SphereGeometry(1,8,6));
+function bush(g,x,y,z,s){for(let i=0;i<3;i++)put(g,canopy,['#439533','#7bb830','#38a55d'][i],x+s*(i-1)*.44,y+.23*s,z+rand()*.28,s*.49,(.34+rand()*.31)*s,s*.49)}
 function tree(g,x,y,z,s){
  cyl(g,x,y+.53*s,z,.09*s,1.05*s,'#995b39',.055*s,6);
  let h=rand()*.6+.56;
- ball(g,x,y+(1+h*.32)*s,z,.53*s,h*s,.53*s,['#4eaf48','#6bc93c','#209468','#a0cf3c','#45b372'][Math.floor(rand()*5)],0);
+ const c=['#4eaf48','#75c145','#158862','#99c93d','#47ad72'][Math.floor(rand()*5)];
+ put(g,canopy,c,x,y+(1+h*.32)*s,z,.52*s,h*s,.52*s);
+ put(g,canopy,c,x+.29*s,y+(1-h*.07)*s,z+.23*s,.29*s,h*.58*s,.32*s);
+ put(g,canopy,c,x-.27*s,y+(1+h*.19)*s,z+.2*s,.32*s,h*.61*s,.33*s);
 }
 for(let i=0;i<245;i++){
  let a=i*TAU/245;
@@ -227,22 +211,12 @@ function shop(i){
   box(g,j*2.28,2.29,0,.09,.08,2,'#ffc451');
  }
  box(g,0,2.86,0,4.86,.29,2.6,c,.1);
- for(let j=-6;j<=6;j++){
-  const cc=j%2?white:c;
-  box(g,j*.37,2.785,1.314,.372,.13,.76,cc).rotation.x=.26;
-  cyl(g,j*.37,2.724,1.69,.185,.071,cc).rotation.x=PI/2
- }
+ trimShop(kit,g,i,c);
  box(g,0,1.44,1.29,3.93,2.22,.28,ink,.108);
- box(g,0,.338,1.33,4.14,.14,.31,'#ffd687',.05);
  const b=group(g,0,1.44,1.441);boards.push(b);
  box(g,0,3.12,.915,3.28,.72,.29,white,.11);
  box(g,0,3.12,1.07,3.11,.59,.085,c,.042);
  sign(g,0,3.12,1.116,2.85,.545,['코코나라','달콤아재','섬소나이','훈데르트바서'][i],c,i===1?'#472914':white);
- for(let j of [-1,1]){
-   cyl(g,j*2.17,.36,1.46,.165,.45,'#e2794e',.235);
-   ball(g,j*2.17,.81,1.46,.275,.41,.265,'#4caa47',0);
-   torus(g,j*2.17,.57,1.46,.217,.036,white,true);
- }
  return g
 }
 // Bake the surface colours and transforms of each rigid part together. Pivots
@@ -363,19 +337,23 @@ for(let i of [-5.92,.54,6.94,-12.42,12.8]){
  bush(fixed,i,.82,i<-12?.91:2.04,.66);
 }
 for(let j=0;j<21;j++){
- const a=.33+j*.049;
+ const a=.33+j*.049-(j===14?.067:0);
  let [x,,z]=road(a,1.15);
  if(j%4===2){
   cyl(fixed,x,1.49,z,.033,1.32,ink);
   cyl(fixed,x,2.14,z,.62,.35,[red,blue,sun,mint][j%3],.04,12);
-  for(let i=0;i<6;i++){let v=i*PI/3;ball(fixed,x+.45*cos(v),1.99,z+.45*sin(v),.138,.08,.138,white,0)}
+  for(let i=0;i<6;i++){let v=i*PI/3;put(fixed,canopy,white,x+.45*cos(v),1.99,z+.45*sin(v),.138,.08,.138)}
   box(fixed,x-.45,.94,z+.28,.45,.15,.84,white).rotation.y=-.5
  }
 }
 for(let j=0;j<105;j++){
  let a=1.7+rand()*1.17;let[x,,z]=road(a,1.115+rand()*.076);
- if(j%2===0)ball(fixed,x,.98,z,.25,.21,.24,'#67aa26',0);
- ball(fixed,x,1.13,z,.115,.109,.108,j%4?'#ffcc19':white,0)
+ put(fixed,canopy,j%2?'#83bb31':'#6ba426',x,.97,z,.176,.147,.174);
+ for(let n=0;n<4;n++){
+  const v=j+n*PI*.5;
+  put(fixed,canopy,j%4?'#ffcf21':white,x+.071*cos(v),1.104+.048*sin(v),z+.059*sin(v),.067,.064,.058);
+ }
+ put(fixed,canopy,'#ff9915',x,1.116,z+.043,.048,.047,.054);
 }
 for(let j=0;j<82;j++){
  let a=.22+j*.034;let [x,,z]=road(a,.891);
@@ -387,8 +365,7 @@ for(let x of [-6,-.1,6.55]){
  let z=x>6?1.96:2.85;
  cyl(fixed,x,1.83,z,.054,2,ink);ball(fixed,x,2.91,z,.17,.197,.17,'#fffad3');
 }
-function pier(x,z){box(fixed,x,.4,z,1.78,.79,4.49,'#fee2b6');for(let i of [-1,1])for(let j=0;j<4;j++)cyl(fixed,x+i*.86,.5,z-1.4+j,.11,1.31,ink)}
-pier(-8.42,8.68);lighthouse(-9, .83,10.36,.52,red);
+jetty(kit,fixed,-8.42,8.68);lighthouse(-9, .83,10.36,.52,red);
 // A tiny life ring and a cheery face for the Howmokdong boat.
 const dock=group(fixed,-8.03,1.36,10.61,1,.05);
 for(const x of [-.575,.575])cyl(dock,x,-.302,0,.041,.55,ink);
@@ -414,9 +391,6 @@ for(let side of [-1,1]){
  put(ferry,new T.TorusGeometry(.085,.02,5,12,PI*.84),ink,-.495,.316,side*.582).rotation.z=1.08*PI
 }
 pack(ferry);
-const wake=group(ferry);
-for(let j=0;j<22;j++)ball(wake,-1.23-j*.104,.062,(j%2?1:-1)*(.51+.023*j),.225,.075,.118,'#edffff',0);
-pack(wake);
 const dolphin=createDolphin(kit);
 dolphin.root.position.set(2.66,0,12.39);dolphin.root.scale.setScalar(1.16);
 const ttol=createRider(kit);
@@ -499,7 +473,16 @@ const imgs=['car','two','som-lift-900','park-blue-1580'];
 let ready=0,invalid=true;
 const loader=new T.TextureLoader();
 const films=[...document.querySelectorAll('.journey-stop')].map(place=>place.querySelector('video[data-film]'));
-const mediaEvents=new AbortController(),textures=[];
+const mediaEvents=new AbortController(),textures=[turf];
+// A failed local sky still leaves the original sky and miniature cloud banks.
+textures.push(loader.load('/assets/ride/udo-sky.webp',texture=>{
+ if(mediaEvents.signal.aborted){texture.dispose();return}
+ texture.colorSpace=T.SRGBColorSpace;
+ panorama.value=texture;
+ skyReady.value=1;
+ invalid=true;
+ redraw?.();
+},undefined,()=>{}));
 function cover(texture){
  const pic=texture.image;
  const scale=(pic.videoWidth||pic.width)/(pic.videoHeight||pic.height)/(screenW/screenH);
@@ -550,6 +533,7 @@ const labels=stage.querySelectorAll('.port-link');
 const windows=stage.querySelectorAll('.glass');
 const hits=stage.querySelectorAll('.store-hit'),boat=stage.querySelectorAll('.boat-hit')[0];
 const point=new V();
+const guide=stage.querySelector('.ferry-link');
 // Project a local cuboid into stage coordinates. The bounds follow the
 // camera, including device rotation, without reading DOM layout each frame.
 function placeHit(anchor,mesh,x0,y0,z0,x1,y1,z1){
@@ -569,6 +553,12 @@ function placeHit(anchor,mesh,x0,y0,z0,x1,y1,z1){
  if(anchor===boat){
    const position='translate3d('+x+'px,'+y+'px,0) translate(-50%,-50%)';
    if(style.transform!==position)style.transform=position;
+   if(guide){
+     const css=guide.style;
+     css.setProperty('--boat-x',x+'px');
+     css.setProperty('--boat-top',t.toFixed(2)+'px');
+     css.setProperty('--boat-mid',y+'px');
+   }
  }else{
    style.left=x+'px';style.top=y+'px';
  }
@@ -576,7 +566,8 @@ function placeHit(anchor,mesh,x0,y0,z0,x1,y1,z1){
 const configs=[];
 const letters=[...stage.querySelectorAll('.story-letter')];
 const pad=(v,a,b)=>Math.min(b,Math.max(a,v));
-let portrait;
+let portrait,offshore;
+const notice=stage.querySelector('.seller-strip');
 function size(){
  w=el.clientWidth;h=el.clientHeight;
  portrait=w/h<=1.04;small=(w<760||portrait)&&!(h<=510&&w>h);
@@ -586,9 +577,36 @@ function size(){
  let ratio=w/h;
  dolphin.root.position.z=small?14.04:13.14;
  dolphin.root.scale.setScalar(small?1.39:1.16);
- centerY=small?.582:h<511?.538:.58;
- fit=Math.max(35.9,(small?47.5:55)/ratio);
- configs[0]=[0,2.08,.35,fit,0,small?.605:.38,small?.5:.538,centerY];
+ // Fit the full harbour manoeuvre above the controls. Wide, short
+ // screens see a shallower shoreline angle to leave room for the labels.
+ const short=h<=510&&!small;
+ const reserve=short?(h<=350?55:48):small&&w>h?80:64;
+ const edge=1-((notice?.offsetHeight||0)+reserve)/h;
+ const anchor=small?.5:.538;
+ const lens=2*Math.tan(19*PI/180);
+ const altitude=small?.605:.38;
+ const base=small?.582:short?.538:.58;
+ const minimum=small?(h<530?.553:.531):short?(h<=350?.454:.492):.529;
+ let tilt=altitude;
+ fit=Math.max(small?43.3:35.9,(small?47.5:55)/ratio);
+ // Project the near edge, allowing for the bow at full turn and parallax.
+ const depth=small?10.53:11.35,drop=small?2.13:2.25;
+ function front(a){
+   return (drop*cos(a)+depth*sin(a))/(lens*(fit+drop*sin(a)-depth*cos(a)))
+ }
+ const shortage=minimum+front(tilt)-edge;
+ if(shortage>0){
+   tilt=Math.max(small?.283:.214,altitude-shortage*(fit-10)*lens/depth);
+   if(front(tilt)>edge-minimum){
+     const range=(drop*cos(tilt)+depth*sin(tilt))/(lens*Math.max(.14,edge-minimum));
+     fit=Math.max(fit,Math.min(small?62:45.5,range+depth*cos(tilt)-drop*sin(tilt)));
+   }
+ }
+ centerY=Math.max(minimum,Math.min(base,edge-front(tilt)));
+ // A ferry may pivot in either direction. Allow for hull width, flag,
+ // depth foreshortening and camera parallax along the offshore edge.
+ offshore=Math.max(-18.7,1.95-(anchor-.015)*lens*ratio*(fit-10.7*cos(tilt)));
+ configs[0]=[0,2.08,.35,fit,0,tilt,anchor,centerY];
  // Letter heights vary with Korean line wrapping, browser zoom and font
  // availability. Fit to the real space, on resize only. Leave room for
  // the shop sign above and the scooter path below the video.
@@ -636,8 +654,8 @@ function frame(p,t,px=0,py=0,force=false,intent=p,shade=T.MathUtils.smootherstep
  aerostat.visible=p<.71;
  if(aerostat.visible){
    const lift=T.MathUtils.smoothstep(p,.04,.71);
-   const ax=(small?.151:.534)+.039*sin(.148*t)+.023*px;
-   const ay=(small?(h<640?.361:.354):.186)+.012*sin(.64*t)-.34*lift-.013*py;
+   const ax=(small?(h<530?.124:.151):.534)+.039*sin(.148*t)+.023*px;
+   const ay=(small?(h<530?.279:h<640?.361:.354):.186)+.012*sin(.64*t)-.34*lift-.013*py;
    airDir.set(2*ax-1,1-2*ay,.4).unproject(camera).sub(camera.position).normalize();
    aerostat.position.copy(camera.position).addScaledVector(airDir,23);
    aerostat.scale.setScalar((small?.55:.626)*(1+.22*lift));
@@ -657,11 +675,10 @@ function frame(p,t,px=0,py=0,force=false,intent=p,shade=T.MathUtils.smootherstep
  light.color.setRGB(1,.89-.35*evening.value,.735-.41*evening.value);
  scene.fog.color.setRGB(.504+.445*shade,.807-.378*shade,.951-.607*shade);
  scene.fog.density=.0065*Math.min(1,24/d);
- for(let [i,f] of foam.entries()){let q=(t*.25+i/2)%1;f.scale.setScalar(.987+q*.052);f.material.opacity=.64*sin(q*PI)}
  for(let [i,v] of wind.entries())v.rotation.z=t*1.12+2.16*i;
  for(let [g,x,y,s] of clouds){
    let high=T.MathUtils.smoothstep(d,54,93);g.position.x=x+2.2*sin(t*.125+x);g.position.y=y-high*2.8;
-   g.scale.setScalar(s*(1+.35*high));g.visible=g.position.z<0
+   g.scale.setScalar(s*(1+.35*high));g.visible=!skyReady.value&&g.position.z<0
  }
  for(let [i,g] of gulls.entries()){
   g.position.set(7+i*1.11+sin(t*.17+i*.15)*2,8.45+sin(i*1.13+t*.85)*.65,-1.8-i*1.56+cos(t*.3)*1.2);
@@ -675,11 +692,15 @@ function frame(p,t,px=0,py=0,force=false,intent=p,shade=T.MathUtils.smootherstep
  const progress=incoming?T.MathUtils.smoothstep(boatTime,0,7.8):1-T.MathUtils.smoothstep(boatTime,10.2,18.6);
  const boatTurn=T.MathUtils.smootherstep(boatTime,8.05,9.94)-T.MathUtils.smootherstep(boatTime,18.87,20.92);
  const speed=4*progress*(1-progress);
- ferry.position.set(mix(-18.7,-10.97,progress),.057+.048*sin(t*2.21),8.9-.84*sin(progress*PI)+.69*progress);
+ // On portrait displays the ferry runs a little farther south so its
+ // hull and the guide above it stay clear of the shoreline and screen edge.
+ const phone=small?1:0;
+ const zTide=8.9-.84*sin(progress*PI)+.69*progress+phone*(1.18-.68*progress);
+ ferry.position.set(mix(offshore,-10.97,progress),.057+.048*sin(t*2.21),zTide);
  ferry.rotation.y=-boatTurn*PI+.196*cos(progress*PI)*(1-2*boatTurn);
  ferry.rotation.z=.035*sin(t*1.76);
- wake.visible=speed>.07;
- wake.scale.set(1,.88*speed,speed);wake.position.y=-.021+.043*sin(t*7);wake.position.x=0;
+ hull.value.set(ferry.position.x,ferry.position.z,cos(ferry.rotation.y),sin(ferry.rotation.y));
+ wakeForce.value=speed;
  dolphin.root.visible=p<.82;
  if(dolphin.root.visible){dolphin.root.scale.setScalar((small?1.46:1.2)*(1-T.MathUtils.smoothstep(p,.13,.82)));dolphin.jump(t)}
  for(let j=0;j<cars.length;j++){
@@ -711,7 +732,7 @@ function frame(p,t,px=0,py=0,force=false,intent=p,shade=T.MathUtils.smootherstep
  const gaze=a-ttol.root.rotation.y+mix(.74,.105,parked)*(1-2*turn);
  ttol.animate(t,rolling?Math.sqrt(moving):0,parked,odometer,
     stop,delta,Math.abs(intent-stop),turn,gaze);
- if(p<.5)placeHit(boat,ferry,-1.66,-.05,-.64,1.66,2.34,.64);
+ if(p<.5)placeHit(boat,ferry,-1.66,-.05,-.64,1.66,2.46,.64);
  if(project&&p<.5)for(let [i,[x,z]]of stops.entries()){
    placeHit(hits[i],fronts[i],-2.29,.07,1.12,2.29,3.47,1.76);
    point.set(x,[5.65,6.17,6.26,6.91][i],z).project(camera);
@@ -728,8 +749,8 @@ function frame(p,t,px=0,py=0,force=false,intent=p,shade=T.MathUtils.smootherstep
 const ro=new ResizeObserver(()=>{
  if(!el.clientWidth||!el.clientHeight)return;
  size();redraw?.()
-});ro.observe(el);letters.forEach(letter=>ro.observe(letter));
+});ro.observe(el);if(notice)ro.observe(notice);letters.forEach(letter=>ro.observe(letter));
 size();
-return {frame,get ready(){return ready===4},get mounted(){return ttol.mounted},dispose(){ro.disconnect();mediaEvents.abort();textures.forEach(t=>t.dispose());gl.dispose()}}
+return {frame,get ready(){return ready===4},get mounted(){return ttol.mounted},dispose(){ro.disconnect();mediaEvents.abort();textures.forEach(t=>t.dispose());currents.dispose();gl.dispose()}}
 }
 window.udoBuild= diorama;

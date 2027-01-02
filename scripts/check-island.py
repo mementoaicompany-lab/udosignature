@@ -48,22 +48,55 @@ links.close()
 destinations = [s.get('page') or s['url'] for s in stops]
 for name in ('port-link', 'store-hit', 'glass'):
     assert links.hrefs[name] == destinations, name
-assert links.hrefs['stop-more']==[urljoin((s.get('page') or s['url']),s['more']) for s in stops]
+assert links.hrefs['stop-more']==[urljoin(dest,s['more']) for dest,s in zip(destinations[:2],stops[:2])]
 assert links.hrefs['gift-link']==['https://dalkom-aje.udosignature.com/shop/#magnets']
 pins=re.findall(r'<a class="port-link [^"]+"[^>]*>(.*?)</a>', html)
-assert len(pins)==len(stops)
-for s,pin in zip(stops,pins):
+panels=re.findall(r'<article [^>]*data-stop="[^"]+"[^>]*>(.*?)</article>',html,re.S)
+assert len(pins)==len(panels)==len(stops)
+motifs=set()
+for i,(s,pin,panel,dest) in enumerate(zip(stops,pins,panels,destinations)):
     assert escape(s.get('nav',s['name'])) in pin
     for field in ('pin','compactPin','category'):
         assert f'>{escape(s[field])}</small>' in pin, (s['id'],field)
     assert f'<small>{escape(s["category"])}</small>' in html.split('</header>',1)[0]
-    assert s['headline'] in html and f'href="{urljoin(s.get("page") or s["url"],s["target"])}" class="action">{s["link"]}' in html
-assert '사진과 안내' not in html and '예약금 1,000원은 100% 환불' in html
+    where=re.search(r'<p class="where">(.*?)</p>',panel,re.S)[1]
+    assert escape(s['area']) in where and f'0{i+1} / 04' in where
+    motif,=re.findall(r'<svg class="souvenir" [^>]*aria-hidden="true"[^>]*>(.*?)</svg>',where,re.S)
+    assert '<path ' in motif
+    motifs.add(motif)
+    assert escape(s['headline']) in panel and escape(s['about']) in panel
+    if s.get('highlight'):
+        assert escape(s['highlight']) in panel
+    actions=re.search(r'<div class="story-links">(.*?)</div>',panel,re.S)[1]
+    if i < 2:
+        assert not s.get('coming') and '예약' in s['link']
+        assert f'href="{urljoin(dest,s["target"])}" class="action">{escape(s["link"])}' in actions
+    else:
+        assert s['coming'] and '<a ' not in actions and '<button' not in actions
+        assert f'<span class="coming">{escape(s["link"])} <b>준비 중</b></span>' in actions
+assert len(motifs)==4
+assert '사진과 안내' not in html and '식사비 미리' not in html
+assert all(text in panels[1] for text in ('예약금 1,000원','전액 환불','일행 모두','15%','20%'))
 for name in ('boat-hit', 'ferry-link'):
     assert links.hrefs[name] == ['https://trip.udosignature.com/?lang=ko'], name
 assert '<button class="sun-link" type="button" commandfor="signature-intro"' in html
 intro = html.split('id="signature-intro"',1)[1].split('</dialog>',1)[0]
-assert '우도 여행 플랫폼' in intro and '<a ' not in intro and '<nav' not in intro
+assert '시그니처' in intro and '중개' in intro and '배시간' in intro
+assert 'href="/places/"' in intro and f'href="{config["ferryUrl"]}?lang=ko#island-map"' in intro
+assert html.count('id="business"')==1 and links.hrefs['open-info']==['/about/#business']
+strip=html.split('id="business"',1)[1].split('</section>',1)[0]
+identity=intro.split('class="identity"',1)[1].split('</section>',1)[0]
+operator=config['operator']
+phone=operator['phone'].replace('-','')
+for region in (strip,identity):
+    assert escape(config['name']) in region
+    for field in ('registration','representative','region','city','street','host','phone','email'):
+        assert escape(operator[field]) in region,field
+    for href in ('tel:'+phone,'mailto:'+operator['email'],'/terms/','/privacy/',
+                 'https://www.ftc.go.kr/www/bizContents.do?key=253'):
+        assert f'href="{href}"' in region,href
+assert '판매자는 달콤아재' in strip and '통신판매 당사자가 아니' in strip
+assert '통신판매중개자' in identity and 'href="/terms/#orders"' in identity and 'href="/about/#platform"' in identity
 assert len(stops) == len(items) == len(guide['islandTour']) == 4
 anchors = [stop['id'] for stop in stops]
 fragments = ['#' + key for key in anchors]
@@ -72,9 +105,13 @@ assert anchors == re.findall(r'<article id="([^"]+)" class="journey-stop', html)
 assert anchors == re.findall(r'class="tour-mark" data-key="([^"]+)"', html)
 assert 'smartstore.naver.com' not in html
 assert links.hrefs['join-link']==['/about/#join']
+assert '문의하기' in html.split('</header>',1)[0] and 'kakao-quick' not in html
+assert '<dialog class="sun-card join-card" aria-labelledby="join">' in html
 for filename in ('index.html','about/index.html'):
     text=(docs/filename).read_text()
-    assert 'id="join"' in text and 'tel:01044282349' in text and 'sms:01044282349' in text
+    contact=text.split('class="join-info"',1)[1].split('</p>\n</div>',1)[0]
+    assert 'id="join"' in contact and 'tel:'+phone in contact and 'sms:'+phone in contact
+    assert 'href="/about/#platform"' in contact
 for i, (stop, entry, info) in enumerate(zip(stops, items, guide['islandTour']), 1):
     item = entry['item']
     assert entry['position'] == i and item['@id'] == guide['url'] + '#' + info['anchor']
@@ -132,6 +169,9 @@ for root in (docs, repo/'dist'/'seomsonai', repo/'dist'/'hundertwasser'):
         assert not re.search(r'AI(?:로)?\s*연출|브랜드 화보|매장 사진으로 만든 영상|film-note', file.read_text()), file
 for path in re.findall(r'data-(?:engine|film)="([^"]+)"', html):
     assert (docs / urlsplit(path).path.lstrip('/')).is_file(), path
-for asset in ('ride/island.js', 'tour.js', 'tour.css', 'ride/udo-foam.mp3'):
-    assert (repo / 'assets' / asset).read_bytes() == (docs / 'assets' / asset).read_bytes()
-print('Island tour: 4 stops, 12 photos, partner guides, ferry, about, merchant contact, HTML, JSON-LD and guide.json agree.')
+pops = [f'ride/port-pop-{i}.mp3' for i in range(1,5)]
+assert len({(docs/'assets'/p).read_bytes() for p in pops})==4
+assert all(0 < (docs/'assets'/p).stat().st_size < 16384 for p in pops)
+for asset in ('ride/island.js', 'tour.js', 'tour.css', 'postcard.css', 'ride/udo-foam.mp3', *pops):
+    assert (repo / 'assets' / asset).read_bytes() == (docs / 'assets' / asset).read_bytes(), asset
+print('Island tour: 4 stops and motifs, 2 upcoming products, 4 hover sounds, 12 photos, partner guides, ferry, operator and contact details, HTML, JSON-LD and guide.json agree.')

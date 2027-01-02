@@ -10,6 +10,24 @@
       <canvas data-engine="island" aria-hidden="true"></canvas>
     </div>
     <div class="opening">
+      <section class="seller-strip" id="business" tabindex="-1" aria-label="플랫폼 운영 및 판매자 정보">
+        <div class="legal-line">
+          <span>{{operator.name}}<span class="business-detail"> · 대표 {{operator.representative}} · 사업자등록번호 {{operator.registration}}</span></span>
+          <span><span class="business-detail">사업장·민원 접수 </span>{{operator.region}} {{operator.city}} {{operator.street}}</span>
+          <a href="tel:{{operator.tel}}">{{operator.phone}}</a>
+          <a href="mailto:{{operator.email}}">{{operator.email}}</a>
+          <span class="host">호스팅 {{operator.host}}</span>
+        </div>
+        <div class="legal-line role-line">
+          <span class="seller-notice"><b>달콤아재 예약·배송</b> 우도 시그니처는 통신판매 당사자가 아니며 판매자는 달콤아재입니다.</span>
+          <nav aria-label="사업자 정보 및 이용 정책">
+            <a href="/about/#business" class="open-info">사업자 정보</a>
+            <a href="https://www.ftc.go.kr/www/bizContents.do?key=253" target="_blank" rel="noopener noreferrer" aria-label="공정위 통신판매사업자 조회 (새 창)">사업자 조회</a>
+            <a href="/terms/">이용약관</a>
+            <a href="/privacy/">개인정보 처리방침</a>
+          </nav>
+        </div>
+      </section>
       <svg class="flight" aria-hidden="true" viewBox="0 0 252 95" fill="none">
         <path d="M6 84C69 80 146 36 117 26C86 14 94 109 221 24" stroke="#fffef5" stroke-linecap="round" stroke-width="3.2" stroke-dasharray="4 9"/>
         <g transform="translate(215 29) rotate(-26)" stroke="#0c519b" stroke-linejoin="round" stroke-width="2">
@@ -21,7 +39,7 @@
     </div>
     <nav class="tour-pins" aria-label="우도 배시간과 여행지">
       <a class="boat-hit" href="{{FERRY}}?lang=ko" title="우도 안내 · 배시간과 여행 지도" aria-hidden="true" tabindex="-1"></a>
-      <a class="ferry-link" href="{{FERRY}}?lang=ko">우도 안내 · 배시간 [[icon:arrow-up-right]]</a>
+      <a class="ferry-link" href="{{FERRY}}?lang=ko" aria-label="우도 안내 · 배시간"><span>우도 안내 · </span>배시간 [[icon:arrow-up-right]]</a>
       {{PINS}}
     </nav>
     <div class="tour-stories">{{TOUR}}</div>
@@ -52,14 +70,8 @@
     </div>
   </div>
 </section>
-<dialog class="album-view" aria-labelledby="album-title">
-  <div class="album-head"><h2 id="album-title"></h2><button type="button" aria-label="닫기">[[icon:x]]</button></div>
-  <div class="album-body">
-    <div class="gallery-control"><button type="button" aria-label="이전 사진">[[icon:arrow-left]]</button><span role="status"></span><button type="button" aria-label="다음 사진">[[icon:arrow-right]]</button></div>
-  </div>
-</dialog>
 <dialog class="sun-card join-card" aria-labelledby="join">
-  <button type="button" aria-label="가맹점 지원 닫기">[[icon:x]]</button>
+  <button type="button" aria-label="문의하기 닫기">[[icon:x]]</button>
   {{IMG:ride/wide.webp|우도 해안길에 모인 작은 가게들}}
   {{JOIN}}
 </dialog>
@@ -67,10 +79,19 @@
   <button type="button" commandfor="signature-intro" command="close" aria-label="소개 닫기">[[icon:x]]</button>
   {{IMG:ride/wide.webp|우도 바다 위 네 가게와 하우목동항을 담은 미니어처}}
   <div>
-    <h2 id="sun-name">우도 시그니처</h2>
-    <p>우도 시그니처는 섬의 가게들과 여행자를 잇는 우도 여행 플랫폼이에요.</p>
-    <p>배시간과 섬 지도부터 전기차 대여, 바닷가 식당과 디저트, 미술관까지 똘똘씨의 섬 한 바퀴에 담았어요.</p>
-    <p>예약과 구매는 각 매장과 직접 진행해요. 우도 시그니처는 거래를 중개하고 문의 해결을 도와드려요.</p>
+    <p class="signature-name">{{LOGO}}</p>
+    <h2 id="sun-name">우도에서 만나는<br>네 가지 시그니처</h2>
+    <p>분홍 전기차로 달리는 해안길, 바다 앞에서 맛보는 해물짬뽕과 우도땅콩 아이스크림, 파란 돔 아래 펼쳐지는 그림들.</p>
+    <p>우도 시그니처는 가게마다 가장 자신 있는 한 가지를 찾아 소개하는 우도 여행 플랫폼이에요. 여행자가 섬에서 보내는 시간을 더 알차게 누리도록 배시간과 코스를 안내하고, 매장과의 예약과 구매를 중개해요.</p>
+    <nav class="guide-links" aria-label="우도 여행 정보"><a href="/places/">우도 가볼 만한 곳 [[icon:arrow-up-right]]</a><a href="{{FERRY}}?lang=ko#island-map">여행 지도 [[icon:arrow-up-right]]</a></nav>
+    <section class="identity" tabindex="-1" aria-labelledby="identity-heading">
+      <h3 id="identity-heading">사업자 정보</h3>
+      <p>{{operator.name}} · 대표 {{operator.representative}}<br><span class="reg-num">사업자등록번호 {{operator.registration}}</span><br>사업장·민원 접수처<br>{{operator.region}} {{operator.city}} {{operator.street}} ({{operator.postalCode}})<br>호스팅 {{operator.host}} · <a href="https://www.ftc.go.kr/www/bizContents.do?key=253" target="_blank" rel="noopener noreferrer" aria-label="공정위 통신판매사업자 조회 (새 창)">사업자 조회</a></p>
+      <p>예약·판매·환불은 각 매장이 맡고, 우도 시그니처는 통신판매중개자로서 문의와 분쟁 해결을 도와드려요.</p>
+      <p><a href="tel:{{operator.tel}}">{{operator.phone}}</a> · <a href="mailto:{{operator.email}}">{{operator.email}}</a></p>
+      <nav aria-label="서비스 이용 정보"><a href="/about/#platform">판매자 안내</a><a href="/terms/">이용약관</a><a href="/terms/#orders">취소·교환·환불</a><a href="/privacy/">개인정보 처리방침</a></nav>
+      {{VISITS}}
+    </section>
   </div>
 </dialog>
 <section class="day-sheet" aria-labelledby="day-heading" id="day">
@@ -83,7 +104,6 @@
     <div class="journeys" aria-live="polite">{{JOURNEYS}}</div>
     <p class="route-note">승선 대기와 차량 대여에 걸리는 시간은 따로 잡아 주세요. <a href="{{FERRY}}">우도 배시간 [[icon:arrow-up-right]]</a></p>
     {{HOME_FAQ}}
-    {{KAKAO_SUPPORT}}
     <details class="sources"><summary>사진과 소리 출처</summary>
   <p>첫 화면은 우도와 네 곳의 특징을 살린 미니어처로, 실제 거리와 건물 모양은 다릅니다. 코코나라 주행 영상과 달콤아재 사진·영상은 각 브랜드의 자료입니다. 피아노곡 ‘바람이 쉬어 가는 섬’과 파도 전환음은 ElevenLabs로 제작했어요.</p>
   <p>섬소나이와 훈데르트바서파크 사진은 코코나라 협력업체 자료입니다. 장소 안내는 제주관광공사의 <a href="https://www.visitjeju.net/kr/detail/view?contentsid=CNTS_000000000018630">섬소나이</a>와 <a href="https://www.visitjeju.net/kr/detail/view?contentsid=CNTS_200000000013150">훈데르트바서파크</a>를 참고했어요.</p>

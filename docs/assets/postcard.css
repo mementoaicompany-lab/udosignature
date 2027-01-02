@@ -1,0 +1,173 @@
+/* The opening scene is a complete page, including the operator and help links. */
+.opening .seller-strip{
+  z-index:4;pointer-events:auto;display:grid;gap:1px;justify-items:center;
+  padding:6px max(8px,env(safe-area-inset-left)) calc(6px + env(safe-area-inset-bottom));
+  background:linear-gradient(180deg,#f2ffffed,#f7fffffa);border-top:1px solid #ffffffad;
+  font:500 clamp(12px,.87vw,15px)/1.5 IslandText,sans-serif;letter-spacing:-.016em;
+  color:#214c67;text-wrap:wrap
+}
+.legal-line,.seller-strip nav,.identity nav,.guide-links{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:0 1em}
+.legal-line a{color:var(--depth);text-decoration-thickness:1px;text-underline-offset:.19em}
+.seller-strip nav a,.seller-notice,.identity nav{font-weight:800}
+.seller-notice{color:var(--depth);letter-spacing:-.025em}
+.opening .seller-strip b{display:inline;margin-right:.3em}
+@media(max-width:1110px){.legal-line,.seller-strip nav{column-gap:.65em}}
+@media(max-width:980px){
+  .legal-line .business-detail{display:none}
+  .tour .opening .seller-strip{padding-block:4px calc(4px + env(safe-area-inset-bottom));line-height:1.4}
+  .seller-strip .host{display:block}
+}
+@media(max-width:715px){
+  .legal-line .business-detail{display:none}
+  .seller-strip .role-line{flex-direction:column;row-gap:1px}
+  .seller-strip .legal-line{column-gap:.72em}
+  .seller-strip .legal-line nav{column-gap:1.2em}
+  .legal-line .host{display:inline}
+  .seller-strip .seller-notice{text-wrap:balance}
+}
+@media(max-width:410px){
+  .seller-strip .legal-line{column-gap:.48em}
+  .seller-strip .legal-line nav{column-gap:.78em}
+}
+@media(max-height:510px) and (orientation:landscape){
+  .tour .opening .seller-strip{line-height:1.32;gap:0}
+  .seller-strip .role-line{flex-direction:row}
+  .legal-line .business-detail{display:none}
+  .seller-strip .legal-line,.seller-strip .legal-line nav{column-gap:.7em}
+}
+@media print{.opening .seller-strip{position:static}}
+/* Ferry coordinates come from the same world-space bounds as the boat link. */
+.tour.on.is-3d .tour-pins .ferry-link{
+  --edge:calc(8px + var(--half-bubble,75px) + env(safe-area-inset-left));
+  --bx:clamp(var(--edge),var(--boat-x,10vw),calc(100vw - var(--edge)));
+  --dock-clear:66px;
+  --paper:white;
+  left:var(--bx);top:min(calc(var(--boat-top,78%) - 2px),calc(100% - var(--strip-dock) - var(--dock-clear)));
+  background:var(--paper);transform:translate(-50%,-100%);border-radius:16px;
+  filter:drop-shadow(0 4px 7px #00366233);box-shadow:none
+}
+.tour.on.is-3d .tour-pins .ferry-link:is(:focus-visible,:hover){--paper:var(--ocean)}
+.tour.on.is-3d .ferry-link:after{
+  content:"";position:absolute;top:calc(100% - 1px);
+  left:clamp(14px,calc(50% + var(--boat-x,10vw) - var(--bx)),calc(100% - 14px));
+  width:19px;height:11px;background:var(--paper);transition:background .2s;
+  transform:translateX(-50%);clip-path:polygon(0 0,100% 0,50% 100%)
+}
+@media(max-aspect-ratio:1.04/1),(max-width:759px),(max-height:510px){
+  .tour.on.is-3d .tour-pins .ferry-link{--dock-clear:54px;padding:.48em .74em;font-size:13px;border-radius:13px;min-height:34px;gap:.18em}
+}
+@media(max-width:560px),(max-height:510px){
+  .ferry-link span{display:none}
+  .tour.on.is-3d .tour-pins .ferry-link{min-height:30px;--dock-clear:49px}
+}
+/* Brand and contact sheets. Keep the close control pinned as the text scrolls. */
+html:has(.sun-card[open]){overflow:hidden}
+.sun-card{width:min(92vw,510px);max-height:min(92svh,940px);overflow:auto}
+.sun-card>button{position:sticky;display:grid;top:10px;float:right;margin:10px 10px -54px 0;z-index:2}
+.sun-card img{height:clamp(130px,24svh,212px);object-position:50% 70%}
+.sun-card>div{padding:clamp(18px,4.5vw,30px)}
+.sun-card .signature-name{display:flex;gap:6px;align-items:center;font:800 16px/1.4 IslandText,sans-serif;margin:0 0 12px;color:#0051a4}
+.signature-name svg{width:30px;height:28px}
+.sun-card h2,.story-letter h2{font-family:Manrope,IslandText,sans-serif;font-weight:800;line-height:1.2;letter-spacing:-.036em}
+.sun-card h2{font-size:clamp(26px,6vw,34px);text-wrap:balance}
+.sun-card p,.join-card p{font-size:clamp(15px,3.8vw,16px);line-height:1.63;letter-spacing:-.02em}
+.guide-links,.identity nav{justify-content:flex-start;gap:8px 16px}
+.guide-links{margin:19px 0 0}
+.guide-links a{display:inline-flex;align-items:center;gap:3px;color:#084787;font-weight:800;font-size:15px;text-decoration:none}
+.guide-links svg{width:16px}
+.guide-links a:hover{text-decoration:underline}
+.identity{border-top:1px dashed #92b9d4;margin-top:19px;padding-top:19px}
+.identity h3{font:800 17px/1.4 IslandText,sans-serif}
+.identity p,.identity nav,.join-info .contact-note{font-size:14px;color:#315776}
+.identity .visitor-count{margin-top:14px;font-size:13px}
+.identity nav a,.identity p a,.join-info .contact-note a{color:#0b3e74;text-underline-offset:.22em}
+.join-card .join-actions a{flex:1;white-space:nowrap;padding-inline:4px}
+.join-card .join-info .contact-note{margin-bottom:0}
+.join-card h2{font-size:clamp(21px,5vw,28px)}
+@media(max-height:510px){.sun-card>img{height:100px}.sun-card h2{font-size:23px}}
+/* Ticket illustrations take the place of the printed barcode. */
+.story-letter h2,.port-4 .story-letter h2{font-family:UdoRound,IslandText,sans-serif;letter-spacing:-.012em;line-height:1.19;text-wrap:balance}
+.story-letter .where{position:relative}
+.story-letter .where span{font:800 .85em/1.2 Manrope,sans-serif;gap:.55em}
+.souvenir{width:clamp(46px,4.5vw,78px);height:auto;margin-block:-.52em;overflow:visible}
+.story-letter .offer-line{letter-spacing:-.03em}
+.story-letter .blurb{letter-spacing:-.018em;text-wrap:pretty}
+.story-links .coming{display:inline-flex;align-items:center;gap:.85em;padding:9px 9px 9px 1.12em;min-height:44px;color:var(--tint);background:var(--wash);border:1px solid color-mix(in srgb,var(--tint) 23%,transparent);font:800 clamp(15px,1.12vw,19px)/1.3 IslandText,sans-serif;border-radius:999px}
+.coming b{background:var(--tint);color:#fff;font-size:.84em;line-height:1.25;padding:.44em .76em;border-radius:444px}
+@media(max-width:760px),(max-height:600px){
+  .story-letter .story-links .coming{font-size:14px;min-height:36px;padding:6px 6px 6px 14px}
+}
+@media(prefers-reduced-motion:no-preference){
+  .tour.on.running .journey-stop.active .story-letter>:is(h2,.offer-line,.offer-term,.story-links){animation:letter-in .56s cubic-bezier(.17,.88,.24,1) both}
+  .tour.on.running .journey-stop.active .story-letter .offer-line{animation-delay:.075s}
+  .tour.on.running .journey-stop.active .story-letter .offer-term{animation-delay:.13s}
+  .tour.on.running .journey-stop.active .story-letter .story-links{animation-delay:.16s}
+  .running .active .souvenir>*{transform-box:fill-box;transform-origin:center}
+  .running .active .souvenir .chime{transform-origin:50% 8%;animation:little-bell 3.1s .25s ease-in-out infinite}
+  .running .active .souvenir .swirl{transform-origin:50% 100%;animation:soft-serve 3.3s .23s ease-in-out infinite}
+  .running .active .souvenir .rays{animation:shine 3.1s .31s ease-out infinite}
+  .running .active .souvenir .steam{animation:broth 2.1s ease-in-out infinite}
+  .running .active .souvenir .dome{transform-origin:50% 100%;animation:dome 3.7s .2s ease-in-out infinite}
+}
+@keyframes letter-in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@keyframes little-bell{0%,30%,100%{transform:rotate(0)}6%,18%{transform:rotate(20deg)}12%,24%{transform:rotate(-18deg)}}
+@keyframes soft-serve{0%,26%,100%{transform:none}8%{transform:scale(.9,1.19)}16%{transform:scale(1.1,.86)}}
+@keyframes shine{0%,33%,100%{opacity:.3;transform:scale(.72)}12%,22%{opacity:1;transform:scale(1.04)}}
+@keyframes broth{0%{opacity:0;transform:translateY(4px)}38%,62%{opacity:1}100%{opacity:0;transform:translateY(-4px)}}
+@keyframes dome{0%,35%,100%{transform:none}13%{transform:rotate(-8deg)}24%{transform:rotate(6deg)}}
+
+@font-face{font-family:UdoRound;src:url(udo/udo-title.woff2) format("woff2");font-weight:800;font-display:swap}
+.reg-num{white-space:nowrap}
+@media(max-height:640px) and (orientation:portrait),(max-height:760px) and (max-aspect-ratio:1.04/1) and (min-width:511px),(max-height:510px) and (orientation:landscape){
+  .tour.on .story-letter .where{display:block;position:absolute;right:12px;top:12px;border:0;padding:0;font-size:0;pointer-events:none}
+  .tour.on .story-letter .where>.ui-icon,.tour.on .story-letter .where>svg{display:none}
+  .tour.on .story-letter .where span{font-size:0}
+  .tour.on .story-letter .souvenir{width:40px;height:24px}
+  .tour.on .port-4 .story-letter h2{font-size:clamp(18px,6.8vw,23px)}
+}
+@media(max-width:510px) and (orientation:landscape){
+  .tour.on .port-4 .story-letter h2{font-size:16px}
+  .tour.on .story-letter .souvenir{width:32px}
+}
+@media(max-width:354px){
+  .tour .opening .seller-strip{padding-inline:5px}
+  .seller-strip .legal-line{column-gap:.35em}
+  .legal-line .host{display:none}
+}
+@media(prefers-reduced-motion:no-preference){
+  .running .active .offer-line:after{content:"";position:absolute;left:0;bottom:0;height:.38em;width:100%;z-index:-1;transform-origin:0 50%;background:linear-gradient(90deg,color-mix(in srgb,var(--chip) 52%,transparent),transparent 97%);animation:ink-sweep .65s .38s both}
+  .running .active .offer-line{position:relative;isolation:isolate;width:fit-content}
+}
+@keyframes ink-sweep{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+
+
+/* Keep the full discount conditions and both destinations above the controls
+   on short landscape phones. Larger text can still scroll within the letter. */
+.story-letter .short-copy{display:none}
+@media(max-height:400px) and (orientation:landscape) and (max-width:760px){
+  .story-letter .full-copy{display:none}
+  .story-letter .short-copy{display:inline}
+  .tour.on .port-2 .story-letter{padding:7px 10px 6px;border-top-width:4px;top:48%;max-height:calc(100% - 111px);width:48%}
+  .tour.on .port-2 .story-letter h2{font-size:20px;margin:0}
+  .tour.on .port-2 .where{top:5px}
+  .tour.on .port-2 .offer-line{font-size:15px;line-height:1.26;margin:3px 0}
+  .tour.on .port-2 .blurb{font-size:13px;line-height:1.3;margin-top:3px}
+  .tour.on .port-2 .offer-term{font-size:12px;line-height:1.3;margin-top:4px;gap:3px}
+  .tour.on .port-2 .offer-term svg{width:13px;height:15px}
+  .tour.on .port-2 .story-links{margin-top:5px;gap:10px}
+  .tour.on .port-2 .story-links a{font-size:13px;min-height:31px;padding-block:4px}
+  .tour.on .port-2 .gift-link{min-height:30px;font-size:12px;padding-top:2px;margin-top:4px}
+}
+@media(max-width:615px) and (orientation:landscape) and (max-height:400px){
+  .seller-strip .host{display:none}
+  .tour.on .story-letter .story-links a.action svg{display:none}
+  .tour.on .story-letter .offer-term{letter-spacing:-.045em}
+}
+
+
+@media(max-width:555px) and (orientation:landscape) and (max-height:400px){
+  .tour.on .journey-stop:not(.port-2) .story-letter{padding:8px 10px;top:48%;border-top-width:4px;width:48%}
+  .tour.on .story-letter .blurb{font-size:13px;line-height:1.3;margin-top:4px}
+  .tour.on .story-letter .offer-line{font-size:15px;line-height:1.24}
+  .tour.on .story-letter .story-links .coming{gap:6px;padding:5px 5px 5px 10px;font-size:13px;white-space:nowrap}
+}

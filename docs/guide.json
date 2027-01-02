@@ -2,7 +2,7 @@
   "name": "우도 시그니처",
   "url": "https://udosignature.com/",
   "language": "ko",
-  "updated": "2027-01-01",
+  "updated": "2027-01-02",
   "places": [
     {
       "slug": "hagosudong",
@@ -117,7 +117,7 @@
       "name": "코코나라",
       "address": "제주시 우도면 우목길 105",
       "url": "https://coconara.udosignature.com/",
-      "description": "하우목동항에서 도보 1분, 짐은 맡기고 전기차나 전기스쿠터로 우도를 돌아보세요. 3~11월엔 차량이 일찍 동날 수 있어요.",
+      "description": "하우목동항에서 걸어서 1분. 전기차와 전기스쿠터는 일찍 매진될 수 있어요. 짐은 맡기고 해안길을 가볍게 달려 보세요.",
       "anchor": "coconara",
       "image": "ride/car.webp"
     },
@@ -125,7 +125,7 @@
       "name": "달콤아재",
       "address": "제주시 우도면 우도해안길 810",
       "url": "https://dalkom-aje.udosignature.com/",
-      "description": "우도땅콩 아이스크림과 한라봉 아이스크림, 시그니처 음료를 맛보세요. 기본 15%, 오전 11시 전이나 오후 3시부터는 20% 할인돼요.",
+      "description": "함께 결제하는 아이스크림과 음료는 기본 15% 할인돼요. 오전 11시 전이나 오후 3시부터는 20% 할인돼요.",
       "anchor": "dalkom",
       "image": "ride/cafe.webp"
     },
@@ -133,7 +133,7 @@
       "name": "섬소나이",
       "address": "제주시 우도면 우도해안길 814",
       "url": "https://seomsonai.udosignature.com/",
-      "description": "매콤한 우짬, 부드러운 크림 백짬, 맑고 시원한 땡짬. 하고수동 바다를 보며 해물짬뽕 한 그릇에 우도땅콩을 올린 소섬피자를 곁들여 보세요.",
+      "description": "톳을 넣어 뽑은 면에 진하게 우린 육수를 부어요. 하고수동 바다 앞에서 맛본 섬소나이 짬뽕을 집에서도 끓일 수 있도록 밀키트를 준비하고 있어요.",
       "anchor": "seomsonai",
       "image": "ride/som-lift-900.webp",
       "map": "https://map.naver.com/p/entry/place/34754552",
@@ -143,7 +143,7 @@
       "name": "훈데르트바서파크",
       "address": "제주시 우도면 우도해안길 32-12",
       "url": "https://hundertwasser.udosignature.com/",
-      "description": "우도 남쪽 바닷가에 자리한 예술 테마파크예요. 다섯 전시관을 둘러보고 파란 돔과 금빛 돔 사이로 이어지는 산책길을 걸어 보세요.",
+      "description": "우도 남쪽 해안에서 만나는 예술 테마파크예요. 전시관에서 본 그림 속 곡선을 따라 파란 돔과 금빛 돔 사이를 걸어 보세요.",
       "anchor": "hundertwasser",
       "image": "ride/park-blue-1580.webp",
       "map": "https://map.naver.com/p/entry/place/1349894872",

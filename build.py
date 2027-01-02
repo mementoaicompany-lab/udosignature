@@ -11,7 +11,6 @@ from urllib.parse import urlparse
 from editorial import partners, prepare, graph_entities, public_data, nav_items, nav_categories, logo
 from visitor_widget import widget
 from symbols import symbols
-from kakao import with_kakao
 
 ROOT=Path(__file__).resolve().parent
 def load(name):
@@ -127,6 +126,10 @@ location.replace(target.href)'''
     elif not standalone and not page.get('noindex'):
         body+=faq+f'<p class="wrap signature-date">{C["name"]} · <time datetime="{date}">{date}</time> 수정</p>'
     layout=html('layout.html')
+    if not route:
+        # The opening scene carries the operator details. End the tour at the park.
+        layout=layout.split('<footer>',1)[0].rstrip()
+        styles.append('postcard.css')
     if '{{JOIN}}' in body: body=body.replace('{{JOIN}}',html('join.html'))
     if standalone:
         # Local pages contain only this destination's text, map and sources.
@@ -141,8 +144,7 @@ location.replace(target.href)'''
         fields=dict(C['operator'],name=C['name'],tel=C['operator']['phone'].replace('-',''))
         for field,value in fields.items():
             content=content.replace('{{operator.'+field+'}}',e(value))
-        content=with_kakao(content,C,html('kakao.html'))
-        styles.extend(['kakao.css','operator.css'])
+        styles.append('operator.css')
     for key,value in [('ROOT','/'),('NAV',nav),('LOGO',logo),('VISITS',widget(C['visitorCounter']['site'],'/',route=='404.html')),
                       ('FERRY',C['ferryUrl']),('MAP',C.get('map',''))]:
         content=content.replace('{{'+key+'}}',value)

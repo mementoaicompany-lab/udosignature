@@ -94,7 +94,7 @@ def family(site, opening, lang='ko'):
     }
     island, boat = detail[lang]
     character = {'coco': '분홍 코코를 탄 똘똘씨', 'cafe': '아이스크림을 먹는 똘똘씨',
-                 'seomsonai': '짬뽕을 먹는 똘똘씨', 'hundertwasser': '커피를 마시는 똘똘씨', 'ferry': boat}
+                 'seomsonai': '짬뽕을 먹는 똘똘씨', 'hundertwasser': '등대와 바다를 담은 작품을 감상하는 똘똘씨', 'ferry': boat}
     scene = '/assets/udo/' + site
     rider = ('<img class="udo-islander" width="280" height="250" src="/assets/udo/islander.webp" alt="Ttolttol">' if site=='ferry' else '')
     width = 346 if site == 'ferry' else 280

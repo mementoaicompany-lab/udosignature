@@ -8,14 +8,13 @@
   const marks=all('.tour-mark'), canvas=get('canvas'), first=get('.start-tour'), nav=get('.tour-progress');
   const trips=document.querySelector('.trip-popup'), about=document.querySelector('.sun-card[aria-labelledby="sun-name"]'), sun=get('.sun-link');
   const inquiry=document.querySelector('.join-card'), join=document.querySelector('.join-link');
-  const view=document.querySelector('.album-view'), body=get('.album-body',view), slider=get('.gallery-control',view);
   const reduced=matchMedia('(prefers-reduced-motion: reduce)'), conn=navigator.connection;
   const eco=()=>conn?.saveData || /^(slow-)?2g$/.test(conn?.effectiveType||'');
   const listen=get('.listen'), motion=get('.motion'), status=get('[role="status"]');
   const ride=get('.ride-through'), golden=get('.golden'), rideLabel=get('b',ride), lightLabel=get('span',golden);
   const clamp=(a,l=0,h=1)=>Math.max(l,Math.min(h,a));
   let dwell=0, current=-1, pos=0, target=0, active=true, world, requested=false, failed=false;
-  let px=0,py=0,dx=0,dy=0, time=1,last=0, raf=0, visible=true, busy=false;
+  let px=0,py=0,dx=0,dy=0, time=1,last=0, raf=0, visible=true;
   let step=1,origin=0, velocity=0, shown=-1;
   let turn=0, reverse=false;
   let moving=!reduced.matches&&!eco(), waves=null, foam=null, lastCue=-4000;
@@ -105,16 +104,57 @@
   }
   const waveKey='udo-wave-sound',musicKey='udo-piano-sound';
   const wavesDefault=preference(waveKey,true);
+  // Earshot v1.0.0, rendered locally: one short water pop per map stop.
+  // Preload only after the surf actually starts, never on a blocked request.
+  const bubbles=[];
+  let lastBubble=-1000,lastBrand=-1,activeBubble;
+  function loadBubbles(){
+    if(bubbles.length||eco()||!window.HTMLAudioElement)return;
+    for(let i=1;i<=4;i++){
+      const sound=new Audio('/assets/ride/port-pop-'+i+'.mp3');
+      sound.preload='auto';sound.volume=.72;
+      bubbles.push(sound)
+    }
+  }
+  function quietBubbles(){
+    activeBubble?.pause();activeBubble=null
+  }
+  function bubble(i){
+    if(!visible||document.hidden||pins.inert||!waves||waves.paused||eco())return;
+    const now=performance.now();
+    if(now-lastBubble<(i===lastBrand?470:175))return;
+    loadBubbles();
+    const sound=bubbles[i];
+    if(!sound||sound.error)return;
+    lastBubble=now;lastBrand=i;
+    quietBubbles();activeBubble=sound;
+    try{
+      sound.currentTime=0;
+      sound.play().catch(()=>{})
+    }catch{/* A missing cue must never interrupt navigation. */}
+  }
+  for(const selector of ['.port-link','.store-hit']){
+    all(selector,pins).forEach((link,i)=>{
+      link.addEventListener('pointerenter',e=>{
+        if(e.pointerType!=='touch')bubble(i)
+      },{passive:true});
+      link.addEventListener('focus',()=>{if(link.matches(':focus-visible'))bubble(i)});
+      // A tap is confirmed on click, not when the user starts scrolling.
+      link.addEventListener('click',e=>{if(!e.defaultPrevented)bubble(i)},{passive:true})
+    })
+  }
+  listen.setAttribute('aria-description','파도 소리와 여행지에 마우스를 올리거나 탭할 때 나는 효과음을 함께 켜거나 끕니다.');
+
   function track(button,key,label,url,volume,initial){
     let enabled=!eco()&&initial, audio, pending=false, retry=false, playing=false;
     const show=on=>{
       playing=on;
       press(button,on);
-      button.title=label+(on?' 끄기':' 켜기');
+      button.title=retry?label+' 자동 재생이 차단됐어요. 눌러서 켜세요.':label+(on?' 끄기':' 켜기');
     };
     function stop(){
       audio?.pause();
-      if(button===listen)foam?.pause();
+      if(button===listen){foam?.pause();quietBubbles()}
       show(false)
     }
     function error(){
@@ -140,10 +180,12 @@
         await audio.play();
         if(!enabled||!visible||document.hidden)return stop();
         show(!audio.paused);
+        if(button===listen&&!audio.paused)loadBubbles();
         status.textContent='';
       }catch(e){
+        retry=enabled&&e.name==='NotAllowedError';
         show(false);
-        if(e.name==='NotAllowedError')retry=true;
+        if(retry)status.textContent='브라우저에서 자동 재생을 막았어요. 화면을 누르면 소리가 시작됩니다.';
         else if(e.name!=='AbortError')error();
       }finally{pending=false}
     }
@@ -159,7 +201,7 @@
   }
   const piano=get('.piano');
   const soundscape=[
-    track(listen,waveKey,'파도 소리','/assets/udo-waves.mp3',.32,wavesDefault),
+    track(listen,waveKey,'파도 소리와 효과음','/assets/udo-waves.mp3',.32,wavesDefault),
     track(piano,musicKey,'배경 음악','/assets/ride/island-breeze.mp3',.37,preference(musicKey,wavesDefault))
   ];
   function startSound(){soundscape.forEach(track=>track.start())}
@@ -170,11 +212,14 @@
     if(e.type==='keydown'&&(e.ctrlKey||e.metaKey||e.altKey||e.repeat||['Shift','Control','Alt','Meta','Escape'].includes(e.key)))return;
     soundscape.forEach(track=>track.unlock())
   }
+  // Media permission differs by browser: mouse on press, touch on release.
+  window.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse'&&e.button===0)unlock(e)},{capture:true,passive:true});
+  window.addEventListener('pointerup',e=>{if(e.pointerType!=='mouse')unlock(e)},{capture:true,passive:true});
   window.addEventListener('click',unlock,true);
   window.addEventListener('touchend',unlock,{capture:true,passive:true});
   window.addEventListener('keydown',unlock,true);
   startSound();
-  // The island and the gallery share a single decoder per store. Load after
+  // Load each storefront film after
   // the posters, stagger the overview, and pause everything off camera.
   const films=places.map(place=>get('video',place));
   const pending=new Map();
@@ -193,11 +238,11 @@
     });
   }
   function movie(){
-    const active=visible&&!about.open&&!inquiry.open&&!trips?.open&&moving&&!busy&&
-      (world?.ready||view.open||(failed&&current>0));
+    const active=visible&&!about.open&&!inquiry.open&&!trips?.open&&moving&&
+      (world?.ready||(failed&&current>0));
     // Limit parallel 1440px decodes on constrained devices. Each stop still
     // gets the original full-resolution clip when it comes into focus.
-    const wide=active&&!view.open&&current===0&&!eco()&&
+    const wide=active&&current===0&&!eco()&&
       !/3g/.test(conn?.effectiveType||'')&&!(navigator.deviceMemory<=4)&&
       !(navigator.hardwareConcurrency<=4);
     films.forEach((film,i)=>{
@@ -219,14 +264,14 @@
       if(film&&index!==i-1)halt(film);
     });
     dwell=setTimeout(()=>{
-      if(!visible||view.open||about.open||inquiry.open||trips?.open)return;
+      if(!visible||about.open||inquiry.open||trips?.open)return;
       if(was>=0&&waves&&!waves.paused&&performance.now()-lastCue>2600&&moving){
         foam.currentTime=0;foam.play().catch(()=>{});lastCue=performance.now()
       }
       movie();
     },210);
     const focus=document.activeElement;
-    const refocus=focus===first||focus===sun||pins.contains(focus)||places.some(p=>p.contains(focus))||(!i&&nav.contains(focus));
+    const refocus=focus===first||title.contains(focus)||pins.contains(focus)||places.some(p=>p.contains(focus))||(!i&&nav.contains(focus));
     first.hidden=i!==0;nav.hidden=i===0;
     tour.classList.toggle('at-stop',i!==0);
     rideState();
@@ -235,7 +280,7 @@
       item.style.visibility='';item.classList.toggle('active',n+1===i);item.inert=n+1!==i;
     });
     all('a',nav).forEach((a,n)=>{if(n===i)a.setAttribute('aria-current','step');else a.removeAttribute('aria-current')});
-    if(refocus&&!view.open)(i?get('h2',places[i-1]):first).focus({preventScroll:true});
+    if(refocus)(i?get('h2',places[i-1]):first).focus({preventScroll:true});
   }
   function show(p){
     if(p===shown)return;
@@ -264,13 +309,13 @@
   }
   function frame(stamp){
     raf=0;if(!visible)return;
-    if(trips?.open||about.open||inquiry.open||view.open){cancel();return}
+    if(trips?.open||about.open||inquiry.open){cancel();return}
     // Consume every display callback, including 120/144 Hz. Only the initial
     // frame after a suspended tab uses a nominal time step.
     const dt=last?clamp((stamp-last)/1000,0,.06):1/120;
     last=stamp;
     if(leg)advance(dt);
-    if(moving&&!busy)time+=dt;
+    if(moving)time+=dt;
     // Analytic critically damped spring. Bound the velocity, not the target,
     // so rapid wheel events can be reversed without jumping to another stop.
     const error=pos-target, rate=12.5, decay=Math.exp(-rate*dt);
@@ -320,7 +365,7 @@
         }
       }catch(e){console.warn('Using the island postcards.',e);stopGraphics();return}
     }
-    if(world&&((moving&&!busy&&!view.open)||!world.ready))queue()
+    if(world&&(moving||!world.ready))queue()
   }
   function measure(force=false){
     const was=visible;
@@ -370,7 +415,7 @@
   reduced.addEventListener('change',()=>change(!reduced.matches&&!eco()));
   conn?.addEventListener('change',()=>{if(eco())change(false)});
   stage.addEventListener('pointermove',e=>{
-    if(!moving||e.pointerType!=='mouse'||view.open||!world)return;
+    if(!moving||e.pointerType!=='mouse'||!world)return;
     dx=(e.clientX/innerWidth-.5)*.93;dy=(e.clientY/innerHeight-.5)*.85;queue()
   });
   stage.addEventListener('pointerleave',()=>{dx=dy=0;queue()});
@@ -378,6 +423,16 @@
   sun.addEventListener('click',e=>{
     if(e.metaKey||e.ctrlKey||e.shiftKey||e.altKey||e.button!==0)return;
     e.preventDefault();about.showModal();about.scrollTop=0;movie();
+  });
+  const info=get('.open-info');
+  info.setAttribute('aria-haspopup','dialog');
+  info.addEventListener('click',e=>{
+    if(e.metaKey||e.ctrlKey||e.shiftKey||e.altKey||e.button!==0)return;
+    e.preventDefault();
+    about.showModal();movie();
+    const identity=get('.identity',about);
+    identity.focus({preventScroll:true});
+    about.scrollTop=identity.offsetTop-18;
   });
   get('button',about).onclick=()=>about.close();
   about.addEventListener('click',e=>{
@@ -398,60 +453,21 @@
     if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)inquiry.close();
   });
   inquiry.addEventListener('close',()=>{last=0;movie();queue()});
-  let album,owner,page=0;
-  function slide(index){
-    const frames=all('figure',album);
-    page=(index+frames.length)%frames.length;
-    frames.forEach((f,i)=>f.hidden=i!==page);
-    get('[role=status]',body).textContent=(page+1)+' / '+frames.length;
-    busy=page!==0;movie()
+  // Font loading, device rotation and larger text can change the notice height.
+  const notice=get('.seller-strip');
+  if(notice && window.ResizeObserver.prototype.observe){
+    const fitNotice=()=>tour.style.setProperty('--strip-height',notice.offsetHeight+'px');
+    new window.ResizeObserver(fitNotice).observe(notice,{box:'border-box'});
+    fitNotice()
   }
-  const [close,prev,next]=all('button',view);
-  close.onclick=()=>view.close();
-  prev.onclick=()=>slide(page-1);next.onclick=()=>slide(page+1);
-  // Let a vertical swipe scroll a tall dialog. Use the same slide logic for all input.
-  let swipe=null;
-  view.addEventListener('pointerdown',e=>{
-    swipe=e.isPrimary && e.pointerType!=='mouse' && e.target.closest('.frames figure')
-      ? {x:e.clientX,y:e.clientY,id:e.pointerId} : null;
-  });
-  view.addEventListener('pointercancel',()=>{swipe=null});
-  view.addEventListener('pointerup',e=>{
-    if(!swipe || e.pointerId!==swipe.id)return;
-    const dx=e.clientX-swipe.x,dy=e.clientY-swipe.y;
-    swipe=null;
-    if(Math.abs(dx)>Math.max(36,Math.abs(dy)*1.5))slide(page+(dx<0?1:-1));
-  });
-  view.addEventListener('keydown',e=>{if(e.key==='ArrowLeft')prev.click();if(e.key==='ArrowRight')next.click()});
-  view.addEventListener('click',e=>{if(e.target===view){const r=view.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)view.close()}});
-  view.addEventListener('close',()=>{
-    body.append(slider);owner.append(album);busy=false;last=0;all('figure',album).forEach(f=>f.hidden=false);movie();measure(true);queue()
-  });
-  places.forEach(item=>{
-    for(const b of all('.see',item)){
-      b.hidden=false;
-      b.onclick=()=>{
-        owner=item;album=get('.album',item);
-        get('h2',view).textContent=get('h2',item).textContent;
-        body.prepend(album);get('.frames',album).append(slider);view.showModal();view.scrollTop=0;slide(0);close.focus({preventScroll:true});
-      }
-    }
-  });
+  const ferry=get('.ferry-link');
+  if(ferry && window.ResizeObserver?.prototype.observe){
+    new ResizeObserver(()=>{
+      ferry.style.setProperty('--half-bubble',ferry.offsetWidth/2+'px');
+    }).observe(ferry,{box:'border-box'});
+  }
   tour.classList.add('on');
   layout();
-  if(!window.PointerEvent){
-    let touchStart;
-    body.addEventListener('touchstart',e=>{
-      const t=e.touches[0];
-      touchStart=e.touches.length===1&&e.target.closest('.frames')?[t.clientX,t.clientY]:null;
-    },{passive:true});
-    body.addEventListener('touchend',e=>{
-      if(!touchStart||e.touches.length)return;
-      const t=e.changedTouches[0],x=touchStart[0]-t.clientX,y=touchStart[1]-t.clientY;
-      touchStart=null;
-      if(Math.abs(x)>45&&Math.abs(x)>Math.abs(y)*1.7)slide(page+Math.sign(x));
-    },{passive:true});
-  }
   function follow(){
     if(hashKey())go(tIndex()+1,false);
     else if(location.hash==='#brands')go(1,false);
