@@ -81,8 +81,8 @@ for name in ('boat-hit', 'ferry-link'):
     assert links.hrefs[name] == ['https://trip.udosignature.com/?lang=ko'], name
 assert '<button class="sun-link" type="button" commandfor="signature-intro"' in html
 intro = html.split('id="signature-intro"',1)[1].split('</dialog>',1)[0]
-assert all(text in intro for text in ('우도 시그니처', '브랜드', '합리적인 가격', '서비스'))
-assert not any(text in intro for text in ('중개', '가게마다', '우도 가볼 만한 곳', '여행 지도', 'guide-links'))
+assert all(text in intro for text in ('우도 시그니처', '우도를 대표하는', '시그니처 매장', '여행자에게 그 여유', '합리적인 가격', '서비스'))
+assert not any(text in intro for text in ('중개', '가게마다', '그곳만의 시그니처', '우리, 또 오자', '분홍 전기차로 해안길', '우도 가볼 만한 곳', '여행 지도', 'guide-links'))
 assert 'href="/places/"' not in intro and '#island-map' not in intro
 assert html.count('id="business"')==1 and links.hrefs['open-info']==['/about/#business']
 strip=html.split('id="business"',1)[1].split('</section>',1)[0]
