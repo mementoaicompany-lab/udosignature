@@ -2,12 +2,13 @@
   "name": "udo-diorama",
   "private": true,
   "scripts": {
-    "build": "esbuild world.js --bundle --minify --supported:template-literal=false --format=iife --target=es2020 --outfile=../../assets/ride/island.js"
+    "build": "node bake.mjs"
   },
   "dependencies": {
     "three": "0.181.2"
   },
   "devDependencies": {
     "esbuild": "0.25.12"
-  }
+  },
+  "type": "module"
 }

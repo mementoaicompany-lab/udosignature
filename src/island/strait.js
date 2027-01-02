@@ -84,7 +84,11 @@ export const seaCode=`
    vec2 q=uv/vec2(16.,9.35);
    float theta=atan(q.y,q.x);
    float radius=1.+.046*sin(5.*theta+.1)+.027*cos(7.*theta)+.021*sin(12.*theta+2.);
-   float bank=(length(q)/radius-1.065)*11.8;
+   // Match the Seobin cove profile in seobin.js, including the
+   // shallow sand tongues visible through the clear water.
+   float cove=smoothstep(.47,.8,theta)*(1.-smoothstep(1.32,1.6,theta));
+   float apron=cove*(.203+.023*cos(theta*9.+.68)+.012*sin(theta*19.));
+   float bank=(length(q)/radius-1.065-apron)*11.8;
    vec4 reef=texture2D(field,uv*.063+slope*.048);
    float channel=smoothstep(1.8,21.,bank+1.8*reef.b+2.2*reef.a);
    float shelf=1.-smoothstep(.25,7.6,bank);
@@ -94,7 +98,10 @@ export const seaCode=`
    blue=mix(blue,vec3(.013,.195,.448),smoothstep(7.,33.,bank));
    blue=mix(blue,vec3(.137,.839,.695),shelf*(.64+.44*reef.b));
    blue=mix(blue,vec3(.19,.88,.733),1.-smoothstep(-.14,1.52,bank+.34*tide));
-   blue*=1.-rock*.47;
+   vec3 lagoon=mix(vec3(.75,.979,.884),vec3(.036,.827,.69),smoothstep(.08,1.91,bank+.39*(tide-.55)));
+   lagoon=mix(lagoon,vec3(.008,.535,.69),smoothstep(1.66,6.9,bank+reef.a));
+   blue=mix(blue,lagoon,cove*(1.-smoothstep(3.,8.,bank)));
+   blue*=1.-rock*(.47-.27*cove);
    blue*=.88+.22*reef.b+.105*(swell.a-.5)+.32*(tide-.5);
    // Moving, refracted caustic filaments on the shallows.
    float c=abs(swell.g+chop.r+.26*fine.g-1.13);
@@ -130,6 +137,10 @@ export const seaCode=`
    froth+=.25*max(.0,1.-edge)*smoothstep(.37,.78,fine.a);
    // Contact shadow, near reflection and the feathered bow wake follow
    // the moving ferry, even while it turns around in the harbour.
+   vec2 posts=abs(uv-vec2(-8.42,8.91)+slope*.45)-vec2(.85,1.95);
+   float dockShadow=1.-smoothstep(-.12,.52,max(posts.x,posts.y));
+   col*=1.-.49*dockShadow;
+   froth*=1.-.92*dockShadow;
    vec2 delta=uv-hull.xy-slope*.51;
    vec2 local=mat2(hull.z,hull.w,-hull.w,hull.z)*delta;
    float under=length(local/vec2(1.6,.72));

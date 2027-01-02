@@ -17,7 +17,7 @@
 .is-3d picture{visibility:hidden;transition:visibility 0s .45s}
 .opening{height:var(--height);position:relative;pointer-events:none;color:#093885}
 .opening h1{margin:0}
-.sky-type{position:absolute;left:var(--tour-pad);top:max(12%,88px);font:700 min(7.5vw,12svh)/.84 Fredoka,Manrope,sans-serif;letter-spacing:-.028em;transform:rotate(-5deg);transform-origin:0 40%;color:white;-webkit-text-stroke:.043em #0b49a0;paint-order:stroke fill;text-shadow:0 .047em 0 #0b49a0,0 .061em 0 #0b49a0,0 .11em .16em #155ea44d;white-space:nowrap}
+.sky-type{position:absolute;left:var(--tour-pad);top:max(12%,88px);font:700 min(6.32vw,10.4svh)/.84 Fredoka,Manrope,sans-serif;letter-spacing:-.028em;transform:rotate(-5deg);transform-origin:0 40%;color:white;-webkit-text-stroke:.043em #0b49a0;paint-order:stroke fill;text-shadow:0 .047em 0 #0b49a0,0 .061em 0 #0b49a0,0 .11em .16em #155ea44d;white-space:nowrap}
 .sky-type svg{display:inline-block;width:.78em;height:.78em;vertical-align:top;margin-left:.11em;transform:rotate(12deg)}
 .tour-pins{position:absolute;inset:0 0 auto;height:var(--height);pointer-events:none}
 .port-1{--tint:#bb1f5b;--wash:#ffe8f0;--chip:#ff91bc}
@@ -37,7 +37,7 @@
 .port-link:is(:hover,:focus-visible) small{color:white}
 .port-link:focus-visible{outline:3px solid #073875;outline-offset:3px}
 @media(prefers-reduced-motion:no-preference){
- .port-link>span{transition:transform .2s,background .2s}
+ .port-link>span{transition:transform .24s cubic-bezier(.23,1.54,.49,1)}
  .port-link:is(:hover,:focus-visible)>span{transform:translateY(-2px)}
 }
 .route-label{display:grid;gap:3px;line-height:1.2}
@@ -180,7 +180,7 @@
 }
 /* Make space for both lines of the signs without moving the island. */
 @media(min-width:760px) and (min-aspect-ratio:1.04/1) and (min-height:511px) and (max-height:720px){
- .sky-type{font-size:min(7vw,calc(14svh - 25px));top:max(12%,76px)}
+ .sky-type{font-size:min(6vw,calc(12svh - 22px));top:max(12%,76px)}
 }
 @media(max-width:759px) and (min-aspect-ratio:73/100),(max-width:680px) and (max-height:660px){
  .sky-type{font-size:clamp(27px,calc(14svh - 39px),8.1svh);top:max(11svh,70px)}
@@ -550,7 +550,6 @@ body[data-route=""] .mast.is-open{max-height:100dvh;overflow:auto}
 
 /* The controls sit above the seller notice on the opening map only. */
 .opening .seller-strip{position:absolute;bottom:0;left:0;right:0;margin:0;padding:6px 12px calc(6px + env(safe-area-inset-bottom));color:#123c62;background:#f4fcffed;font-size:14px;line-height:1.4;text-align:center;letter-spacing:-.025em;text-wrap:balance;word-break:keep-all}
-.seller-strip b{margin-right:.7em;color:#87400b}
 .tour{--strip-min:32px;--strip-gap:8px;--strip-dock:calc(var(--strip-height,calc(var(--strip-min) + env(safe-area-inset-bottom))) + var(--strip-gap))}
 .tour:not(.at-stop) .tour-bottom{bottom:max(var(--strip-dock),5svh)}
 @media(max-width:540px){

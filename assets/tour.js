@@ -424,16 +424,6 @@
     if(e.metaKey||e.ctrlKey||e.shiftKey||e.altKey||e.button!==0)return;
     e.preventDefault();about.showModal();about.scrollTop=0;movie();
   });
-  const info=get('.open-info');
-  info.setAttribute('aria-haspopup','dialog');
-  info.addEventListener('click',e=>{
-    if(e.metaKey||e.ctrlKey||e.shiftKey||e.altKey||e.button!==0)return;
-    e.preventDefault();
-    about.showModal();movie();
-    const identity=get('.identity',about);
-    identity.focus({preventScroll:true});
-    about.scrollTop=identity.offsetTop-18;
-  });
   get('button',about).onclick=()=>about.close();
   about.addEventListener('click',e=>{
     if(e.target!==about)return;
@@ -459,6 +449,40 @@
     const fitNotice=()=>tour.style.setProperty('--strip-height',notice.offsetHeight+'px');
     new window.ResizeObserver(fitNotice).observe(notice,{box:'border-box'});
     fitNotice()
+  }
+  // The native summary works by tap or keyboard even without hover support.
+  const help=get('.seller-disclosure');
+  if(help && 'open' in help){
+    const summary=get('summary',help);
+    let timer;
+    const dismiss=()=>{
+      clearTimeout(timer);
+      help.open=false;
+    };
+    notice.addEventListener('pointerenter',e=>{
+      if(e.pointerType!=='mouse')return;
+      clearTimeout(timer);
+      timer=setTimeout(()=>{if(!title.inert)help.open=true},160);
+    });
+    notice.addEventListener('pointerleave',e=>{
+      if(e.pointerType!=='mouse')return;
+      clearTimeout(timer);
+      if(!help.contains(document.activeElement))timer=setTimeout(dismiss,140);
+    });
+    summary.addEventListener('click',()=>clearTimeout(timer));
+    help.addEventListener('focusin',()=>clearTimeout(timer));
+    help.addEventListener('focusout',e=>{
+      if(!help.contains(e.relatedTarget))dismiss();
+    });
+    document.addEventListener('pointerdown',e=>{
+      if(!notice.contains(e.target))dismiss();
+    });
+    document.addEventListener('keydown',e=>{
+      if(e.key!=='Escape'||!help.open)return;
+      if(help.contains(document.activeElement))summary.focus({preventScroll:true});
+      dismiss();
+    });
+    window.addEventListener('scroll',dismiss,{passive:true});
   }
   const ferry=get('.ferry-link');
   if(ferry && window.ResizeObserver?.prototype.observe){

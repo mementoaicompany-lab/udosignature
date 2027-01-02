@@ -85,18 +85,28 @@ assert '시그니처' in intro and '중개' in intro and '배시간' in intro
 assert 'href="/places/"' in intro and f'href="{config["ferryUrl"]}?lang=ko#island-map"' in intro
 assert html.count('id="business"')==1 and links.hrefs['open-info']==['/about/#business']
 strip=html.split('id="business"',1)[1].split('</section>',1)[0]
-identity=intro.split('class="identity"',1)[1].split('</section>',1)[0]
+assert 'class="identity"' not in intro and '사업자 정보' not in intro
+assert 'data-visitor-count' in intro
+details=(docs/'about/index.html').read_text().split('<footer>',1)[1].split('</footer>',1)[0]
+assert 'id="business"' in details
 operator=config['operator']
 phone=operator['phone'].replace('-','')
-for region in (strip,identity):
+assert all(operator[field] not in intro for field in ('registration','street','phone','email','host'))
+for region in (strip,details):
     assert escape(config['name']) in region
     for field in ('registration','representative','region','city','street','host','phone','email'):
         assert escape(operator[field]) in region,field
     for href in ('tel:'+phone,'mailto:'+operator['email'],'/terms/','/privacy/',
                  'https://www.ftc.go.kr/www/bizContents.do?key=253'):
         assert f'href="{href}"' in region,href
-assert '판매자는 달콤아재' in strip and '통신판매 당사자가 아니' in strip
-assert '통신판매중개자' in identity and 'href="/terms/#orders"' in identity and 'href="/about/#platform"' in identity
+assert 'href="/about/#platform"' in strip
+summary=strip.split('<summary class="seller-notice">',1)[1].split('</summary>',1)[0]
+assert '<span>우도 시그니처는 중개 플랫폼으로 예약과 구매를 돕습니다.</span>' in summary and '각 브랜드의 사업주' not in summary
+assert '할인·마그넷' not in strip and '판매자는 달콤아재' not in summary
+assert '달콤아재 예약·배송 · 우도 시그니처는 통신판매 당사자가 아니며 판매자는 달콤아재입니다.' in strip.split('</details>',1)[1]
+assert 'href="/terms/#orders"' in strip and 'class="seller-sheet"' in strip
+assert '판매자는 달콤아재입니다.' in (docs/'about/index.html').read_text()
+assert '통신판매 당사자가 아닌 중개 플랫폼' in details and 'href="/terms/#orders"' in details and 'href="/about/#platform"' in details
 assert len(stops) == len(items) == len(guide['islandTour']) == 4
 anchors = [stop['id'] for stop in stops]
 fragments = ['#' + key for key in anchors]
@@ -105,12 +115,13 @@ assert anchors == re.findall(r'<article id="([^"]+)" class="journey-stop', html)
 assert anchors == re.findall(r'class="tour-mark" data-key="([^"]+)"', html)
 assert 'smartstore.naver.com' not in html
 assert links.hrefs['join-link']==['/about/#join']
-assert '문의하기' in html.split('</header>',1)[0] and 'kakao-quick' not in html
+assert '제휴문의</a>' in html.split('</header>',1)[0] and 'kakao-quick' not in html
 assert '<dialog class="sun-card join-card" aria-labelledby="join">' in html
 for filename in ('index.html','about/index.html'):
     text=(docs/filename).read_text()
     contact=text.split('class="join-info"',1)[1].split('</p>\n</div>',1)[0]
-    assert 'id="join"' in contact and 'tel:'+phone in contact and 'sms:'+phone in contact
+    assert 'mailto:'+operator['email'] in contact
+    assert 'id="join">제휴문의</h2>' in contact and 'tel:'+phone in contact and 'sms:' not in contact and '?subject=' in contact and '&amp;body=' in contact
     assert 'href="/about/#platform"' in contact
 for i, (stop, entry, info) in enumerate(zip(stops, items, guide['islandTour']), 1):
     item = entry['item']

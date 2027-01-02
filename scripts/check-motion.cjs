@@ -273,9 +273,8 @@ function checkResponse(){
   assert(playing().every(Boolean),'overview has four films');
   const about=screens.document.querySelector('.sun-card[aria-labelledby="sun-name"]');
   const inquiry=screens.document.querySelector('.join-card');
-  const identity=about.querySelector('.identity');
-  identity.offsetTop=470;
-  for(const [trigger,dialog] of [[screens.tour.querySelector('.open-info'),about],
+  assert(!code.includes("get('.open-info')"),'business details must use the normal link');
+  for(const [trigger,dialog] of [
        [screens.tour.querySelector('.sun-link'),about],[screens.document.querySelector('.join-link'),inquiry]]){
     assert.equal(trigger.attrs['aria-haspopup'],'dialog');
     trigger.events.click({button:0,ctrlKey:true,preventDefault:()=>assert.fail('modified click must work')});
@@ -283,10 +282,7 @@ function checkResponse(){
     let intercepted=false;
     trigger.events.click({button:0,preventDefault(){intercepted=true}});
     assert(intercepted&&dialog.open);
-    if(trigger===screens.tour.children['.open-info']){
-      assert.equal(screens.document.activeElement,identity);
-      assert(dialog.scrollTop>0&&dialog.scrollTop<=identity.offsetTop);
-    }else assert.equal(dialog.scrollTop,0);
+    assert.equal(dialog.scrollTop,0);
     assert(films.every(f=>f.paused));
     assert.equal(screens.tick(60).length,0,'the island rests behind dialogs');
     dialog.querySelector('button').onclick();
@@ -376,5 +372,5 @@ function checkResponse(){
   fallback.scroll(2);fallback.tick(60);assert(!play2d().some(Boolean));
   fallback.motion.onclick();assert.deepEqual(play2d(),[false,true,false,false]);
   fallback.window.events.pagehide();assert(!play2d().some(Boolean));
-  console.log('PASS: 4 stops, reservation and upcoming product notices, partner and ferry links, introduction, operator and inquiry dialogs, simulated 120 Hz scroll and pause, 4 silent fast-start videos, 7 posters, low data, reduced motion, independent piano and surf, mouse, keyboard and touch cues, autoplay and gesture recovery, bfcache and fallback.');
+  console.log('PASS: 4 stops, reservation and upcoming product notices, partner and ferry links, introduction and partnership dialogs, business link, simulated 120 Hz scroll and pause, 4 silent fast-start videos, 7 posters, low data, reduced motion, independent piano and surf, mouse, keyboard and touch cues, autoplay and gesture recovery, bfcache and fallback.');
 })().catch(e=>{console.error(e);process.exitCode=1});

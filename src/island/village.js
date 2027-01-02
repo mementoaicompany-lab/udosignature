@@ -30,10 +30,21 @@ export function meadow(mesh,stops,currents){
    shadow.addColorStop(0,'rgba(8,50,24,.58)');
    shadow.addColorStop(1,'rgba(39,79,24,0)');
    ctx.save();
-   ctx.translate(x+18.04,z+12.24);
-   ctx.scale(3.7,2.29);
+   ctx.translate(x+18.04,z+12.47);
+   ctx.scale(3.82,2.8);
    ctx.fillStyle=shadow;ctx.fillRect(-1,-1,2,2);
    ctx.restore();
+ }
+ // Grass darkens close to the road, tree clusters, and the raised counters.
+ for(let i=0;i<95;i++){
+   const angle=2*Math.PI*i/95;
+   ctx.save();
+   ctx.translate(18+13.63*Math.cos(angle),12.1+7.58*Math.sin(angle));
+   ctx.scale(2.1,1.25);
+   const shade=ctx.createRadialGradient(0,0,.49,0,0,1);
+   shade.addColorStop(0,'rgba(15,62,42,.24)');shade.addColorStop(1,'rgba(43,87,18,0)');
+   ctx.fillStyle=shade;ctx.fillRect(-1,-1,2,2);
+   ctx.restore()
  }
  const verts=mesh.geometry.getAttribute('position'),uv=[];
  for(let j=0;j<verts.count;j++)uv.push(.5+verts.getX(j)/36,.5-verts.getZ(j)/24);
@@ -56,7 +67,7 @@ function canopy(hem){
    for(let i=0;i<=n;i++){
      const u=i/n,curve=Math.sqrt(1-(2*u-1)**2);
      const j=pos.length/3;
-     pos.push(.371*(u-.5),y+.071*drop-.067*drop*curve,z+.012*curve);
+     pos.push(.371*(u-.5),y+.103*drop-.093*drop*curve+.037*curve*(1-drop),z+.044*curve);
      if(i>0&&j>n)indices.push(j-n-2,j-1,j-n-1,j-n-1,j-1,j);
    }
  }
@@ -82,7 +93,7 @@ export function trimShop({put,box,geo,cyl,torus},g,i,color){
  }
  for(const side of [-1,1]){
    const x=side*2.17;
-   round(side*1.477,3.182,1.118,.036,.036,.018,cream);
+   round(side*1.487,3.162,1.134,.036,.036,.018,cream);
    box(g,x,1.48,1.244,.102,2.07,.038,wood,.015);
    box(g,x,2.157,1.361,.063,.055,.23,wood,.019);
    cyl(g,x,2.16,1.506,.031,.172,wood);
@@ -106,22 +117,4 @@ export function trimShop({put,box,geo,cyl,torus},g,i,color){
      }
    }
  }
-}
-
-export function jetty({box,cyl,torus},fixed,x,z){
- for(const side of [-1,1]){
-   box(fixed,x+.63*side,.411,z,.106,.38,4.49,'#8d5340');
-   for(let j=0;j<5;j++){
-     const u=x+.85*side,v=z-1.6+j*.925;
-     cyl(fixed,u,.492,v,.097,1.308,'#23435d');
-     cyl(fixed,u,1.134,v,.106,.064,'#ffe2a5');
-     cyl(fixed,u,.982,v,.102,.092,'#da8b4a');
-   }
- }
- for(let j=0;j<17;j++){
-   const c=['#f0b77e','#ffd098','#e9a86f'][j%3];
-   box(fixed,x,.705,z+(j-8)*.265,1.82,.166,.257,c,.02)
- }
- box(fixed,x,.475,z+2.192,1.668,.302,.11,'#9d6549',.025);
- for(const side of [-1,1])torus(fixed,x+side*.52,.402,z+2.25,.181,.063,'#27364a');
 }

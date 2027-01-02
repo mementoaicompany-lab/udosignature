@@ -1,9 +1,16 @@
 /* The miniature of Udo. Distances and elevations are theatrical, not navigational.
    npm ci && npm run build in this directory. Three.js MIT. */
 import * as T from 'three';
-import {trimShop,jetty,meadow} from './village.js';
+import {trimShop,meadow} from './village.js';
 import {seaAtlas,seaCode} from './strait.js';
 import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js';
+import {pebble,wildflowers,outdoorMaterial} from './garden.js';
+import {buildHarbour,beacon} from './harbour.js';
+import {createOrchard} from './orchard.js';
+import {seobin} from './seobin.js';
+import {runJet,sailingArea} from './sprint.js';
+import {createWorkshop} from './workshop.js';
+import {modelOnRoof,finishRoofs} from './rooftops.js';
 import {createFami} from './fami.js';
 import {createRider} from './rider.js';
 import {createDolphin} from './dolphin.js';
@@ -12,47 +19,22 @@ const stops=[[-8.74,.59],[-2.9,2.78],[3.8,1.59],[9.9,.1]];
 const colors=['#ec5186','#fa962f','#eb5735','#3874dc'];
 let seed=8192;
 function rand(){seed=(1664525*seed+1013904223)>>>0;return seed/4294967296}
-const white='#fff9ed',blue='#175197',ink='#183955',leaf='#65b943',sand='#ffdfa0',sun='#ffb42b',red='#ef5942',pink='#fe72ab',mint='#32ccac';
+const white='#fff9ed',blue='#175197',ink='#183955',sun='#ffb42b',red='#ef5942',mint='#32ccac';
 function diorama(canvas,redraw){
 const gl=new T.WebGLRenderer({canvas,antialias:true,alpha:false});
 gl.shadowMap.enabled=true;gl.shadowMap.type=T.PCFSoftShadowMap;
 gl.shadowMap.autoUpdate=false;gl.shadowMap.needsUpdate=true;
 const scene=new T.Scene(),camera=new T.PerspectiveCamera(38,1,.12,250);
 scene.fog=new T.FogExp2(0xbce8fa,.009);
-const light=new T.DirectionalLight(0xfff0db,2.18);
+const light=new T.DirectionalLight(0xfff0db,2.32);
 light.position.set(-18,32,16);light.castShadow=true;
 Object.assign(light.shadow.camera,{left:-20,right:20,bottom:-17,top:17,near:2,far:82});
-light.shadow.mapSize.setScalar(1536);light.shadow.normalBias=.021;light.shadow.bias=-.00031;light.shadow.radius=3;
-scene.add(light, new T.HemisphereLight(0xf6fbff,0xffe2cc,1.67));
-const bounce=new T.DirectionalLight(0xcceeff,.54);bounce.position.set(4,8,-10);scene.add(bounce);
+light.shadow.mapSize.setScalar(2048);light.shadow.normalBias=.021;light.shadow.bias=-.00031;light.shadow.radius=3;
+scene.add(light, new T.HemisphereLight(0xf6fbff,0xffdfd1,1.29));
+const bounce=new T.DirectionalLight(0xd2f3ff,.86);bounce.position.set(4,8,-10);scene.add(bounce);
 let fixed=new T.Group();scene.add(fixed);
-const materials=new Map(),geos=new Map();
-function mat(c){
- if(typeof c!=='string')return c;
- if(!materials.has(c)) materials.set(c,new T.MeshStandardMaterial({color:c,roughness:.82}));
- return materials.get(c)
-}
-const geo=(k,fn)=>{if(!geos.has(k))geos.set(k,fn());return geos.get(k)};
-function group(g,x=0,y=0,z=0,scale=1,rot=0){let a=new T.Group();a.position.set(x,y,z);a.scale.setScalar(scale);a.rotation.y=rot;g.add(a);return a}
-function put(g,shape,c,x,y,z,w=1,h=1,d=1){
- const o=new T.Mesh(shape,mat(c));o.position.set(x,y,z);o.scale.set(w,h,d);
- o.castShadow=o.receiveShadow=true;g.add(o);return o
-}
-function box(g,x,y,z,w,h,d,c,r=0){
- if(!r)return put(g,geo('box',()=>new T.BoxGeometry()),c,x,y,z,w,h,d);
- return put(g,geo([w,h,d,r].join(':'),()=>new RoundedBoxGeometry(w,h,d,1,r)),c,x,y,z)
-}
-function ball(g,x,y,z,r,h,d,c,s=1){
- return put(g,geo('ball'+s,()=>s===0?new T.IcosahedronGeometry(1,0):new T.DodecahedronGeometry(1,s)),c,x,y,z,r,h,d)
-}
-function cyl(g,x,y,z,r,h,c,top=r,n=12){return put(g,geo('c'+[top/r,n],()=>new T.CylinderGeometry(top/r,1,1,n)),c,x,y,z,r,h,r)}
-function bar(g,a,b,r,c,n=8){
- let from=new V(...a),to=new V(...b),v=to.clone().sub(from);
- let ob=cyl(g,...from.lerp(to,.5).toArray(),r,v.length(),c,r,n);ob.quaternion.setFromUnitVectors(new V(0,1,0),v.normalize());return ob
-}
-function torus(g,x,y,z,r,t,c,flat=false){
- let o=put(g,geo('tor'+r+','+t,()=>new T.TorusGeometry(r,t,7,24)),c,x,y,z);if(flat)o.rotation.x=PI/2;return o
-}
+const kit=createWorkshop(scene);
+const {group,put,ball,box,cyl,bar,geo,pack}=kit;
 const aspect={value:1},time={value:0},evening={value:0},distant={value:0},height={value:1},horizon={value:.31};
 const currents=seaAtlas(),hull={value:new T.Vector4()},wakeForce={value:0};
 const skyReady={value:0},panorama={value:null};
@@ -112,34 +94,39 @@ function ribbon(g,f,from,to,c,n=128,start=0,end=TAU){
  let ge=new T.BufferGeometry();ge.setAttribute('position',new T.Float32BufferAttribute(verts,3));ge.setIndex(ix);ge.computeVertexNormals();
  const o=put(g,ge,c,0,0,0);o.material.side=T.DoubleSide;return o
 }
+const beachStone=pebble();
 const turf=meadow(ribbon(fixed,land,[.001,.82],[.968,.82],'#a2d957'),stops,currents);
-ribbon(fixed,land,[.966,.82],[.995,.39],'#6aae51');
-ribbon(fixed,land,[.99,.4],[1.065,.04],'#ffe6ac');
-// The thin strip of wet sand sits behind the water shader's breaking foam.
-ribbon(fixed,land,[1.064,.04],[1.076,-.014],'#ecd19a').castShadow=false;
+for(const profile of [
+ [[.967,.82],[.979,.801],'#94ca4d'],
+ [[.979,.801],[.988,.752],'#86c345'],
+ [[.988,.752],[.995,.673],'#79b946'],
+ [[.995,.673],[1.001,.555],'#6ea743'],
+ [[1.001,.555],[1.002,.412],'#598a43']
+])ribbon(fixed,land,...profile,256);
+seobin(kit,fixed,land,beachStone,currents,time);
 const rf=(a,r,y)=>[road(a,r)[0],y,road(a,r)[2]];
 ribbon(fixed,rf,[.90,.836],[1.11,.836],'#fff1cd');
-ribbon(fixed,rf,[.925,.846],[1.085,.846],'#a8afaf');
+ribbon(fixed,rf,[.925,.846],[1.085,.846],'#9ca8ac',256);
 for(let i=0;i<96;i++)ribbon(fixed,rf,[.995,.855],[1.005,.855],white,2,i*TAU/96,(i+.54)*TAU/96);
-const canopy=geo('crown',()=>new T.SphereGeometry(1,8,6));
-function bush(g,x,y,z,s){for(let i=0;i<3;i++)put(g,canopy,['#439533','#7bb830','#38a55d'][i],x+s*(i-1)*.44,y+.23*s,z+rand()*.28,s*.49,(.34+rand()*.31)*s,s*.49)}
-function tree(g,x,y,z,s){
- cyl(g,x,y+.53*s,z,.09*s,1.05*s,'#995b39',.055*s,6);
- let h=rand()*.6+.56;
- const c=['#4eaf48','#75c145','#158862','#99c93d','#47ad72'][Math.floor(rand()*5)];
- put(g,canopy,c,x,y+(1+h*.32)*s,z,.52*s,h*s,.52*s);
- put(g,canopy,c,x+.29*s,y+(1-h*.07)*s,z+.23*s,.29*s,h*.58*s,.32*s);
- put(g,canopy,c,x-.27*s,y+(1+h*.19)*s,z+.2*s,.32*s,h*.61*s,.33*s);
+const canopy=geo('crown',()=>new T.SphereGeometry(1,14,10));
+const {tree,bush,canola}=createOrchard(kit,fixed,rand,road,time);
+// Fill the gaps below larger rocks with rounded pebbles.
+for(let i=0;i<100;i++){
+ const a=1.53+i*.0132;
+ if(a>2.01&&a<2.28)continue;
+ const k=.088+.133*sin(83*i)**2;
+ const [x,,z]=land(a,1.058+.019*cos(i*17),0);
+ put(fixed,beachStone,i%3?'#545b68':'#8a8683',x,.109,z,k*1.27,k*.87,k).rotation.y=i*.942
 }
 for(let i=0;i<245;i++){
  let a=i*TAU/245;
  if(a>.61&&a<1.56||a>2.58&&a<2.84)continue;
  let [x,y,z]=land(a,.99+.065*rand(),.35);let k=.22+rand()*.4;
- ball(fixed,x,y,z,k,k*(.5+.55*rand()),k*.92,['#616273','#526277','#404d59','#7b8285'][i%4],0).rotation.y=a;
+ put(fixed,beachStone,['#5b6574','#495771','#475364','#808489'][i%4],x,y,z,k*1.16,k*(.5+.55*rand()),k).rotation.y=a;
 }
 for(let i=0;i<85;i++){
- let a=rand()*TAU;let [x,,z]=land(a,1.08+.13*rand(),0);let k=.05+rand()*.24;
- if(a<.62||a>1.62)ball(fixed,x,0,z,k,k*.69,k,'#506678',0);
+ let a=rand()*TAU;let [x,,z]=land(a,1.08+(a>2.77&&a<4.1?.056:.13)*rand(),0);let k=.05+rand()*.24;
+ if(a<.62||a>1.62)put(fixed,beachStone,'#506678',x,0,z,k,k*.69,k);
 }
 function home(x,z,s,a,roof){
  let g=group(fixed,x,.82,z,s,a);
@@ -163,23 +150,13 @@ for(let i=0;i<164;i++){
 }
 for(let i=0;i<20;i++){let x=-10+i*1.06; bush(fixed,x,.83,.32,.43+rand()*.51)}
 // Udobong, a white light and wind farms.
-ball(fixed,3.8,.65,-3.6,5.4,3.15,3.62,'#64b94c',1);
-ball(fixed,5.8,.8,-3.36,3.74,2.5,3.4,'#8dc942',1);
+put(fixed,new T.SphereGeometry(1,36,20),'#64b94c',3.8,.65,-3.6,5.4,3.15,3.62);
+put(fixed,new T.SphereGeometry(1,30,16),'#8dc942',5.8,.8,-3.36,3.74,2.5,3.4);
 for(let i=0;i<42;i++){let a=i*TAU/42;tree(fixed,3.6+cos(a)*4.45,1.71,-3.6+sin(a)*2.73,.38+.52*rand())}
-function lighthouse(x,y,z,s,c){
- let g=group(fixed,x,y,z,s);
- cyl(g,0,.05,0,.68,.28,white,.68);
- cyl(g,0,1.34,0,.52,2.6,white,.32);cyl(g,0,1.51,0,.438,.48,c,.397);
- cyl(g,0,2.7,0,.62,.2,c);cyl(g,0,3,0,.37,.57,'#ffc854');
- for(let i=0;i<8;i++)cyl(g,.4*sin(i*.785),3,.4*cos(i*.785),.03,.53,blue);
- cyl(g,0,3.48,0,.57,.44,c,.06);ball(g,0,3.8,0,.08,.13,.08,c);
- box(g,0,.48,.481,.33,.61,.08,ink,.04);
- for(let i=0;i<3;i++)box(g,0,.98+i*.65,.455-i*.055,.12,.22,.055,ink,.02)
-}
-lighthouse(3.6,3.65,-3.4,1.05,red);home(2.35,-3.2,.78,.45,blue);
+beacon(kit,fixed,1.02,3.28,-3.62,.944);home(2.35,-3.2,.78,.45,blue);
 const wind=[];
 for(let i=0;i<3;i++){
- const x=-10.6+i*2.45,z=-4.38-i*.5,s=.76+.09*i;
+ const x=-13.18+i*3.57,z=-3.11-i*.6,s=.805+.066*i;
  cyl(fixed,x,2.32,z,.115,4*s,white,.065);
  let hub=group(scene,x,2.32+2*s,z+.17,s,.5);wind.push(hub);
  for(let j=0;j<3;j++){
@@ -193,9 +170,9 @@ const boards=[],fronts=[];
 // Use the exact encoded film aspect. Keep the awning outside the image.
 const screenW=3.68, screenH=screenW*9/16;
 function sign(g,x,y,z,w,h,text,color,fg=white){
- const can=document.createElement('canvas');can.width=660;can.height=146;
- let ctx=can.getContext('2d');ctx.fillStyle=color;ctx.fillRect(0,0,660,146);
- ctx.fillStyle=fg;ctx.font='900 104px system-ui, sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(text,330,68,615);
+ const can=document.createElement('canvas');can.width=1024;can.height=224;
+ let ctx=can.getContext('2d');ctx.scale(1024/660,224/146);ctx.fillStyle=color;ctx.fillRect(0,0,660,146);
+ ctx.fillStyle=fg;ctx.font='900 110px UdoRound, IslandText, system-ui, sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(text,330,68,615);
  let map=new T.CanvasTexture(can);map.colorSpace=T.SRGBColorSpace;map.anisotropy=4;
  let ob=put(g,new T.PlaneGeometry(w,h),new T.MeshBasicMaterial({map}),x,y,z);ob.castShadow=ob.receiveShadow=false
 }
@@ -210,56 +187,16 @@ function shop(i){
   for(let k of [-1,0,1])box(g,j*2.275,1.54,.6*k,.035,1.39,.48,'#4c99ab');
   box(g,j*2.28,2.29,0,.09,.08,2,'#ffc451');
  }
- box(g,0,2.86,0,4.86,.29,2.6,c,.1);
+ put(g,geo('roof',()=>new RoundedBoxGeometry(4.88,.405,2.79,3,.197)),c,0,2.81,0);
+ box(g,0,2.573,0,4.692,.154,2.51,'#fff1cc',.071);
  trimShop(kit,g,i,c);
  box(g,0,1.44,1.29,3.93,2.22,.28,ink,.108);
  const b=group(g,0,1.44,1.441);boards.push(b);
- box(g,0,3.12,.915,3.28,.72,.29,white,.11);
- box(g,0,3.12,1.07,3.11,.59,.085,c,.042);
- sign(g,0,3.12,1.116,2.85,.545,['코코나라','달콤아재','섬소나이','훈데르트바서'][i],c,i===1?'#472914':white);
+ put(g,geo('plaque',()=>new RoundedBoxGeometry(3.33,.728,.34,3,.165)),white,0,3.151,.915);
+ for(const side of [-1,1])box(g,side*1.28,2.946,.916,.17,.27,.245,'#d2984a',.047);
+ put(g,geo('nameplate',()=>new RoundedBoxGeometry(3.146,.586,.182,3,.087)),c,0,3.155,1.034);
+ sign(g,0,3.158,1.127,2.814,.512,['코코나라','달콤아재','섬소나이','훈데르트바서'][i],c,i===1?'#472914':white);
  return g
-}
-// Bake the surface colours and transforms of each rigid part together. Pivots
-// stay independent, so each wheel can spin without submitting all its spokes.
-const coat=new T.MeshStandardMaterial({roughness:.8,vertexColors:true});
-function pack(g){
- g.updateWorldMatrix(true,true);
- const inv=g.matrixWorld.clone().invert(), parts=[];
- let size=0,count=0;
- g.traverse(o=>{
-   if(!o.isMesh||!o.material.isMeshStandardMaterial||o.material.map||o.material.vertexColors)return;
-   parts.push(o);
-   const shape=o.geometry;
-   size+=shape.attributes.position.count;
-   count+=shape.index?.count??shape.attributes.position.count;
- });
- if(!parts.length)return;
- const joined=new T.BufferGeometry();
- const pos=new Float32Array(size*3), normals=new Float32Array(size*3), rgb=new Float32Array(size*3);
- const idx=new (size>65535?Uint32Array:Uint16Array)(count);
- let off=0,start=0;
- for(const o of parts){
-   const {geometry:shape,material}=o;
-   const {position,normal}=shape.attributes;
-   const transform=new T.Matrix4().multiplyMatrices(inv,o.matrixWorld);
-   const nm=new T.Matrix3().getNormalMatrix(transform);
-   const v=new V();
-   for(let i=0;i<position.count;i++){
-     const j=(off+i)*3;
-     v.fromBufferAttribute(position,i).applyMatrix4(transform).toArray(pos,j);
-     v.fromBufferAttribute(normal,i).applyNormalMatrix(nm).toArray(normals,j);
-     material.color.toArray(rgb,j)
-   }
-   const n=shape.index?.count??position.count;
-   for(let i=0;i<n;i++)idx[start++]=off+(shape.index?shape.index.getX(i):i);
-   off+=position.count;
-   o.removeFromParent()
- }
- joined.setAttribute('position',new T.BufferAttribute(pos,3));
- joined.setAttribute('normal',new T.BufferAttribute(normals,3));
- joined.setAttribute('color',new T.BufferAttribute(rgb,3));
- joined.setIndex(new T.BufferAttribute(idx,1));
- put(g,joined,coat,0,0,0)
 }
 // Hand-built balloon, twelve lightly inflated gores and a little wicker gondola.
 // The entire rigid assembly uses a single draw, independent of the island shadows.
@@ -290,107 +227,41 @@ function makeBalloon(){
  aerostat.traverse(o=>{o.castShadow=o.receiveShadow=false});
 }
 makeBalloon();
-const kit={T:{Color:T.Color,MeshStandardMaterial:T.MeshStandardMaterial,
-  CircleGeometry:T.CircleGeometry,Shape:T.Shape,ExtrudeGeometry:T.ExtrudeGeometry,TorusGeometry:T.TorusGeometry,
-  BufferGeometry:T.BufferGeometry,Float32BufferAttribute:T.Float32BufferAttribute,
-  CatmullRomCurve3:T.CatmullRomCurve3,TubeGeometry:T.TubeGeometry,SphereGeometry:T.SphereGeometry,
-  Group:T.Group,Vector3:T.Vector3,MeshBasicMaterial:T.MeshBasicMaterial,MathUtils:T.MathUtils},
-  scene,group,put,ball,box,cyl,bar,torus,geo,mat,pack};
-const cshop=shop(0);
-createFami(kit,cshop,0,3.23,-.22,1.42,-.66);
-const ice=shop(1);
-function sundae(g,x,y,z,s,tint){
- let u=group(g,x,y,z,s);
- cyl(u,0,.51,0,.385,1,'#f59d46',.68,18);cyl(u,0,.85,0,.65,.35,white,.71);
- torus(u,0,.99,0,.695,.073,'#ffcd78',true);
- for(let j=0;j<4;j++)ball(u,-.04+j*.024,1.18+j*.25,0,.79-.138*j,.339,.75-.13*j,j%2?white:tint,1);
- ball(u,.088,2.164,0,.176,.262,.192,tint).rotation.z=.41;
+// Rigid ornaments have independent pivots and one draw call apiece.
+const displays=[];
+for(let i=0;i<4;i++){
+ const store=shop(i),display=modelOnRoof(kit,i);
+ display.position.set(0,3.02,i===1?-.16:-.14);
+ store.add(display);
+ displays.push(display);
 }
-sundae(ice,-.52,3.04,0,1.04,'#fcd393');sundae(ice,.73,3.04,-.15,.88,'#ffa429');
-for(let j=0;j<4;j++)ball(ice,1.44+j*.14,3.37+(j%2)*.2,.28,.235,.245,.216,'#ff990d');
-let som=shop(2);
-const bowl=group(som,0,3.03,-.08);
-cyl(bowl,0,.41,0,.672,.87,'#f14d27',1.38,28);
-torus(bowl,0,.82,0,1.36,.085,white,true);cyl(bowl,0,.85,0,1.33,.04,'#d44d17');
-for(let i=0;i<9;i++){
- let a=i*TAU/9;ball(bowl,.91*cos(a),.92,.91*sin(a),.26,.245,.245,[leaf,ink,sun,white][i%4],0);
- torus(bowl,0,.95+.029*i,0,.72-i*.041,.075,'#ffd454',true)
-}
-for(let i=0;i<2;i++)bar(bowl,[.17+i*.27,.9,0],[.73+1.01*i,2.58,-.38],.071,'#773529');
-const art=shop(3);
-function dome(g,x,y,z,s,shade){
- let k=group(g,x,y,z,s);
- cyl(k,0,.32,0,.575,.7,white);cyl(k,0,.52,0,.674,.18,ink);cyl(k,0,.68,0,.56,.19,sun);
- const profile=[[0,.66],[.49,.66],[.86,1.05],[.97,1.53],[.87,1.94],[.64,2.23],[.25,2.46],[0,2.69]];
- put(k,new T.LatheGeometry(profile.map(([x,y])=>new T.Vector2(x,y)),32),shade,0,0,0);
- for(let i=0;i<8;i++){let a=i*PI/4;
- for(let j=1;j<profile.length-1;j++){
-  let point=([r,y])=>[r*cos(a),y,r*sin(a)];bar(k,point(profile[j]),point(profile[j+1]),.022,ink,5)
- }}
- cyl(k,0,2.73,0,.032,.46,ink);ball(k,0,2.99,0,.116,.116,.116,ink);
-}
-dome(art,.58,3,-.3,1.09,'#2984f8');dome(art,-1.09,3,.06,.72,'#ffbf18');
-for(let i=0;i<15;i++)box(art,(i-7)*.29,2.905,1.315,.241,.177,.08,[red,mint,blue,white,sun][i%5]);
+const art=fronts[3];
 // Beach tables, basalt gates, canola gardens.
 for(let i of [-5.92,.54,6.94,-12.42,12.8]){
  for(let j=0;j<6;j++)tree(fixed,i+rand()*.86-.46,.82,(i<-12?.55:1.4)-j*.48,.7+rand()*.7);
  bush(fixed,i,.82,i<-12?.91:2.04,.66);
 }
-for(let j=0;j<21;j++){
- const a=.33+j*.049-(j===14?.067:0);
- let [x,,z]=road(a,1.15);
- if(j%4===2){
-  cyl(fixed,x,1.49,z,.033,1.32,ink);
-  cyl(fixed,x,2.14,z,.62,.35,[red,blue,sun,mint][j%3],.04,12);
-  for(let i=0;i<6;i++){let v=i*PI/3;put(fixed,canopy,white,x+.45*cos(v),1.99,z+.45*sin(v),.138,.08,.138)}
-  box(fixed,x-.45,.94,z+.28,.45,.15,.84,white).rotation.y=-.5
- }
-}
-for(let j=0;j<105;j++){
- let a=1.7+rand()*1.17;let[x,,z]=road(a,1.115+rand()*.076);
- put(fixed,canopy,j%2?'#83bb31':'#6ba426',x,.97,z,.176,.147,.174);
- for(let n=0;n<4;n++){
-  const v=j+n*PI*.5;
-  put(fixed,canopy,j%4?'#ffcf21':white,x+.071*cos(v),1.104+.048*sin(v),z+.059*sin(v),.067,.064,.058);
- }
- put(fixed,canopy,'#ff9915',x,1.116,z+.043,.048,.047,.054);
-}
+canola();
+wildflowers(kit,fixed,stops);
 for(let j=0;j<82;j++){
  let a=.22+j*.034;let [x,,z]=road(a,.891);
  if(a>.39&&a<2.88)continue;
  if(Math.min(...stops.map(([sx,sz])=>Math.hypot(x-sx,z-sz)))<2.54)continue;
- ball(fixed,x,1,z,.272,.2,.229,'#596370',0)
+ put(fixed,beachStone,'#596370',x,1,z,.272,.2,.229)
 }
 for(let x of [-6,-.1,6.55]){
  let z=x>6?1.96:2.85;
- cyl(fixed,x,1.83,z,.054,2,ink);ball(fixed,x,2.91,z,.17,.197,.17,'#fffad3');
+ cyl(fixed,x,1.83,z,.049,2,ink,.036,12);
+ cyl(fixed,x,1.034,z,.121,.364,ink,.083,12);
+ cyl(fixed,x,2.731,z,.075,.122,'#c88343',.168,16);
+ put(fixed,canopy,'#fff2ba',x,2.91,z,.174,.197,.174);
+ cyl(fixed,x,3.082,z,.15,.062,ink,.022,16);
+ ball(fixed,x,3.131,z,.039,.054,.039,'#ffc343');
 }
-jetty(kit,fixed,-8.42,8.68);lighthouse(-9, .83,10.36,.52,red);
-// A tiny life ring and a cheery face for the Howmokdong boat.
-const dock=group(fixed,-8.03,1.36,10.61,1,.05);
-for(const x of [-.575,.575])cyl(dock,x,-.302,0,.041,.55,ink);
-box(dock,0,0,0,1.69,.476,.122,white,.053);
-sign(dock,0,0,.066,1.61,.392,'하우목동항','#195194');
-const ferry=group(scene,0,0,0,.87);
-cyl(ferry,0,.27,0,1.24,.64,blue,1.65,12).scale.z=.395;
-box(ferry,0,.64,0,2.92,.23,1.25,white,.09);box(ferry,-.22,.984,0,1.99,.61,1.05,white,.05);
-box(ferry,-.33,1.375,0,1.48,.31,.92,white,.068);
-for(let i=-2;i<=2;i++)for(let side of [1,-1])box(ferry,i*.37-.22,1.048,side*.53,.25,.24,.041,'#3b99ce',.02);
-box(ferry,-.28,1.595,0,1.64,.093,1.074,blue);
-cyl(ferry,-.72,1.87,0,.23,.52,red);cyl(ferry,-.72,2.11,0,.238,.13,ink);
-cyl(ferry,.19,1.98,0,.029,.93,ink);
-box(ferry,.43,2.33,0,.49,.24,.047,'#ff6142');
-for(let i of [-1,1])torus(ferry,.67,.775,.651*i,.172,.046,red);
-for(let side of [-1,1]){
- for(let x of [-.7,-.29]){
-   ball(ferry,x,.333,side*.568,.057,.067,.042,ink);
-   ball(ferry,x-.011,.355,side*.605,.017,.017,.011,white)
- }
- ball(ferry,-.84,.263,side*.555,.088,.043,.04,pink);
- ball(ferry,-.148,.263,side*.561,.088,.043,.04,pink);
- put(ferry,new T.TorusGeometry(.085,.02,5,12,PI*.84),ink,-.495,.316,side*.582).rotation.z=1.08*PI
-}
-pack(ferry);
+// Both boats share the tour clock and halt with the island.
+const ferry=buildHarbour(kit,fixed,scene,sign);
+const sprint=runJet(kit,scene,currents,time,evening);
+
 const dolphin=createDolphin(kit);
 dolphin.root.position.set(2.66,0,12.39);dolphin.root.scale.setScalar(1.16);
 const ttol=createRider(kit);
@@ -413,6 +284,14 @@ function walk(a,offset,y){
 }
 ribbon(fixed,walk,[.56,.845],[-.56,.845],'#ffe7bb',86,0,1);
 ribbon(fixed,walk,[.44,.852],[-.44,.852],'#eedda9',86,0,1);
+// A rounded landing at each end of the scooter path.
+for(const end of [0,1]){
+ const p=driveWay.getPoint(end);
+ for(const [r,y,color] of [[.56,.846,'#ffe7bb'],[.44,.853,'#eedda9']]){
+   const cap=put(fixed,new T.CircleGeometry(r,40),color,p.x,y,p.z);
+   cap.rotation.x=-PI/2;
+ }
+}
 const previousPoint=new V();
 let odometer=0;
 // A little contact shade follows the wheels and ferry instead of baking their shadows in place.
@@ -428,7 +307,7 @@ ferry.traverse(o=>{o.castShadow=false});
 const wisps=[],lights=[];
 for(let j=0;j<3;j++){
  const path=new T.CatmullRomCurve3(Array.from({length:12},(_,n)=>new V(.08*sin(n*.6),n*.115,0)));
- let steam=put(scene,new T.TubeGeometry(path,14,.031,5,false),new T.MeshBasicMaterial({transparent:true,color:0xffffff,opacity:.55,depthWrite:false}),3.25+.46*j,4.84,2.42);
+ let steam=put(scene,new T.TubeGeometry(path,14,.031,5,false),new T.MeshBasicMaterial({transparent:true,color:0xffffff,opacity:.55,depthWrite:false}),3.18+.67*j,5.18,1.2);
  steam.castShadow=false;wisps.push(steam)
 }
 for(let i=-6;i<=6;i++){
@@ -458,11 +337,13 @@ fixed.updateMatrixWorld(true);
 const batches=new Map();
 fixed.traverse(o=>{if(!o.isMesh)return;let key=o.geometry.uuid;if(o.material.map||o.material.vertexColors||!o.material.isMeshStandardMaterial)return;
  let arr=batches.get(key)||[];arr.push(o);batches.set(key,arr)});
-const common=new T.MeshStandardMaterial({roughness:.84});
+const common=new T.MeshStandardMaterial({roughness:.52});
 for(let arr of batches.values()){
  // The final static batch below covers the less common shapes together.
  if(arr.length<10)continue;
- const m=new T.InstancedMesh(arr[0].geometry,common,arr.length);
+ const shape=arr[0].geometry;
+ const surface=shape===canopy||shape===beachStone?outdoorMaterial(shape===beachStone,currents):common;
+ const m=new T.InstancedMesh(shape,surface,arr.length);
  arr.forEach((o,i)=>{m.setMatrixAt(i,o.matrixWorld);m.setColorAt(i,o.material.color);o.removeFromParent()});
  m.castShadow=m.receiveShadow=true;scene.add(m)
 }
@@ -533,6 +414,7 @@ const labels=stage.querySelectorAll('.port-link');
 const windows=stage.querySelectorAll('.glass');
 const hits=stage.querySelectorAll('.store-hit'),boat=stage.querySelectorAll('.boat-hit')[0];
 const point=new V();
+const roofMotion=finishRoofs(kit,displays,labels,hits,mediaEvents.signal,textures);
 const guide=stage.querySelector('.ferry-link');
 // Project a local cuboid into stage coordinates. The bounds follow the
 // camera, including device rotation, without reading DOM layout each frame.
@@ -566,12 +448,12 @@ function placeHit(anchor,mesh,x0,y0,z0,x1,y1,z1){
 const configs=[];
 const letters=[...stage.querySelectorAll('.story-letter')];
 const pad=(v,a,b)=>Math.min(b,Math.max(a,v));
-let portrait,offshore;
+let portrait,offshore,jetArea;
 const notice=stage.querySelector('.seller-strip');
 function size(){
  w=el.clientWidth;h=el.clientHeight;
  portrait=w/h<=1.04;small=(w<760||portrait)&&!(h<=510&&w>h);
- gl.setPixelRatio(Math.min(window.devicePixelRatio||1,small?2:1.8,Math.sqrt(2450000/(w*h))));
+ gl.setPixelRatio(Math.min(window.devicePixelRatio||1,small?2.55:2,Math.sqrt(3550000/(w*h))));
  gl.setSize(w,h,false);
  camera.aspect=aspect.value=w/h;
  let ratio=w/h;
@@ -585,7 +467,9 @@ function size(){
  const anchor=small?.5:.538;
  const lens=2*Math.tan(19*PI/180);
  const altitude=small?.605:.38;
- const base=small?.582:short?.538:.58;
+ // Leave a band of visible water on compact, tall phones too.
+ const narrow=small&&ratio>.505&&ratio<.646&&h>=550;
+ const base=small?(narrow?(h<610?.531:.552):.582):short?.538:.58;
  const minimum=small?(h<530?.553:.531):short?(h<=350?.454:.492):.529;
  let tilt=altitude;
  fit=Math.max(small?43.3:35.9,(small?47.5:55)/ratio);
@@ -603,6 +487,13 @@ function size(){
    }
  }
  centerY=Math.max(minimum,Math.min(base,edge-front(tilt)));
+ // Invert the camera projection at the upper edge of the playback
+ // controls. The boat keeps a clear margin even when the footer wraps.
+ const dock=stage.querySelector('.tour-bottom');
+ const edgeY=dock?dock.offsetTop-12:h*edge;
+ const near=(edgeY/h-centerY)*lens;
+ const limit=.35+(near*(fit+2.08*sin(tilt))-2.08*cos(tilt))/(sin(tilt)+near*cos(tilt));
+ jetArea=sailingArea(ratio,small,limit);
  // A ferry may pivot in either direction. Allow for hull width, flag,
  // depth foreshortening and camera parallax along the offshore edge.
  offshore=Math.max(-18.7,1.95-(anchor-.015)*lens*ratio*(fit-10.7*cos(tilt)));
@@ -617,13 +508,13 @@ function size(){
    const bottom=small ? (letter.offsetTop-15) : Math.min(h*.884,h-68);
    const free=Math.max(125,bottom-top);
    const maxWidth=small?w*.806:Math.min(w*.426,(w-letter.offsetLeft-letter.offsetWidth)*.78);
-   const scale=Math.max(1,Math.min(maxWidth/screenW,free/5.03));
+   const scale=Math.max(1,Math.min(maxWidth/screenW,free/(i===3?7.71:7.15)));
    const yaw=front.rotation.y;
    const center=small?.5:pad((w+letter.offsetLeft+letter.offsetWidth)/2/w,.69,.733);
-   const height=small?(top+free*.495)/h:(top+free*.499)/h;
+   const height=(top+free*(i===3?.615:.587))/h;
    // A longer lens reduces perspective expansion on the road. Both the
    // shop and its small foreground host can now fit a portrait viewport.
-   configs[i+1]=[point.x,point.y,point.z,h/(2*scale*Math.tan(12*PI/180)),yaw,.213,center,height]
+   configs[i+1]=[point.x,point.y+.15,point.z,h/(2*scale*Math.tan(12*PI/180)),yaw,.213,center,height]
  }
  invalid=true
 }
@@ -649,6 +540,7 @@ function frame(p,t,px=0,py=0,force=false,intent=p,shade=T.MathUtils.smootherstep
  camera.setViewOffset(w,h,w*(.5-X),h*(.5-Y),w,h);
  camera.updateMatrixWorld();
  sky.position.copy(camera.position);
+ roofMotion(t,p);
  time.value=t;distant.value=d;height.value=canvas.height;horizon.value=mix(small?.365:.35,.26,T.MathUtils.smoothstep(p,.08,.89));
  evening.value=shade;
  aerostat.visible=p<.71;
@@ -669,8 +561,8 @@ function frame(p,t,px=0,py=0,force=false,intent=p,shade=T.MathUtils.smootherstep
  }
  for(const [i,v] of wisps.entries()){
   let k=(t*.44+i*.32)%1;
-  v.position.y=4.78+k*.97;v.rotation.z=.11*sin(t*2+i);
-  v.scale.y=.58+k*.41;v.material.opacity=.66*sin(PI*k);v.visible=p>2.4&&p<3.62
+  v.position.y=5.25+k*.98;v.rotation.z=.11*sin(t*2+i);
+  v.scale.y=.58+k*.41;v.material.opacity=(p<.5?.4:.61)*sin(PI*k);v.visible=p<.5||p>2.4&&p<3.62
  }
  light.color.setRGB(1,.89-.35*evening.value,.735-.41*evening.value);
  scene.fog.color.setRGB(.504+.445*shade,.807-.378*shade,.951-.607*shade);
@@ -701,6 +593,7 @@ function frame(p,t,px=0,py=0,force=false,intent=p,shade=T.MathUtils.smootherstep
  ferry.rotation.z=.035*sin(t*1.76);
  hull.value.set(ferry.position.x,ferry.position.z,cos(ferry.rotation.y),sin(ferry.rotation.y));
  wakeForce.value=speed;
+ sprint(t,p,jetArea);
  dolphin.root.visible=p<.82;
  if(dolphin.root.visible){dolphin.root.scale.setScalar((small?1.46:1.2)*(1-T.MathUtils.smoothstep(p,.13,.82)));dolphin.jump(t)}
  for(let j=0;j<cars.length;j++){
@@ -734,8 +627,8 @@ function frame(p,t,px=0,py=0,force=false,intent=p,shade=T.MathUtils.smootherstep
     stop,delta,Math.abs(intent-stop),turn,gaze);
  if(p<.5)placeHit(boat,ferry,-1.66,-.05,-.64,1.66,2.46,.64);
  if(project&&p<.5)for(let [i,[x,z]]of stops.entries()){
-   placeHit(hits[i],fronts[i],-2.29,.07,1.12,2.29,3.47,1.76);
-   point.set(x,[5.65,6.17,6.26,6.91][i],z).project(camera);
+   placeHit(hits[i],fronts[i],-2.29,.07,.1,2.29,5.38,1.76);
+   point.set(x,[6.26,6.52,6.65,7.24][i],z).project(camera);
    labels[i].style.left=((point.x*.5+.5)*100).toFixed(3)+'%';
    labels[i].style.top=((.5-point.y*.5)*100).toFixed(3)+'%';
  }

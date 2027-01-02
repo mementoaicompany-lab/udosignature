@@ -20,7 +20,7 @@ for route,m in meta.items():
  check(len(re.findall(r'<h1(?:\s[^>]*)?>',s))==1,route+': H1')
  if not redirect:
   check('https://pf.kakao.com/' not in s and '가맹점 지원' not in s,route+': obsolete contact action')
-  check('class="action join-link" href="/about/#join"' in s and '문의하기' in s,route+': missing help link')
+  check('class="action join-link" href="/about/#join"' in s and '제휴문의</a>' in s.split('</header>',1)[0],route+': missing partnership link')
   check('mailto:'+C['operator']['email'] in s and 'tel:'+C['operator']['phone'].replace('-','') in s,route+': missing customer service')
  check('{{' not in s,route+': unresolved template');check(len(p.ids)==len(set(p.ids)),route+': duplicate ID')
  titles.append(re.search(r'<title>(.*?)</title>',s).group(1))

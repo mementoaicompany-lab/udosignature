@@ -2,37 +2,73 @@
 .opening .seller-strip{
   z-index:4;pointer-events:auto;display:grid;gap:1px;justify-items:center;
   padding:6px max(8px,env(safe-area-inset-left)) calc(6px + env(safe-area-inset-bottom));
-  background:linear-gradient(180deg,#f2ffffed,#f7fffffa);border-top:1px solid #ffffffad;
+  background:transparent;isolation:isolate;
   font:500 clamp(12px,.87vw,15px)/1.5 IslandText,sans-serif;letter-spacing:-.016em;
-  color:#214c67;text-wrap:wrap
+  color:#164c62;text-wrap:wrap
 }
-.legal-line,.seller-strip nav,.identity nav,.guide-links{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:0 1em}
-.legal-line a{color:var(--depth);text-decoration-thickness:1px;text-underline-offset:.19em}
-.seller-strip nav a,.seller-notice,.identity nav{font-weight:800}
-.seller-notice{color:var(--depth);letter-spacing:-.025em}
-.opening .seller-strip b{display:inline;margin-right:.3em}
+.legal-line,.seller-strip nav,.guide-links{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:0 1em}
+.legal-line a{color:inherit;text-decoration-thickness:1px;text-underline-offset:.19em}
+.seller-strip nav a{font-weight:500}
+.seller-strip nav .privacy-link{font-weight:800;text-decoration-thickness:1.5px}
+.seller-strip .open-info{display:none}
+/* Keep the operator and seller visible on the water, even before interaction. */
+.opening .seller-strip::before{
+  content:"";position:absolute;inset:-18px 0 0;pointer-events:none;z-index:-1;
+  background:linear-gradient(to bottom,transparent,#a1eff4bf 20px,#b4f4f7d9)
+}
+.seller-disclosure{border:0;max-width:100%}
+.dalkom-notice{text-align:center;text-wrap:balance;word-break:keep-all;overflow-wrap:anywhere}
+.seller-disclosure:not([open]) .seller-sheet{display:none}
+.seller-notice{justify-content:center;gap:4px;padding:0;letter-spacing:-.025em;font:inherit;text-wrap:balance}
+.seller-notice::after{display:none}
+.seller-notice svg{flex:none}
+.seller-disclosure[open] .seller-notice svg{transform:rotate(180deg)}
+.opening:has(.seller-disclosure[open]){z-index:6}
+.opening .seller-strip:has(.seller-disclosure[open])::before{
+  background:linear-gradient(to bottom,transparent,#e9fafa 18px,#e9fafa)
+}
+.seller-sheet{
+  position:absolute;bottom:calc(100% - 1px);left:50%;transform:translateX(-50%);
+  width:min(360px,100% - 24px);max-height:calc(100svh - var(--strip-height,100px) - 12px);
+  overflow:auto;overscroll-behavior:contain;border-radius:20px 20px 0 0;padding:0 16px;
+  color:#103c64;background:#e9fafa;box-shadow:0 -6px 20px #033c6417;
+  font-size:14px;line-height:1.5
+}
+.seller-sheet h2,.seller-sheet div{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:0 16px}
+.seller-sheet h2{font-size:15px;letter-spacing:-.025em;padding-top:4px}
+.seller-sheet .help-phone{display:inline-flex;align-items:center;gap:5px;font-size:16px;text-decoration:none;padding:10px 0}
+.seller-sheet .help-phone svg{width:17px;height:17px}
+.seller-sheet div{border-top:1px solid #bedee6}
+.seller-sheet div a{padding:10px 0}
+.seller-strip :is(a,summary):hover{color:#002c62}
+@media(prefers-reduced-motion:no-preference){
+  .seller-disclosure[open] .seller-sheet{animation:help-rise .16s ease-out}
+  @keyframes help-rise{from{opacity:0;transform:translate(-50%,5px)}}
+}
+@media screen and (max-width:980px) and (any-pointer:coarse){
+  .legal-line .business-detail,.seller-sheet .full-info{display:none}
+  .seller-strip .open-info{display:inline}
+}
 @media(max-width:1110px){.legal-line,.seller-strip nav{column-gap:.65em}}
 @media(max-width:980px){
-  .legal-line .business-detail{display:none}
   .tour .opening .seller-strip{padding-block:4px calc(4px + env(safe-area-inset-bottom));line-height:1.4}
   .seller-strip .host{display:block}
 }
 @media(max-width:715px){
-  .legal-line .business-detail{display:none}
   .seller-strip .role-line{flex-direction:column;row-gap:1px}
   .seller-strip .legal-line{column-gap:.72em}
   .seller-strip .legal-line nav{column-gap:1.2em}
   .legal-line .host{display:inline}
-  .seller-strip .seller-notice{text-wrap:balance}
+  .seller-strip .seller-notice{text-wrap:balance;letter-spacing:-.043em}
 }
 @media(max-width:410px){
   .seller-strip .legal-line{column-gap:.48em}
+  .seller-sheet h2{column-gap:10px}
   .seller-strip .legal-line nav{column-gap:.78em}
 }
 @media(max-height:510px) and (orientation:landscape){
   .tour .opening .seller-strip{line-height:1.32;gap:0}
   .seller-strip .role-line{flex-direction:row}
-  .legal-line .business-detail{display:none}
   .seller-strip .legal-line,.seller-strip .legal-line nav{column-gap:.7em}
 }
 @media print{.opening .seller-strip{position:static}}
@@ -71,18 +107,17 @@ html:has(.sun-card[open]){overflow:hidden}
 .sun-card h2,.story-letter h2{font-family:Manrope,IslandText,sans-serif;font-weight:800;line-height:1.2;letter-spacing:-.036em}
 .sun-card h2{font-size:clamp(26px,6vw,34px);text-wrap:balance}
 .sun-card p,.join-card p{font-size:clamp(15px,3.8vw,16px);line-height:1.63;letter-spacing:-.02em}
-.guide-links,.identity nav{justify-content:flex-start;gap:8px 16px}
+.guide-links{justify-content:flex-start;gap:8px 16px}
 .guide-links{margin:19px 0 0}
 .guide-links a{display:inline-flex;align-items:center;gap:3px;color:#084787;font-weight:800;font-size:15px;text-decoration:none}
 .guide-links svg{width:16px}
 .guide-links a:hover{text-decoration:underline}
-.identity{border-top:1px dashed #92b9d4;margin-top:19px;padding-top:19px}
-.identity h3{font:800 17px/1.4 IslandText,sans-serif}
-.identity p,.identity nav,.join-info .contact-note{font-size:14px;color:#315776}
-.identity .visitor-count{margin-top:14px;font-size:13px}
-.identity nav a,.identity p a,.join-info .contact-note a{color:#0b3e74;text-underline-offset:.22em}
+#signature-intro .visitor-count{border-top:1px dashed #92b9d4;margin-top:18px;padding-top:14px;font-size:13px}
+.join-info .contact-note{font-size:14px;color:#315776}
+.join-info .contact-note a{color:#0b3e74;text-underline-offset:.22em}
 .join-card .join-actions a{flex:1;white-space:nowrap;padding-inline:4px}
 .join-card .join-info .contact-note{margin-bottom:0}
+.join-card .join-info .contact-note:last-child{padding-top:14px;margin-top:18px;border-top:1px dashed #92b9d4}
 .join-card h2{font-size:clamp(21px,5vw,28px)}
 @media(max-height:510px){.sun-card>img{height:100px}.sun-card h2{font-size:23px}}
 /* Ticket illustrations take the place of the printed barcode. */
@@ -170,4 +205,11 @@ html:has(.sun-card[open]){overflow:hidden}
   .tour.on .story-letter .blurb{font-size:13px;line-height:1.3;margin-top:4px}
   .tour.on .story-letter .offer-line{font-size:15px;line-height:1.24}
   .tour.on .story-letter .story-links .coming{gap:6px;padding:5px 5px 5px 10px;font-size:13px;white-space:nowrap}
+}
+
+/* Narrow landscape phones have only a few pixels between the park and the header. */
+@media (orientation:landscape) and (max-height:350px){
+  [data-route=""] .mast:not(.is-open) .mast-bar{min-height:44px}
+  [data-route=""] .mast:not(.is-open) .join-link.action{min-height:36px;padding-block:6px}
+  .tour .port-link.port-4{--drop:6px}
 }
