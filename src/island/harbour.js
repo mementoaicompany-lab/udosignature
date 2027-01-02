@@ -2,105 +2,229 @@
 // The boat faces +X to match the wake and the guide's projection.
 import * as T from 'three';
 
-const ivory='#fff7dc',white='#fffdf4',navy='#12325a',blue='#14589e',coral='#ef4027',
-      amber='#ffa628',brass='#ffca61',dark='#162b44',sea='#23517c';
+const ivory='#fff7dc',white='#fffdf4',navy='#12325a',coral='#ef4027',
+      amber='#ffa628',brass='#ffca61',dark='#162b44';
 const {sin,cos,PI}=Math;
 
-// Cross sections of the hull. The stern is broad, the bow tapers and
-// sweeps upwards. Rounded gunwales are parallel to the hull at every rib.
-function hull(rows){
- const n=40,p=[],idx=[];
- for(const [y,w,d,sheer] of rows){
-   for(let j=0;j<n;j++){
-     const a=2*PI*j/n,u=cos(a),v=sin(a);
-     const x=Math.sign(u)*Math.abs(u)**.76;
-     const z=Math.sign(v)*Math.abs(v)**.65*(1-.35*Math.max(0,x)**3);
-     p.push(x*w,y+sheer*(.18*x*x+.82*Math.max(0,x)**4),d*z);
-     if(p.length<=3*n)continue;
-     const i=p.length/3-1,k=j===n-1?i-n+1:i+1;
-     idx.push(i-n,i,k,k,k-n,i-n)
+// 우도사랑 5호. The high cutaway bow is a pair of cheeks, with a real
+// gap between them for a hinged car ramp. The stern stays nearly square.
+function plating(rows){
+ const points=[],idx=[],n=24;
+ for(const [y,a,b,d] of rows){
+   for(let corner=0;corner<4;corner++){
+     const rx=corner===0||corner===3?b-.14:a+.14;
+     const rz=corner<2?d-.14:.14-d;
+     for(let j=0;j<6;j++){
+       const t=PI*.5*(corner+j/5),i=points.length/3;
+       points.push(rx+.14*cos(t),y,rz+.14*sin(t));
+       if(i<n)continue;
+       const k=(i+1)%n?i+1:i+1-n;
+       idx.push(i-n,i,k,k,k-n,i-n)
+     }
    }
  }
- const mesh=new T.BufferGeometry();
- mesh.setAttribute('position',new T.Float32BufferAttribute(p,3));
- mesh.setIndex(idx);
- mesh.computeVertexNormals();
- return mesh
+ const shape=new T.BufferGeometry();
+ shape.setAttribute('position',new T.Float32BufferAttribute(points,3));
+ shape.setIndex(idx);shape.computeVertexNormals();
+ return shape
 }
 
-function passengerBoat({group,put,geo,box,cyl,torus,bar,pack},scene){
- const ferry=group(scene,0,0,0,.87);
- const sphere=geo('port-round',()=>new T.SphereGeometry(1,10,7));
- const oval=(...a)=>put(ferry,sphere,a.pop(),...a);
- const skin=(c,...rows)=>put(ferry,hull(rows),c,0,0,0);
- skin(navy,[-.17,1.01,.39,0],[-.04,1.32,.54,0],[.11,1.442,.589,.017]);
- skin(blue,[.101,1.44,.587,.016],[.26,1.51,.64,.036],[.56,1.592,.676,.088]);
- skin(amber,[.48,1.585,.673,.08],[.545,1.6,.68,.088]);
- skin(white,[.538,1.586,.673,.088],[.565,1.62,.701,.092],[.61,1.641,.725,.105],
-      [.668,1.635,.72,.11],[.698,1.6,.675,.11],[.706,1.537,.638,.114]);
- skin('#eaaa69',[.704,1.544,.644,.115],[.702,1.38,.586,.052],[.702,0,0,0]);
- // Two decks with a recessed window band and a soft, overhanging cap.
- box(ferry,-.182,.82,0,2.208,.322,1.163,ivory,.125);
- box(ferry,-.19,1.086,0,2.143,.38,1.115,navy,.112);
- box(ferry,-.193,1.294,0,2.245,.154,1.217,white,.074);
- box(ferry,-.19,1.377,0,2.293,.118,1.252,blue,.058);
- box(ferry,-.258,1.437,0,2.046,.045,1.029,'#3473b3',.021);
- for(const side of [-1,1]){
-   for(let j=0;j<5;j++){
-     const x=-.981+j*.399;
-     box(ferry,x,1.082,side*.538,.306,.266,.073,'#438dbf',.035);
-     box(ferry,x,1.158,side*.572,.279,.081,.014,'#77cbec',.006);
-     box(ferry,x+.114,1.1,side*.582,.033,.18,.01,'#ccefff').rotation.z=-.25;
-     if(j<4)box(ferry,x+.202,1.091,side*.56,.064,.357,.066,white,.021)
-   }
-   box(ferry,.87,1.09,side*.249,.054,.265,.355,'#529bc5',.024);
-   box(ferry,.899,1.168,side*.249,.01,.06,.32,'#a6e4ff');
-   // Side-mounted ring and short bow rail with polished posts.
-   torus(ferry,-.945,.752,side*.709,.19,.065,coral);
-   for(let j=0;j<4;j++){
-     const a=(j+.5)*PI/2;
-     put(ferry,geo('rescue-stripe',()=>new T.TorusGeometry(.19,.069,7,3,.38)),
-       white,-.945,.752,side*.709).rotation.z=a-.19
-   }
-   const posts=[[.86,.73,side*.528],[1.24,.751,side*.412],[1.515,.79,0]];
-   for(let j=0;j<3;j++){
-     const [x,y,z]=posts[j];
-     if(j!==2||side>0)cyl(ferry,x,y+.102,z,.025,.258,white);
-     if(j)bar(ferry,[x,y+.233,z],posts[j-1].map((a,d)=>d===1?a+.233:a),.032,brass)
-   }
-   // A small smiling face on both sides stays visible during the pivot.
-   for(const [x,z] of [[.196,.655],[.655,.61]]){
-     oval(x,.316,z*side,.072,.09,.047,'#0c2343');
-     oval(x-.02,.354,(z+.042)*side,.024,.026,.013,white)
-   }
-   oval(.021,.247,side*.64,.096,.047,.022,'#ff8794');
-   oval(.821,.247,side*.574,.085,.042,.026,'#ff8794').rotation.y=side*.27;
-   const smile=put(ferry,geo('boat-smile',()=>new T.TorusGeometry(.079,.021,5,10,.84*PI)),
-     '#101c36',.425,.293,side*.648);
-   smile.rotation.order='YXZ';smile.rotation.y=side*.087;smile.rotation.z=1.08*PI;
- }
- // Capped funnel, forward bridge and mast with a swept pennant.
- cyl(ferry,-.764,1.48,0,.334,.104,navy,.289,20);
- cyl(ferry,-.764,1.752,0,.267,.515,coral,.236,20);
- cyl(ferry,-.764,1.807,0,.254,.1,white,.245,20);
- cyl(ferry,-.764,2.027,0,.269,.148,navy,.274,20);
- torus(ferry,-.764,2.101,0,.212,.052,navy,true);
- cyl(ferry,-.764,2.101,0,.179,.011,'#111e2d',.179,20);
- box(ferry,.357,1.594,0,.773,.326,.834,white,.113);
- box(ferry,.397,1.666,0,.678,.205,.864,sea,.075);
- box(ferry,.378,1.777,0,.86,.105,.972,coral,.052);
+// Both outward faces share one transparent name decal. Winding and text
+// direction reverse together as the ferry turns in front of the landing.
+function nameplate(boat){
+ const can=document.createElement('canvas');
+ can.width=512;can.height=96;
+ const ctx=can.getContext('2d');
+ ctx.font='900 83px UdoRound, IslandText, system-ui, sans-serif';
+ ctx.textBaseline='middle';ctx.textAlign='center';
+ ctx.fillStyle='#112453';ctx.fillText('우도사랑 5호',256,46,490);
+ const map=new T.CanvasTexture(can);map.colorSpace=T.SRGBColorSpace;map.anisotropy=4;
+ const shape=new T.BufferGeometry();
+ const pts=[],UV=[],idx=[];
  for(const s of [-1,1]){
-   box(ferry,.459,1.681,.436*s,.284,.084,.011,'#7ac7ed');
-   oval(.393,1.848,.332*s,.068,.073,.068,s===1?coral:'#25af8d')
+   const i=pts.length/3;
+   for(const [u,v] of [[0,0],[1,0],[1,1],[0,1]]){
+     pts.push(.185+(u-.5)*1.52*s,.595+(v-.5)*.274,.613*s);
+     UV.push(u,v)
+   }
+   idx.push(i,i+1,i+2,i,i+2,i+3)
  }
- cyl(ferry,.211,2.106,0,.025,.615,navy);
- oval(.211,2.406,0,.057,.057,.057,brass);
- const flag=new T.Shape();
- flag.moveTo(.204,2.357);flag.bezierCurveTo(-.01,2.405,-.254,2.267,-.411,2.333);
- flag.lineTo(-.33,2.172);flag.lineTo(-.437,2.048);
- flag.bezierCurveTo(-.199,2.01,.006,2.137,.204,2.075);flag.closePath();
- put(ferry,new T.ExtrudeGeometry(flag,{depth:.026,curveSegments:6,bevelEnabled:false}),coral,0,0,-.013);
- pack(ferry);
+ shape.setAttribute('position',new T.Float32BufferAttribute(pts,3));
+ shape.setAttribute('uv',new T.Float32BufferAttribute(UV,2));shape.setIndex(idx);
+ boat.add(new T.Mesh(shape,new T.MeshBasicMaterial({map,transparent:true,depthWrite:false})))
+}
+
+function passengerBoat({group,put,geo,box,cyl,bar,pack},scene){
+ const ferry=group(scene);
+ const violet='#8b55d9',iris='#a276e5',ink='#152548',glass='#164377',teal='#009f9d';
+ const skin=(color,...rows)=>put(ferry,plating(rows),color,0,0,0);
+ const pane=(x,y,z,w,h,d)=>{
+   const side=d<w;
+   const paneShape=geo('porthole'+[w,h,d],()=>{
+     // Bevel the outline in the window plane rather than the depth.
+     const shape=new T.Shape();
+     const a=(side?w:d)/2,b=h/2,r=.035;
+     shape.moveTo(-a+r,-b);
+     shape.lineTo(a-r,-b);shape.quadraticCurveTo(a,-b,a,r-b);
+     shape.lineTo(a,b-r);shape.quadraticCurveTo(a,b,a-r,b);
+     shape.lineTo(r-a,b);shape.quadraticCurveTo(-a,b,-a,b-r);
+     shape.lineTo(-a,r-b);shape.quadraticCurveTo(-a,-b,r-a,-b);
+     const thick=side?d:w;
+     return new T.ExtrudeGeometry(shape,{depth:thick,bevelEnabled:false,curveSegments:3}).translate(0,0,-thick/2)
+   });
+   put(ferry,paneShape,glass,x,y,z).rotation.y=side?0:PI/2
+ };
+ const cuboid=(...args)=>box(ferry,...args);
+ const line=(a,b,r,c)=>bar(ferry,a,b,r,c,7);
+ const bead=(x,y,z,r,c)=>put(ferry,geo('ferry-bead',()=>new T.SphereGeometry(1,10,6)),c,x,y,z,r,r,r);
+ skin(ink,[-.19,-1.276,1.111,.47],[-.032,-1.453,1.266,.543],[.122,-1.502,1.371,.597]);
+ skin('#352364',[.059,-1.488,1.351,.588],[.115,-1.531,1.39,.617],[.144,-1.531,1.39,.617]);
+ skin(violet,[.144,-1.531,1.39,.617],[.167,-1.514,1.405,.611],[.29,-1.519,1.454,.615],[.437,-1.521,1.497,.611]);
+ skin(iris,[.418,-1.523,1.494,.613],[.442,-1.523,1.504,.613],[.457,-1.512,1.509,.609]);
+ skin(white,[.456,-1.512,1.509,.609],[.503,-1.52,1.541,.609],[.557,-1.5,1.547,.594],
+   [.578,-1.471,1.509,.565],[.578,-1.426,1.477,.516]);
+ cuboid(.01,.524,0,2.979,.106,1.087,teal,.042);
+ // Swept bulwarks, including the concave cutout ahead of the cabin.
+ const rim=new T.Shape();
+ rim.moveTo(-1.42,.475);rim.lineTo(1.4,.475);rim.lineTo(1.614,.858);
+ rim.quadraticCurveTo(1.632,.921,1.569,.921);rim.lineTo(1.139,.921);
+ rim.bezierCurveTo(1.029,.921,1.068,.775,.907,.775);
+ rim.lineTo(.17,.775);rim.bezierCurveTo(-.064,.775,-.068,.848,-.101,.908);
+ rim.lineTo(-.181,.894);rim.lineTo(-.181,.779);
+ rim.lineTo(-1.455,.779);rim.lineTo(-1.455,.523);rim.closePath();
+ const cheeks=new T.ExtrudeGeometry(rim,{depth:.049,bevelSize:.017,bevelThickness:.017,bevelSegments:2,curveSegments:5});
+ for(const s of [-1,1]){
+   put(ferry,cheeks,white,0,0,s*.565-.0245);
+   // Port and starboard anchor pockets and rubber fenders.
+   cuboid(1.261,.646,.613*s,.152,.163,.055,ink,.025).rotation.z=.739;
+   line([1.251,.646,.629*s],[1.251,.646,.677*s],.045,'#414660');
+   for(const x of [-1.268,-.856]){
+     put(ferry,geo('ferry-fender',()=>new T.TorusGeometry(.086,.048,6,16)),ink,x,.492,.632*s);
+     line([x,.602,.628*s],[x,.718,.608*s],.014,'#b5a698')
+   }
+   for(const z of [.112,.505])cuboid(.859,.578,s*z,1.219,.007,.022,'#fff5af');
+ }
+ // Two tiny cars on the green ramp deck, pointing into the bow gate.
+ for(const s of [-1,1]){
+   const z=s*.297,x=s<0 ? .526:.413,paint=s<0?'#f86836':'#ffba22';
+   cuboid(x,.635,z,.59,.081,.286,'#166673',.034);
+   cuboid(x,.691,z,.578,.138,.326,paint,.064);
+   cuboid(x-.029,.773,z,.345,.172,.28,glass,.083);
+   cuboid(x-.029,.846,z,.227,.051,.237,paint,.024);
+   cuboid(x+.28,.688,z,.026,.048,.239,white);
+   for(const d of [-1,1])for(const k of [-1,1])
+     line([x+d*.173,.629,z+k*.136],[x+d*.173,.629,z+k*.168],.059,ink)
+ }
+ // Forward lifting gantry with radiused shoulders, mooring winches,
+ // suspension lines and a partially raised, ribbed loading ramp.
+ const ramp=group(ferry,1.425,.562,0);ramp.rotation.z=1.252;
+ box(ramp,.245,0,0,.509,.064,.961,'#16455c',.027);
+ box(ramp,.243,-.031,0,.461,.024,.936,iris,.011);
+ for(let j=0;j<5;j++)box(ramp,.056+j*.09,.028,0,.061,.041,.919,'#31a88c');
+ for(let j=-2;j<=2;j++)box(ramp,.246,-.039,j*.203,.418,.038,.035,'#7753c4',.016);
+ box(ramp,.496,0,0,.067,.077,.961,amber,.03);
+ const frame=new T.CatmullRomCurve3([
+   [1.214,.866,-.533],[1.214,1.415,-.533],[1.214,1.558,-.482],[1.214,1.612,-.347],
+   [1.214,1.612,.347],[1.214,1.558,.482],[1.214,1.415,.533],[1.214,.866,.533]
+ ].map(v=>new T.Vector3(...v)));
+ put(ferry,new T.TubeGeometry(frame,23,.043,8,false),white,0,0,0);
+ cuboid(1.214,1.619,0,.129,.081,.769,white,.038);
+ cuboid(1.214,1.715,0,.024,.026,.755,white);
+ for(let j=-2;j<=2;j++)cuboid(1.214,1.671,j*.185,.024,.092,.021,white);
+ for(const s of [-1,1]){
+   line([1.213,1.526,s*.502],[1.592,1.014,s*.463],.011,ink);
+   line([1.213,1.47,s*.535],[.977,.794,s*.551],.012,navy);
+   cyl(ferry,1.095,.948,.54*s,.049,.102,teal);
+   for(const x of [1.317,1.496])cyl(ferry,x,.962,.547*s,.013,.112,white,.013,6);
+   line([1.22,1.009,.545*s],[1.524,1.009,.545*s],.015,white);
+ }
+ cyl(ferry,1.214,1.726,0,.023,.159,ink);
+ bead(1.214,1.815,0,.043,brass);
+ // Stacked passenger cabin, glass wheelhouse and a shorter aft sunshade.
+ const decks=[
+   {x:-.801,y:.929,w:1.414,d:1.169,count:5},
+   {x:-.527,y:1.424,w:.798,d:1.037,count:3}
+ ];
+ for(const {x,y,w,d,count} of decks){
+   const front=x+w/2;
+   cuboid(x,y+.036,0,w,.418,d,white,.079);
+   if(count===5){
+     cuboid(x,y-.165,0,w+.159,.089,1.283,white,.044);
+     cuboid(x,y-.113,0,w+.09,.029,1.24,'#9985cf')
+   }
+   for(const s of [-1,1]){
+     for(let k=0;k<count;k++){
+       const px=x+(k-(count-1)*.5)*(w-.092)/count;
+       pane(px,y+.075,.5*d*s,.211,.201,.066);
+       cuboid(px,y+.126,(d*.5+.038)*s,.148,.014,.012,'#91ccea')
+     }
+   }
+   for(let k=-2;k<=2;k++){
+     pane(front,y+.075,k*.181,.045,.187,.156);
+     cuboid(front+.026,y+.128,k*.181,.014,.014,.109,'#c7f0ff')
+   }
+ }
+ cuboid(-.793,.714,0,1.407,.338,1.025,ink,.068);
+ cuboid(-.757,1.197,0,1.682,.106,1.273,white,.052);
+ for(let i=-2;i<=2;i++){
+   pane(-1.516,.996,.199*i,.037,.184,.157);
+   cuboid(-1.538,1.037,.199*i,.014,.014,.117,'#91ccea')
+ }
+ cuboid(-1.511,1.406,0,.035,.027,1.219,white);
+ cuboid(-1.511,1.313,0,.035,.027,1.219,white);
+ for(const j of [-1,0,1])cuboid(-1.511,1.327,.304*j,.031,.17,.031,white);
+
+ cuboid(-.707,1.218,0,1.561,.058,1.298,'#9b7bd8',.027);
+ cuboid(-.518,1.633,0,.963,.116,1.173,iris,.056);
+ cuboid(-.521,1.685,0,.821,.021,1.008,'#b392e9',.01);
+ cuboid(-1.231,1.581,0,.536,.088,1.084,'#9464d7',.043);
+ for(const s of [-1,1]){
+   cyl(ferry,-1.41,1.367,s*.475,.023,.345,white);
+   // A wraparound guard rail and striped life rings.
+   for(const y of [1.313,1.406]){
+     cuboid(-.796,y,.607*s,1.452,.026,.033,white)
+   }
+   for(let j=0;j<=4;j++)cuboid(-1.506+j*.355,1.313,.599*s,.035,.199,.035,white);
+   for(const x of [-1.187,-.387]){
+     put(ferry,geo('ferry-ring',()=>new T.TorusGeometry(.101,.031,6,20)),coral,x,1.338,.638*s);
+     for(let k=0;k<4;k++){
+       put(ferry,geo('ferry-tape',()=>new T.TorusGeometry(.101,.034,5,2,.37)),white,x,1.338,.638*s)
+         .rotation.z=.59+k*PI*.5
+     }
+   }
+   cyl(ferry,-.257,1.695,s*.443,.043,.066,navy);
+   bead(-.257,1.742,s*.443,.043,s<0?coral:'#13db92')
+ }
+ for(const y of [1.313,1.406])cuboid(-.072,y,0,.035,.027,1.219,white);
+ for(const i of [-1,0,1])cuboid(-.072,1.327,.304*i,.031,.17,.031,white);
+ // Raked mast, radar and navigation lights keep a clear silhouette.
+ cyl(ferry,-.567,1.732,0,.111,.115,white,.086);
+ line([-.56,1.732,0],[-.68,2.17,0],.038,white);
+ line([-.666,2.121,0],[-.681,2.324,0],.016,navy);
+ line([-.676,2.163,0],[-.848,1.684,0],.009,'#4d5375');
+ bead(-.681,2.332,0,.038,coral);
+ line([-.618,1.928,-.207],[-.618,1.928,.207],.024,white);
+ cuboid(-.593,2.081,0,.195,.059,.09,white,.024);
+ cyl(ferry,-.54,2.115,0,.034,.055,amber);
+ cyl(ferry,-.379,1.777,0,.043,.133,white);
+ cuboid(-.379,1.861,0,.143,.101,.454,white,.049);
+ for(const s of [-1,1])line([-.379,1.861,.212*s],[-.379,1.861,.233*s],.031,'#94aabf');
+ // The ferry moves, so stationary shadows can't shade its windows.
+ // Tint glazing from marine blue up to sky blue and soften the keel.
+ const {position,color}=pack(ferry).geometry.attributes;
+ const paneColor=new T.Color(glass);
+ for(let i=0;i<position.count;i++){
+   const y=position.getY(i),x=position.getX(i);
+   if(y>.888&&Math.abs(color.getZ(i)-paneColor.b)<.00001&&Math.abs(color.getX(i)-paneColor.r)<.00001){
+     const k=T.MathUtils.smoothstep(y-(y>1.28?1.499:1.004),-.046,.076);
+     color.setXYZ(i,.008+.054*k,.027+.227*k,.078+.399*k)
+   }else{
+     const shade=y<.44 ? .51+.49*T.MathUtils.smoothstep(y,.08,.45)
+       :x<-.09&&y<1.23 ? .87+.13*cos(14*(y-.991)):1;
+     color.setXYZ(i,color.getX(i)*shade,color.getY(i)*shade,color.getZ(i)*shade)
+   }
+ }
+ if(typeof document!=='undefined')nameplate(ferry);
  return ferry
 }
 
@@ -171,7 +295,7 @@ export function buildHarbour(kit,fixed,scene,sign){
  }
  box(board,0,0,0,1.823,.53,.149,white,.074);
  sign(board,0,0,.078,1.712,.422,'하우목동항','#164883');
- // The static rig is batched by the main scene. Only the moving ferry
- // requires its own draw call.
+ // The fixed landing is batched by the main scene. The boat has one
+ // rigid coloured mesh and one shared decal for both sides.
  return passengerBoat(kit,scene)
 }

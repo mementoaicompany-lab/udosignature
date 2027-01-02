@@ -1,134 +1,199 @@
-// A stationary showpiece, separate from the much smaller road actors.
-// The local axle runs along Z. The two seats sit in tandem behind one fork.
+// 코코나라 파미 · one front wheel, two seats in line and a continuous cab shell.
+// X points forward. The centre of the front fork lies in the XY plane.
 export function createSouvenirCar(kit,parent) {
-  const {T,group,put,bar,cyl}=kit;
-  const car=group(parent,.055,0,-.028,1.52,-.43);
-  const pink='#ff6198', berry='#d83770', ivory='#fff6df';
-  const gold='#ffb414', navy='#1d3047', steel='#a9c9d6', rubber='#202437', rim='#f3ffff';
-  const orb=(root,x,y,z,w,h,d,color,n=10)=>put(root,new T.SphereGeometry(1,n,n/2),color,x,y,z,w,h,d);
-  const rail=(root,path,r,color,n=12,edges=6)=>{
-    const spline=new T.CatmullRomCurve3(path.map(p=>new T.Vector3(...p)));
-    put(root,new T.TubeGeometry(spline,n,r,edges,false),color,0,0,0);
-  };
-  function panel(z,depth,color,curve,edge=.014) {
-    const s=new T.Shape();
-    curve(s);s.closePath();
-    put(car,new T.ExtrudeGeometry(s,{depth,bevelSize:edge,bevelThickness:edge,
-      bevelSegments:2,curveSegments:4}),color,0,0,z-depth*.5);
+  const {T,group,put,box,bar,cyl,geo}=kit;
+  const car=group(parent,.022,0,-.046,1.515,-.553);
+  const pearl='#fffbee', pink='#ff81ae', rose='#dc4576', amber='#ffb20d';
+  const trim='#192438', tyre='#202333', metal='#c1d5e3', edge='#60768c', glass='#245479';
+  const {sin,cos,PI,abs}=Math;
+  const sphere=(g,x,y,z,a,b,c,col,n=10)=>put(g,geo('fami-sphere'+n,()=>new T.SphereGeometry(1,n,n*.5)),col,x,y,z,a,b,c);
+  const tube=(g,pts,r,col,n=12,s=6)=>put(g,new T.TubeGeometry(
+    new T.CatmullRomCurve3(pts.map(p=>new T.Vector3(...p))),n,r,s,false),col,0,0,0);
+  function profile(z,width,color,draw,r=.012) {
+    const shape=new T.Shape();draw(shape);shape.closePath();
+    put(car,new T.ExtrudeGeometry(shape,{depth:width,curveSegments:5,bevelEnabled:r>0,
+      bevelSize:r,bevelThickness:r,bevelSegments:2}),color,0,0,z-width*.5);
   }
-  // Span the cabin with a softly crowned surface. Small curved reflection
-  // bands use the exact same parameterisation as the tinted windshield.
-  function skin(point,color,rows=10,cols=10) {
-    const xyz=[],idx=[];
-    for(let j=0;j<=rows;j++)for(let i=0;i<=cols;i++){
-      xyz.push(...point(j/rows,2*i/cols-1));
-      if(j&&i){
-        const a=j*(cols+1)+i,b=a-cols-1;
-        idx.push(b-1,b,a,a,a-1,b-1);
+  function surface(f,col,m=10,n=12,reverse=false){
+    const pos=[],tri=[];
+    for(let j=0;j<=m;j++) for(let i=0;i<=n;i++){
+      pos.push(...f(j/m,2*i/n-1));
+      if(!i||!j)continue;
+      const a=j*(n+1)+i,b=a-n-1;
+      tri.push(b-1,b,a,a,a-1,b-1);
+    }
+    const g=new T.BufferGeometry();
+    g.setAttribute('position',new T.Float32BufferAttribute(pos,3));
+    g.setIndex(reverse?tri.reverse():tri);
+    g.computeVertexNormals();
+    put(car,g,col,0,0,0);
+  }
+  // Each transverse section joins the perimeter rail exactly. The crown
+  // deepens towards the windscreen. Glass, gaskets and paint share tangents.
+  const spline=rows=>new T.CatmullRomCurve3(rows.map(p=>new T.Vector3(...p)));
+  const side=spline([[-.78,.65],[-.862,1.017],[-.773,1.31],[-.625,1.464],
+    [-.411,1.505],[-.171,1.501],[.049,1.436],[.263,1.294],[.455,1.077],[.594,.856]]);
+  const crown=spline([[-.111,0],[-.109,.016],[-.087,.044],[-.035,.046],
+    [0,.045],[.011,.045],[.022,.056],[.076,.05],[.121,.032],[.151,.014]]);
+  const cab=(u,v,h=0)=>{
+    const p=side.getPoint(u),d=crown.getPoint(u),t=1-v*v;
+    return [p.x+d.x*(t+h),p.y+d.y*(t+h),.387*v];
+  };
+  const top=(from,to,color,m,n=14)=>surface((u,v)=>cab(from+(to-from)*u,v),color,m,n);
+  top(0,.096,pink,3);
+  top(.096,.265,glass,5);
+  top(.265,.611,pearl,12);
+  top(.611,.63,trim,2);
+  top(.63,.982,glass,13);
+  top(.982,1,trim,2);
+  surface((u,v)=>cab(1-u,v,-.25),trim,18,8);
+  // Soft sky gradient bands following the curved glass, plus a single wiper.
+  surface((u,v)=>cab(.630+u*(.118+.041*v),.986*v,.042),'#5695b8',5,14);
+  for(const [x,w,c] of [[.657,.044,'#a8dbee'],[.714,.01,'#d6f6ff']]){
+    surface((u,v)=>cab(x+u*w+v*.039,v*.745,.072),c,2,12)
+  }
+  tube(car,[-.8,-.41,0,.36,.54].map(v=>cab(.949+.009*v,v,.13)),.012,trim,10);
+  tube(car,[cab(.996,.53,.15),cab(.973,.26,.17),cab(.95,.02,.17)],.012,trim,6);
+  // A low dark roof vent and rolled pearl edges around the side opening.
+  const vent=group(car,-.173,1.544,0,1);
+  vent.rotation.z=-.095;
+  box(vent,0,0,0,.335,.042,.497,trim,.021);
+  box(vent,0,.021,0,.272,.017,.425,'#3c5168',.008);
+  const frame=[[-.78,.65],[-.862,1.017],[-.773,1.31],[-.625,1.464],
+    [-.411,1.505],[-.171,1.501],[.049,1.436],[.263,1.294],[.455,1.077],[.594,.856],
+    [.529,.683],[.345,.37],[.242,.258],[-.044,.246],[-.364,.27],[-.525,.333],
+    [-.668,.502],[-.78,.65]];
+  // Sill, rear apron and opening behind the front mudguard.
+  profile(0,.647,trim,p=>p.moveTo(-.89,.564).lineTo(-.84,.281).lineTo(-.509,.176)
+    .lineTo(.358,.176).lineTo(.54,.565).lineTo(.495,.77).lineTo(-.8,.815),.028);
+  profile(0,.647,pink,p=>p.moveTo(-.897,.77).quadraticCurveTo(-.939,.469,-.694,.391)
+    .lineTo(-.507,.287).lineTo(.28,.231).lineTo(.481,.633)
+    .lineTo(.491,.748).lineTo(-.7,.783),.038);
+  // A full-width fairing, rounded from the screen to the central wheel well.
+  const hood=(u,v,offset=0)=>{
+    const a=cab(1,v), round=1-v*v;
+    return [a[0]+(.118+.006*round)*(1.95*u-1.1*u*u)+offset,
+      a[1]-(.247+.034*round)*u,
+      (.387-.022*u*u)*v];
+  };
+  const apron=(u,v)=>{
+    const a=hood(1,v), cut=Math.max(0,1-(v/.62)**4);
+    return [a[0]-(.312+.018*(1-v*v))*u-.098*cut*Math.min(u*3,1),
+      a[1]-(a[1]-.202)*u,
+      (.365+.013*u)*v];
+  };
+  surface((u,v)=>hood(u,v),pink,14,20);
+  surface((u,v)=>apron(u,v*.485),trim,4,10);
+  for(const s of [-1,1]){
+    surface((u,v)=>apron(u,s*(.485+.515*(v+1)*.5)),pink,4,6,s<0);
+    const Z=.39*s;
+    const rail=frame.slice(0,-1).map(([x,y])=>new T.Vector3(x,y,Z));
+    put(car,new T.TubeGeometry(new T.CatmullRomCurve3(rail,true),70,.052,10,true),pearl,0,0,0);
+    // The same boundary samples close the cheek on either side of the fairing.
+    for(const lower of [false,true]){
+      surface((u,v)=>{
+        const a=lower?apron(u,s):hood(u,s),t=((v+1)*.5)**1.65;
+        const back=lower ? .455-.23*u : .573-.118*u;
+        return [a[0]+(back-a[0])*t,a[1],a[2]*(1-t)+s*(.393*t+.023*sin(t*PI))];
+      },pink,lower?4:14,6,s<0);
+    }
+    profile(s*.38,.041,pink,p=>p.moveTo(-.753,.873).lineTo(.527,.789).lineTo(.268,.322)
+      .quadraticCurveTo(.238,.293,.138,.298).lineTo(-.387,.329)
+      .quadraticCurveTo(-.56,.344,-.753,.873),.014);
+    profile(s*.409,.009,amber,p=>p.moveTo(-.746,.874).lineTo(.534,.803)
+      .lineTo(.449,.614).quadraticCurveTo(-.024,.689,-.624,.618),.012);
+    tube(car,[[-.755,.899,.389*s],[-.285,.87,.406*s],[.526,.826,.395*s]],.017,trim,8);
+    sphere(car,-.491,.757,s*.435,.093,.043,.014,trim);
+    sphere(car,-.501,.777,s*.444,.06,.007,.006,edge,8);
+    sphere(car,.281,.55,s*.425,.033,.033,.012,'#fd7920',8);
+    profile(s*.419,.004,pearl,p=>p.moveTo(-.496,.574).lineTo(.123,.387)
+      .quadraticCurveTo(.173,.361,.11,.36).lineTo(-.161,.401),0);
+    profile(s*.423,.003,'#913857',p=>p.moveTo(-.503,.574).lineTo(-.133,.431)
+      .lineTo(.028,.395).lineTo(-.198,.505),0);
+    // Short stalk mirrors facing aft. The front shell is glossy black.
+    bar(car,[.528,.804,.415*s],[.471,.872,.548*s],.025,trim);
+    sphere(car,.498,.903,s*.555,.082,.063,.124,trim,14);
+    sphere(car,.444,.903,s*.559,.041,.049,.095,'#819fb2');
+    sphere(car,-.917,.693,s*.28,.053,.06,.084,'#eb354e');
+  }
+  // Single clear wing-shaped light assembly. Build each optical layer over
+  // the same hood surface instead of using lights sticking out of the nose.
+  function lens(scale,out,col){
+    surface((u,v)=>{
+      const f=abs(v),a=.292-.183*f;
+      const b=f<.51 ? .966-.238*f : .515-.14*f;
+      return hood(.45+((a+(b-a)*u)-.45)*scale,.937*v*scale,out);
+    },col,5,24);
+  }
+  lens(1,.003,'#4d6075');
+  lens(.936,.006,metal);
+  lens(.81,.009,'#e0f4fb');
+  for(const s of [-1,1]){
+    // Two faceted reflectors behind a single, flush lens.
+    for(const [r,d,tint] of [[1,.013,'#f8db9b'],[.76,.017,'#ffffef']])
+      surface((u,v)=>hood(.55+.137*r*(u*2-1)*Math.sqrt(1-.98*v*v),s*(.21+r*v*.16),d),
+        tint,3,8,s<0);
+    for(let i=0;i<3;i++)sphere(car,...hood(.314-i*.024,s*(.55+i*.098),.009),.006,.009,.012,'#f3fcff',8);
+  }
+  sphere(car,...hood(.814,0,.009),.008,.023,.025,edge);
+  sphere(car,...hood(.814,0,.014),.007,.014,.017,'#ffefaa');
+  // Compact tandem seat, helmet liners, fringe, cheeks and gloved hands.
+  box(car,-.177,.806,0,1.196,.061,.748,trim,.028);
+  sphere(car,.407,.796,0,.111,.092,.315,trim);
+  bar(car,[.267,.836,0],[.226,.942,0],.029,trim);
+  bar(car,[.226,.942,-.229],[.226,.942,.229],.022,trim);
+  for(const [x,y,hat,shirt,hair] of [[-.06,1.074,pearl,'#18adaf','#51291a'],[-.499,1.13,'#ffe083','#ff5b4f','#542a22']]){
+    const g=group(car,x,y,0,1,-.77);
+    sphere(car,x-.195,.944,0,.071,.23,.228,trim);
+    sphere(car,x,.879,0,.148,.204,.22,shirt);
+    sphere(g,-.03,.036,0,.193,.202,.201,hat,16);
+    sphere(g,.027,.02,0,.172,.171,.178,hair,16);
+    sphere(g,.071,-.014,0,.156,.152,.167,'#ffc398',16);
+    for(const s of [-1,1]){
+      sphere(g,-.027,-.007,s*.168,.067,.081,.038,hat);
+      sphere(g,.205,.003,s*.069,.021,.034,.02,'#392334',10);
+      sphere(g,.222,.017,s*.067,.007,.009,.007,pearl,8);
+      sphere(g,.174,-.046,s*.114,.017,.017,.031,'#ff8074',10);
+      sphere(g,.073,.056,s*.145,.076,.052,.032,hair);
+    }
+    sphere(g,.153,.086,-.05,.045,.042,.1,hair);
+    sphere(g,.104,.13,0,.143,.026,.181,hat,16);
+    tube(g,[[.217,-.052,-.035],[.221,-.068,0],[.217,-.052,.035]],.008,'#68282a',6,5);
+  }
+  for(const s of [-1,1]){
+    bar(car,[-.055,.909,s*.159],[.198,.933,s*.168],.054,'#18adaf');
+    sphere(car,.213,.939,s*.168,.05,.044,.046,'#ffc298');
+  }
+  // Wheel guards cup the full width of each tyre with a turned edge.
+  for(const [x,z] of [[.788,0],[-.742,.406],[-.742,-.406]]){
+    const wheel=group(car,x,.238,z);
+    const ring=(r,t,d,c,n=24,m=7)=>put(wheel,new T.TorusGeometry(r,t,m,n),c,0,0,d);
+    const hub=(r,width,c)=>{cyl(wheel,0,0,0,r,width,c,r,24).rotation.x=PI/2};
+    ring(.168,.07,0,tyre,28,10);
+    hub(.144,.123,'#364459');
+    hub(.043,.172,metal);
+    for(const s of [-1,1]){
+      ring(.126,.013,s*.062,metal,24,5);
+      for(let i=0;i<6;i++){
+        const a=i*PI/3;
+        bar(wheel,[.034*cos(a),.034*sin(a),.068*s],
+          [.119*cos(a+.19),.119*sin(a+.19),.064*s],.011,metal,5);
+      }
+      sphere(wheel,0,0,.087*s,.024,.024,.009,trim,8);
+      if(!z){
+        bar(wheel,[-.141,.39,.094*s],[0,0,.094*s],.026,metal);
+        bar(wheel,[-.083,.23,.094*s],[0,0,.094*s],.032,pink);
+        bar(wheel,[-.057,.159,.121*s],[-.027,.072,.121*s],.013,'#ffad24');
       }
     }
-    const mesh=new T.BufferGeometry();
-    mesh.setAttribute('position',new T.Float32BufferAttribute(xyz,3));
-    mesh.setIndex(idx);mesh.computeVertexNormals();
-    put(car,mesh,color,0,0,0);
-  }
-  const roof=(u,v)=>{
-    const a=3.03-2.02*u;
-    return [-.218+(.63-.029*v*v)*Math.cos(a),.669+(.87-.058*v*v)*Math.sin(a),v*.366]
-  };
-  skin(roof,pink,15);
-  const screen=(u,v,d=0)=>{
-    const a=1.22-1.03*u;
-    return [-.212+(.945-.09*v*v+d)*Math.cos(a),.689+(.868-.04*v*v+d)*Math.sin(a),v*.365]
-  };
-  skin((u,v)=>{
-    const a=roof(.02+u*.29,v);
-    return [a[0]-.012,a[1],a[2]];
-  },'#417594',7);
-  skin(screen,'#327a9b',12);
-  skin((u,v)=>screen(.44*u,v,.006),'#64b4d2',6);
-  for(const [offset,width] of [[.14,.098],[.28,.025]])
-    skin((u,v)=>screen(offset+.099*v+u*width,v*.95,.011),'#c5eff4',2,12);
-  // Solid pink fairings follow the screen and round into the rear.
-  orb(car,.612,.686,0,.321,.24,.418,pink,16);
-  orb(car,-.662,.676,0,.207,.25,.387,pink,14);
-  panel(0,.643,navy,s=>s.moveTo(-.8,.7).lineTo(.6,.67).lineTo(.4,.222)
-    .quadraticCurveTo(.348,.173,.277,.173).lineTo(-.646,.2).lineTo(-.798,.39),.044);
-  panel(0,.7,pink,s=>s.moveTo(-.792,.754).lineTo(.586,.706).lineTo(.728,.592)
-    .quadraticCurveTo(.57,.513,.495,.283).lineTo(-.542,.274).lineTo(-.8,.48),.038);
-  // Fine eyebrow lamp and rounded smile grille.
-  for(const [x,y,w,h,d,c] of [[.849,.695,.082,.115,.329,berry],[.876,.711,.058,.085,.3,ivory],
-    [.928,.715,.03,.062,.114,'#fffad0'],[.906,.588,.022,.015,.14,navy]])
-    orb(car,x,y,0,w,h,d,c,12);
-  for(const side of [-1,1]){
-    const z=.394*side;
-    rail(car,[[-.728,.849,z*.925],[-.258,.84,z*.96],[.569,.8,z*.94]],.026,navy,6);
-    const points=[[.411,.329],[.586,.662],[.633,.843],[.483,1.111],[.223,1.338],
-      [-.139,1.44],[-.509,1.398],[-.729,1.203],[-.786,.884],[-.688,.567],[-.511,.327],[-.37,.253],[.241,.236],[.414,.323]];
-    orb(car,.411,.329,z,.062,.062,.062,ivory);rail(car,points.map(([x,y])=>[x,y,z]),.061,ivory,42,8);
-    panel(z,.03,pink,s=>s.moveTo(-.739,.849).lineTo(.601,.81).lineTo(.364,.348)
-      .quadraticCurveTo(.31,.257,.181,.266).lineTo(-.33,.286)
-      .quadraticCurveTo(-.574,.312,-.739,.849),.018);
-    panel(side*.415,.019,gold,s=>s.moveTo(-.713,.856).lineTo(.58,.803)
-      .lineTo(.517,.636).quadraticCurveTo(-.165,.731,-.628,.594));
-    orb(car,-.463,.754,side*.441,.097,.049,.024,navy);
-    orb(car,-.47,.774,side*.46,.058,.009,.006,steel,8);
-    orb(car,.305,.581,side*.435,.037,.037,.014,'#fb7523',8);
-    // Swept pair of side flashes, and an overhanging wing mirror.
-    panel(side*.43,.006,ivory,s=>s.moveTo(-.435,.559).lineTo(.202,.406)
-      .quadraticCurveTo(.13,.355,.072,.381).lineTo(-.38,.495),.003);
-    bar(car,[.51,.815,z],[.43,.916,side*.523],.021,navy);
-    orb(car,.435,.931,side*.523,.09,.068,.075,navy,12);
-    orb(car,.412,.943,side*.587,.064,.045,.018,'#9cdce7');
-    orb(car,.39,.959,side*.6,.028,.01,.007,rim,8);
-    orb(car,-.823,.611,side*.249,.058,.07,.108,'#ff3f45');
-    orb(car,.89,.711,side*.192,.051,.058,.061,'#ffd961');
-  }
-  orb(car,.356,.806,0,.104,.11,.328,navy);
-  orb(car,-.194,.787,0,.562,.043,.344,navy);
-  // Little open-faced helmets, tinted cheek dots and two-tone jerseys.
-  for(const [x,y,hat,shirt] of [[-.002,1.022,ivory,'#26bcc6'],[-.43,1.064,'#ffe170','#fc6769']]){
-    const seated=group(car,x,y,0,1,-.72);
-    orb(car,x-.176,.91,0,.084,.201,.236,navy);
-    orb(car,x,.853,0,.157,.167,.215,shirt);
-    orb(seated,-.023,.053,0,.201,.196,.207,hat,14);
-    orb(seated,.058,.008,0,.161,.152,.174,'#ffbf94',14);
-    orb(seated,.149,.126,0,.12,.03,.185,hat);
-    for(const side of [-1,1]){
-      orb(seated,-.021,.017,side*.18,.067,.077,.029,hat);
-      orb(seated,.198,.023,side*.071,.02,.034,.018,navy,8);
-      orb(seated,.172,-.026,side*.106,.018,.02,.034,'#ff746d',8);
-    }
-    rail(seated,[[.206,-.033,-.036],[.207,-.049,0],[.206,-.033,.036]],.009,navy,5,5);
-  }
-  for(const sign of [-1,1]){
-    const p=sign*.138;
-    bar(car,[.023,.88,p],[.22,.912,p],.049,'#26bcc6');
-    orb(car,.218,.907,p,.052,.049,.055,'#ffbf94');
-  }
-  for(const [x,z] of [[.768,0],[-.734,.396],[-.734,-.396]]){
-    const wheel=group(car,x,.252,z);
-    const ring=(r,t,d,c,n=24,m=8)=>put(wheel,new T.TorusGeometry(r,t,m,n),c,0,0,d);
-    const hub=(r,width,c)=>{cyl(wheel,0,0,0,r,width,c,r,20).rotation.x=Math.PI/2};
-    ring(.188,.064,0,rubber,24,10);
-    hub(.164,.119,'#435674');
-    hub(.049,.17,gold);
-    for(const side of [-1,1]){
-      ring(.144,.015,side*.062,steel,20,5);
-      for(let i=0;i<5;i++){
-        const a=i*Math.PI*.4;
-        bar(wheel,[.036*Math.cos(a),.036*Math.sin(a),.068*side],
-          [.135*Math.cos(a+.26),.135*Math.sin(a+.26),.064*side],.013,ivory,5);
-      }
-      if(!z)bar(wheel,[-.131,.343,.093*side],[0,0,.093*side],.028,steel);
-    }
-    if(z)orb(wheel,-.012,.118,-Math.sign(z)*.109,.279,.18,.135,navy);
-    const guard=z?navy:pink;
+    const guard=z?trim:pink;
     const arch=(u,v)=>{
-      const a=(z?2.35:2.93)-u*(z?2.04:2.63),r=.316-.023*v*v;
-      return [x+r*Math.cos(a),.252+r*Math.sin(a),z+v*.104]
+      const a=(z?2.932:2.418)-u*(z?2.44:1.83),r=.303-.039*v*v;
+      return [x+r*cos(a),.238+r*sin(a),z+v*.116]
     };
-    skin(arch,guard,15,6);
-    for(const side of [-1,1])rail(car,Array.from({length:9},(_,i)=>arch(i/8,side)),.019,guard,14);
+    surface(arch,guard,17,10);
+    surface(arch,z?tyre:rose,12,6,true);
+    for(const s of [-1,1])tube(car,Array.from({length:10},(_,i)=>arch(i/9,s)),.014,guard,15);
+    for(const t of [0,1])tube(car,[-1,-.5,0,.5,1].map(v=>arch(t,v)),.013,guard,6);
   }
 }
