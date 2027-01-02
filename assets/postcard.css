@@ -6,7 +6,7 @@
   font:500 clamp(12px,.87vw,15px)/1.5 IslandText,sans-serif;letter-spacing:-.016em;
   color:#164c62;text-wrap:wrap
 }
-.legal-line,.seller-strip nav,.guide-links{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:0 1em}
+.legal-line,.seller-strip nav{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:0 1em}
 .legal-line a{color:inherit;text-decoration-thickness:1px;text-underline-offset:.19em}
 .seller-strip nav a{font-weight:500}
 .seller-strip nav .privacy-link{font-weight:800;text-decoration-thickness:1.5px}
@@ -106,12 +106,7 @@ html:has(.sun-card[open]){overflow:hidden}
 .sun-card h2,.story-letter h2{font-family:Manrope,IslandText,sans-serif;font-weight:800;line-height:1.2;letter-spacing:-.036em}
 .sun-card h2{font-size:clamp(26px,6vw,34px);text-wrap:balance}
 .sun-card p,.join-card p{font-size:clamp(15px,3.8vw,16px);line-height:1.63;letter-spacing:-.02em}
-.guide-links{justify-content:flex-start;gap:8px 16px}
-.guide-links{margin:19px 0 0}
-.guide-links a{display:inline-flex;align-items:center;gap:3px;color:#084787;font-weight:800;font-size:15px;text-decoration:none}
-.guide-links svg{width:16px}
-.guide-links a:hover{text-decoration:underline}
-#signature-intro .visitor-count{border-top:1px dashed #92b9d4;margin-top:18px;padding-top:14px;font-size:13px}
+#signature-intro .visitor-count{border-top:1px dashed #92b9d4;margin-top:14px;padding-top:10px;font-size:13px}
 .join-info .contact-note{font-size:14px;color:#315776}
 .join-info .contact-note a{color:#0b3e74;text-underline-offset:.22em}
 .join-card .join-actions a{flex:1;white-space:nowrap;padding-inline:4px}
