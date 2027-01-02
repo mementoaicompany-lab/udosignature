@@ -6,6 +6,8 @@ import voyage
 import partner
 
 nav_items=[(voyage.dest(s), s.get('nav',s['name'])) for s in voyage.stops]+[('https://trip.udosignature.com/?lang=ko','우도 안내')]
+nav_categories={voyage.dest(s):s['category'] for s in voyage.stops}
+nav_categories[nav_items[-1][0]]='배시간·지도'
 partners={s['id']+'/':s for s in voyage.stops if 'page' in s}
 logo='<svg viewBox="0 0 54 49" fill="none" stroke="currentColor" stroke-linecap="round" aria-hidden="true" width="50" height="45"><path d="M4 20C8 48 41 50 48 20M43 15q4 6 9 5" stroke-width="4"/><path d="M16 8l-1 5m18-8-1 5" stroke-width="6"/></svg><span>우도 시그니처</span>'
 src=Path(__file__).parent/'src'

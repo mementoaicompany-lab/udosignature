@@ -8,7 +8,7 @@ from pathlib import Path
 from island_family import account_links, family, DESTINATIONS, ICONS
 import partner
 from urllib.parse import urlparse
-from editorial import partners, prepare, graph_entities, public_data, nav_items, logo
+from editorial import partners, prepare, graph_entities, public_data, nav_items, nav_categories, logo
 from visitor_widget import widget
 from symbols import symbols
 from kakao import with_kakao
@@ -116,7 +116,11 @@ location.replace(target.href)'''
     for href,label in nav_items:
         current=' aria-current="page"' if '/'+route==href else ''
         icon=f'<svg aria-hidden="true" class="destination-icon" viewBox="-1 -1 26 26" width="20" height="20" stroke="currentColor" fill="none" stroke-width="2.1" stroke-linejoin="round" stroke-linecap="round"><path d="{illustrations[href]}"/></svg>'
-        nav+=f'<a href="{e(href)}"{current}>{icon}{e(label)}</a>'
+        caption=e(label)
+        if not route:
+            kind=e(nav_categories[href])
+            caption=f'<span class="route-label">{caption}<small>{kind}</small></span>'
+        nav+=f'<a href="{e(href)}"{current}>{icon}{caption}</a>'
     body,styles,scripts=prepare(html(page['file']),route,PUBLIC,picture)
     if not route:
         body=body.replace('{{HOME_FAQ}}',faq)

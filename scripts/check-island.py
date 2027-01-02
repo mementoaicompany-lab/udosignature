@@ -50,7 +50,13 @@ for name in ('port-link', 'store-hit', 'glass'):
     assert links.hrefs[name] == destinations, name
 assert links.hrefs['stop-more']==[urljoin((s.get('page') or s['url']),s['more']) for s in stops]
 assert links.hrefs['gift-link']==['https://dalkom-aje.udosignature.com/shop/#magnets']
-for s in stops:
+pins=re.findall(r'<a class="port-link [^"]+"[^>]*>(.*?)</a>', html)
+assert len(pins)==len(stops)
+for s,pin in zip(stops,pins):
+    assert escape(s.get('nav',s['name'])) in pin
+    for field in ('pin','compactPin','category'):
+        assert f'>{escape(s[field])}</small>' in pin, (s['id'],field)
+    assert f'<small>{escape(s["category"])}</small>' in html.split('</header>',1)[0]
     assert s['headline'] in html and f'href="{urljoin(s.get("page") or s["url"],s["target"])}" class="action">{s["link"]}' in html
 assert '사진과 안내' not in html and '예약금 1,000원은 100% 환불' in html
 for name in ('boat-hit', 'ferry-link'):

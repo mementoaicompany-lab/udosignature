@@ -3,6 +3,8 @@ import json
 from html import escape as esc
 from pathlib import Path
 from urllib.parse import urljoin
+from island_family import DESTINATIONS, ICONS
+icons={url:ICONS[key] for key,url in DESTINATIONS.items()}
 stops=json.loads((Path(__file__).parent/'src/island/stops.json').read_text())
 def dest(s):
     """Brand websites and the two local partner guides share one navigation."""
@@ -41,11 +43,16 @@ def render(source,picture):
     for i,s in enumerate(stops,1):
         key=s['id']
         name=esc(s['name'])
-        short=name.removesuffix('파크')
-        icon=['car-front','ice-cream-cone','sun','compass'][i-1]
+        short=esc(s.get('nav',s['name']))
+        hint, compact=esc(s['pin']), esc(s['compactPin'])
+        symbol=icons[dest(s)]
+        icon=(f'<svg aria-hidden="true" width="20" height="20" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" '
+              f'stroke-linecap="round" stroke-linejoin="round" stroke-width="2.1"><path d="{symbol}"/></svg>')
         website=esc(dest(s))
-        pins+=f'<a class="store-hit" href="{website}" aria-hidden="true" tabindex="-1" title="{name}"></a>'
-        pins+=f'<a class="port-link port-{i}" href="{website}" aria-label="{short} 바로가기"><span>[[icon:{icon}]]{short}</span></a>'
+        pins+=f'<a class="store-hit" href="{website}" aria-hidden="true" tabindex="-1" title="{name} · {hint}"></a>'
+        pins+=(f'<a class="port-link port-{i}" href="{website}"><span><b>{icon}{short}</b>'
+               f'<small class="pin-full">{hint}</small><small class="pin-compact">{compact}</small>'
+               f'<small class="pin-kind">{esc(s["category"])}</small></span></a>')
         nav+=f'<a href="#{key}" aria-label="{i} {name}" title="{name}">{i}</a>'
         targets+=f'<div class="tour-mark" data-key="{key}" style="--stop:{i}"></div>'
         movie=(f'<video aria-hidden="true" muted playsinline loop preload="none" disablepictureinpicture data-film="/assets/ride/{s["movie"]}.mp4"></video>' if s.get('movie') else '')
