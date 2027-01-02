@@ -102,8 +102,8 @@ for region in (strip,details):
 assert 'href="/about/#platform"' in strip
 summary=strip.split('<summary class="seller-notice">',1)[1].split('</summary>',1)[0]
 assert '<span>우도 시그니처는 중개 플랫폼으로 예약과 구매를 돕습니다.</span>' in summary and '각 브랜드의 사업주' not in summary
-assert '할인·마그넷' not in strip and '판매자는 달콤아재' not in summary
-assert '달콤아재 예약·배송 · 우도 시그니처는 통신판매 당사자가 아니며 판매자는 달콤아재입니다.' in strip.split('</details>',1)[1]
+assert '할인·마그넷' not in strip and '판매자는 달콤아재' not in strip
+assert '달콤아재 예약·배송' not in strip and 'dalkom-notice' not in strip
 assert 'href="/terms/#orders"' in strip and 'class="seller-sheet"' in strip
 assert '판매자는 달콤아재입니다.' in (docs/'about/index.html').read_text()
 assert '통신판매 당사자가 아닌 중개 플랫폼' in details and 'href="/terms/#orders"' in details and 'href="/about/#platform"' in details

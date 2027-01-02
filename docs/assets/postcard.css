@@ -17,7 +17,6 @@
   background:linear-gradient(to bottom,transparent,#a1eff4bf 20px,#b4f4f7d9)
 }
 .seller-disclosure{border:0;max-width:100%}
-.dalkom-notice{text-align:center;text-wrap:balance;word-break:keep-all;overflow-wrap:anywhere}
 .seller-disclosure:not([open]) .seller-sheet{display:none}
 .seller-notice{justify-content:center;gap:4px;padding:0;letter-spacing:-.025em;font:inherit;text-wrap:balance}
 .seller-notice::after{display:none}

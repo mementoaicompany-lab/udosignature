@@ -54,7 +54,7 @@ for route,p in P.items():
   else:
    initial=s.split('<div class="opening">',1)[1].split('</section>',1)[0]
    assert 'id="business"' in initial and 'www.ftc.go.kr' in initial
-   assert '우도 시그니처는 중개 플랫폼으로 예약과 구매를 돕습니다.' in initial and '우도 시그니처는 통신판매 당사자가 아니며 판매자는 달콤아재입니다.' in initial
+   assert '우도 시그니처는 중개 플랫폼으로 예약과 구매를 돕습니다.' in initial and '판매자는 달콤아재입니다.' not in initial
    assert all(op[field] in initial for field in ('phone','email','registration','representative','region','city','street','host'))
    assert all(f'href="/{path}/"' in initial for path in ('terms','privacy'))
    footer=initial
